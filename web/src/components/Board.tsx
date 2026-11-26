@@ -4,13 +4,14 @@ import { useEffect, useRef } from "preact/hooks";
 import { isPhone } from "../gestures";
 import type { Card as CardData, OtherOverdue, Status, SummaryItem } from "../api/types";
 import {
-  board, doneDays, focusCardId, meta, moveTask, openTask, openTaskId, search, setDragging, setSeg,
-  setTab, setWho, showOlder, summary, who,
+  deadline, doneDays, focusCardId, meta, moveTask, openTask, openTaskId, search, setDragging, setSeg,
+  scope, scopedBoard, setScope, setTab, showOlder, summary, toggleDeadline,
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
 import { Kbd } from "./Kbd";
-import { recall, remember } from "../util";
+import { EVERYONE } from "../scope";
+import { deadlineBucket, recall, remember } from "../util";
 
 const SUMMARY_LIMIT = 3;
 
@@ -104,7 +105,7 @@ function SummaryGroup({
         </>
       )}
       {hidden > 0 && (
-        <button type="button" class="btn link small sum-more" onClick={() => setWho("all")}>
+        <button type="button" class="btn link small sum-more" onClick={() => setScope(EVERYONE)}>
           {hidden > others.length ? `${hidden - others.length} more overdue · ` : ""}Show everyone
         </button>
       )}
@@ -119,7 +120,7 @@ export function Summary() {
   const overdue = keep(data.overdue);
   const today = keep(data.today);
   const soon = keep(data.soon);
-  const hiddenOverdue = who.value !== "all" ? data.firm_overdue - data.overdue.length : 0;
+  const hiddenOverdue = Math.max(0, data.firm_overdue - data.overdue.length);
   const allClear = !data.overdue.length && !data.today.length && !data.soon.length && hiddenOverdue <= 0;
   return (
     <section id="summary">
@@ -133,7 +134,7 @@ export function Summary() {
             keyName="overdue"
             label="Overdue"
             items={overdue}
-            others={who.value !== "all" ? data.others_overdue : []}
+            others={data.others_overdue}
             hidden={hiddenOverdue > 0 ? hiddenOverdue : 0}
           />
           <SummaryGroup keyName="today" label="Due today" items={today} />
@@ -148,7 +149,7 @@ export function Summary() {
 function DeadlineLine() {
   const data = summary.value;
   if (!data) return null;
-  const hidden = who.value !== "all" ? Math.max(0, data.firm_overdue - data.overdue.length) : 0;
+  const hidden = Math.max(0, data.firm_overdue - data.overdue.length);
   const parts: string[] = [];
   if (data.overdue.length) parts.push(`${data.overdue.length} overdue`);
   if (hidden) parts.push(`${hidden} overdue for others`);
@@ -156,7 +157,7 @@ function DeadlineLine() {
   if (data.soon.length) parts.push(`${data.soon.length} in 3 days`);
   const late = data.overdue.length + hidden > 0;
   return (
-    <button type="button" class={`deadline-line${late ? " late" : ""}`} onClick={() => setTab("soon")}>
+    <button type="button" class={`deadline-line${late ? " late" : ""}`} onClick={() => setTab("overview")}>
       <span>{parts.length ? parts.join(" · ") : "Nothing due in the next 3 days"}</span>
       <Icon name="chevron-right" size={16} />
     </button>
@@ -342,25 +343,67 @@ function Column({ status, label, cards, total }: { status: Status; label: string
   );
 }
 
+/** True when a card belongs to the deadline group the Board is narrowed to (always true with no filter). */
+const inDeadline = (card: CardData): boolean => {
+  const group = deadline.value;
+  if (!group) return true;
+  return card.status !== "done" && !!meta.value && deadlineBucket(card.due, meta.value.today) === group;
+};
+
+/** On a computer, the three deadline counts at the top of the Board. Each narrows the Board to that group; click again to lift it. */
+function CountPills() {
+  const data = summary.value;
+  if (!data) return null;
+  const pill = (group: "overdue" | "today" | "soon", label: string, count: number, tone = "") => (
+    <button
+      type="button"
+      class={`count-pill${tone && count ? ` ${tone}` : ""}`}
+      aria-pressed={deadline.value === group}
+      title={deadline.value === group ? "Show every task again" : `Show only what is ${label.toLowerCase()}`}
+      onClick={() => toggleDeadline(group)}
+    >
+      {label} <b>{count}</b>
+    </button>
+  );
+  return (
+    <div class="count-pills" role="group" aria-label="Narrow the board by deadline">
+      {pill("overdue", "Overdue", data.overdue.length, "red")}
+      {pill("today", "Due today", data.today.length, "amber")}
+      {pill("soon", "Next 3 days", data.soon.length)}
+      {deadline.value && (
+        <button type="button" class="linkbtn" onClick={() => (deadline.value = null)}>
+          Show every task
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function BoardView() {
-  const data = board.value;
+  const data = scopedBoard.value;
   const statuses = meta.value?.statuses ?? [];
   if (!data) return <section id="board" />;
   const everything = data.todo.length + data.doing.length + data.done.length;
-  const shown = (s: Status) => data[s].filter((c) => matches(c.title));
+  const shown = (s: Status) => data[s].filter((c) => matches(c.title) && inDeadline(c));
   const total = shown("todo").length + shown("doing").length + shown("done").length;
   const query = search.value.trim();
   return (
     <section id="board">
-      {everything === 0 && who.value === "me" && (
+      <CountPills />
+      {everything === 0 && scope.value.mode === "mine" && (
         <p class="board-hint">
-          Nothing is assigned to you yet. Choose <strong>Everyone</strong> under “Showing” to see all the firm's tasks, or click{" "}
+          Nothing is assigned to you yet. Choose <strong>Everyone</strong> above the board to see all the firm's tasks, or click{" "}
           <strong>+ New task</strong>.
+        </p>
+      )}
+      {deadline.value && !query && total === 0 && everything > 0 && (
+        <p class="board-hint">
+          Nothing in this list is {deadline.value === "overdue" ? "overdue" : deadline.value === "today" ? "due today" : "due in the next 3 days"}.
         </p>
       )}
       {query && total === 0 && everything > 0 && (
         <p class="board-hint">
-          No task title contains “{query}”. Searching covers the tasks in “Showing”: try <strong>Everyone</strong>.
+          No task title contains “{query}”. Searching covers the tasks in the choice above (Mine, Everyone, or the people you picked): try <strong>Everyone</strong>.
         </p>
       )}
       <DeadlineLine />

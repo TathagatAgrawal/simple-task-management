@@ -151,7 +151,7 @@
               pins=[(1, 432, 118), (2, 2296, 56), (3, 2776, 24), (4, 2890, 112), (5, 1512, 142), (6, 1231, 430), (7, 1512, 551), (8, 957, 827), (9, 2996, 762)],
               boxes=[(6, 98, 3012, 403), (6, 469, 3012, 1125), (52, 745, 941, 165)],
               arrows=[(865, 827, 1512, 833)]) }}
-    {{ legend([(1, "<strong>Showing</strong>: whose tasks are on the board. It starts on <em>My tasks</em>; switch to <em>Everyone</em> for the whole firm. See <a href='#finding'>Finding tasks</a>."),
+    {{ legend([(1, "<strong>Whose tasks</strong>: the row under the title. It starts on <em>Mine</em>; click <em>Everyone</em> for the whole firm, or click one or more people to see theirs. <kbd>m</kbd> switches between mine and everyone's. See <a href='#finding'>Finding tasks</a>."),
                (2, "<strong>Help</strong> opens this manual in a new tab."),
                (3, "<strong>+ New task</strong>. See <a href='#new-task'>Creating a task</a>."),
                (4, "<strong>Your menu</strong>: theme (light or dark), change password, sign out, and <em>Manage people</em> for admins."),
@@ -248,15 +248,15 @@
 
     <!-- ================================================================== -->
     <h2 id="finding">Finding tasks</h2>
-    <p>The <strong>Showing</strong> menu at the top left (1 in <a href="#board">the board picture</a>) controls both the board and the “Due soon” strip:</p>
+    <p>The <strong>Whose tasks</strong> row under the title (1 in <a href="#board">the board picture</a>) controls both the board and the deadline cards:</p>
     <ul>
-      <li><strong>My tasks</strong>: tasks you're assigned to, including ones shared with others.</li>
+      <li><strong>Mine</strong>: tasks you're assigned to, including ones shared with others.</li>
       <li><strong>Everyone</strong>: the whole firm's work.</li>
       <li><strong>Unassigned</strong>: tasks nobody has picked up yet.</li>
-      <li><strong>A person's name</strong>: just their tasks, e.g. to cover for someone on leave.</li>
+      <li><strong>A person's name</strong>: just their tasks, e.g. to cover for someone on leave. Click more than one name to see several people's tasks together.</li>
     </ul>
     <p>Your choice is remembered on that computer. If your board looks empty, check this first.</p>
-    <p><strong>To find a task by name</strong>, type in the <strong>Search tasks</strong> box at the top (press <kbd>/</kbd> to jump to it, <kbd>Esc</kbd> to clear it). It looks through the tasks in your “Showing” choice, including older finished ones. If you don't see what you expect, try <em>Everyone</em>. The “Due soon” strip says when there is overdue work for other people that “My tasks” is hiding, and one click shows it.</p>
+    <p><strong>To find a task by name</strong>, type in the <strong>Search tasks</strong> box at the top (press <kbd>/</kbd> to jump to it, <kbd>Esc</kbd> to clear it). It looks through the tasks in your “Whose tasks” choice, including older finished ones. If you don't see what you expect, try <em>Everyone</em>. An amber line under the choice says when there is overdue work for other people that <em>Mine</em> is hiding, and one click shows it.</p>
     <p>Prefer the keyboard? See <a href="#shortcuts">Keyboard shortcuts</a>.</p>
 
     <!-- ================================================================== -->
@@ -267,7 +267,10 @@
       <tbody>
         <tr><td><kbd>n</kbd></td><td>Start a new task</td><td>On the board, when you aren't typing in a box and no window is open</td></tr>
         <tr><td><kbd>/</kbd></td><td>Jump to the <em>Search tasks</em> box</td><td>Same as above</td></tr>
+        <tr><td><kbd>m</kbd></td><td>Switch between your tasks and everyone's</td><td>Same as above</td></tr>
         <tr><td><kbd>?</kbd></td><td>Show this list of shortcuts in the app (the same keys, written for your computer)</td><td>Same as above</td></tr>
+        <tr><td><kbd>g</kbd> then <kbd>o</kbd>, <kbd>b</kbd> or <kbd>i</kbd></td><td>Go to the Overview, the Board or the Inbox</td><td>Same as above</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>\</kbd> on Windows, <kbd>⌘</kbd>+<kbd>\</kbd> on a Mac</td><td>Fold the sidebar down to its icons, or open it again</td><td>Anywhere</td></tr>
         <tr><td><kbd>z</kbd></td><td>Undo the last change (a moved card, a new due date, repeat, title or assignees)</td><td>While the <em>Undo</em> bar is showing at the bottom, even with a task open</td></tr>
         <tr><td><kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move to the next, or the previous, card or control</td><td>Anywhere</td></tr>
         <tr><td><kbd>Enter</kbd></td><td>Open the task</td><td>When a card has the outline</td></tr>
@@ -342,7 +345,7 @@
     <h3>Finding your way around</h3>
     <ul>
       <li>The tabs at the bottom are <strong>Board</strong>, <strong>Due soon</strong> (overdue, due today and the next 3 days; the red number is how many are overdue) and <strong>Me</strong> (theme, password, people, help and sign out).</li>
-      <li>On the Board, tap <strong>To do / Doing / Done</strong> to switch columns. The <strong>+ New task</strong> button at the top adds a task, the pill next to the title is the “Showing” filter, and the magnifier opens search. The line just above the columns sums up what is overdue, due today and due in 3 days; tap it to see the list.</li>
+      <li>On the Board, tap <strong>To do / Doing / Done</strong> to switch columns. The <strong>+ New task</strong> button at the top adds a task, the pill next to the title (Mine, Everyone, or a person) chooses whose tasks you see, and the magnifier opens search. The line just above the columns sums up what is overdue, due today and due in 3 days; tap it to see the list.</li>
       <li>Tap a card to open it as a full page. Go back with the ‹ button, by swiping right from the left edge, or with your phone's back button or gesture.</li>
     </ul>
     <h3>What it looks like</h3>
@@ -351,7 +354,7 @@
         {{ figure("m-board", 780, 1688, "The Board tab on a phone",
               pins=[(1, 393, 24), (2, 518, 24), (3, 752, 24), (4, 752, 138), (5, 752, 250), (6, 752, 335), (7, 752, 439), (8, 390, 1580)],
               width=300) }}
-        {{ legend([(1, "<strong>Showing</strong>: whose tasks you see."),
+        {{ legend([(1, "<strong>Whose tasks</strong>: tap the pill to choose Mine, one or more people, Unassigned or Everyone."),
                    (2, "<strong>Search</strong>: the magnifier opens a search box."),
                    (3, "<strong>+ New task</strong>."),
                    (4, "<strong>What's due</strong> in one line. Tap it for the list."),
@@ -434,7 +437,7 @@
     <h3>“Can't reach the server. Is Tailscale connected?”</h3>
     <p>Check the Tailscale icon in your taskbar (or menu bar) and make sure it says <em>Connected</em>. If it is and the problem continues, the office PC that runs Tasks may be off or restarting. Ask whoever looks after it.</p>
     <h3>I can't find a task</h3>
-    <p>Set <strong>Showing</strong> to <em>Everyone</em>. If it was finished more than 14 days ago, click <strong>Show older</strong> under <em>Done</em>.</p>
+    <p>Choose <em>Everyone</em> in the <strong>Whose tasks</strong> row. If it was finished more than 14 days ago, click <strong>Show older</strong> under <em>Done</em>.</p>
     <h3>Someone else changed my task</h3>
     <p>Open it and read the grey lines in <em>Updates</em>. Every change is recorded with who made it and when.</p>
     <h3>Can I undo a change?</h3>

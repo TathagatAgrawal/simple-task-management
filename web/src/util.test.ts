@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avatarTone, badgeText, groupNotifications, initials, isBefore, splitTaskRefs } from "./util";
+import { avatarTone, badgeText, groupNotifications, initials, isBefore, deadlineBucket, migrateView, sidebarStartsCollapsed, splitTaskRefs } from "./util";
 
 describe("initials", () => {
   it("takes the first letters of up to two words", () => {
@@ -68,5 +68,45 @@ describe("isBefore", () => {
     expect(isBefore("2026-11-13", "2026-11-14")).toBe(true);
     expect(isBefore("2026-11-14", "2026-11-14")).toBe(false);
     expect(isBefore("2027-01-01", "2026-11-14")).toBe(false);
+  });
+});
+
+describe("migrateView", () => {
+  it("brings the old tab names up to date", () => {
+    expect(migrateView("soon")).toBe("overview");
+    expect(migrateView("alerts")).toBe("inbox");
+  });
+  it("keeps current names and rejects anything else", () => {
+    expect(migrateView("board")).toBe("board");
+    expect(migrateView("me")).toBe("me");
+    expect(migrateView("nonsense")).toBeNull();
+    expect(migrateView(null)).toBeNull();
+  });
+});
+
+describe("sidebarStartsCollapsed", () => {
+  it("follows what the person chose", () => {
+    expect(sidebarStartsCollapsed("1", 1600)).toBe(true);
+    expect(sidebarStartsCollapsed("0", 800)).toBe(false);
+  });
+  it("starts folded on a narrow window when nothing was chosen", () => {
+    expect(sidebarStartsCollapsed(null, 1099)).toBe(true);
+    expect(sidebarStartsCollapsed(null, 1100)).toBe(false);
+  });
+});
+
+describe("deadlineBucket", () => {
+  it("sorts a due date into overdue, today, the next 3 days or none", () => {
+    const today = "2026-11-26";
+    expect(deadlineBucket("2026-11-25", today)).toBe("overdue");
+    expect(deadlineBucket("2026-11-26", today)).toBe("today");
+    expect(deadlineBucket("2026-11-27", today)).toBe("soon");
+    expect(deadlineBucket("2026-11-29", today)).toBe("soon");
+    expect(deadlineBucket("2026-11-30", today)).toBeNull();
+  });
+  it("counts across a month end", () => {
+    expect(deadlineBucket("2026-12-01", "2026-11-29")).toBe("soon");
+    expect(deadlineBucket("2026-12-02", "2026-11-29")).toBe("soon");
+    expect(deadlineBucket("2026-12-03", "2026-11-29")).toBeNull();
   });
 });

@@ -309,7 +309,7 @@ export function Toasts() {
                 if (t.summary) {
                   const panel = document.getElementById("notif-panel");
                   if (panel && getComputedStyle(panel).display !== "none") panel.showPopover();
-                  else setTab("alerts");
+                  else setTab("inbox");
                 } else openNotification(t.taskId, t.notificationId);
               }}
             >

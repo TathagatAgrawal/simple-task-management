@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectMac, filterShortcuts, keyLabel, keyLabels, keysText, SHORTCUT_GROUPS } from "./keys";
+import { detectMac, filterShortcuts, goTarget, keyLabel, keyLabels, keysText, SHORTCUT_GROUPS } from "./keys";
 
 describe("detectMac", () => {
   it("recognises Apple platforms", () => {
@@ -48,10 +48,20 @@ describe("filterShortcuts", () => {
   });
   it("matches the keys as they are written on this computer", () => {
     const win = filterShortcuts(SHORTCUT_GROUPS, "ctrl", false);
-    expect(win.flatMap((g) => g.items.map((i) => i.what))).toEqual(["Post your update"]);
+    expect(win.flatMap((g) => g.items.map((i) => i.what))).toEqual(["Fold or open the sidebar", "Post your update"]);
     expect(filterShortcuts(SHORTCUT_GROUPS, "ctrl", true)).toEqual([]);
   });
   it("returns nothing when no shortcut matches", () => {
     expect(filterShortcuts(SHORTCUT_GROUPS, "zzz", false)).toEqual([]);
+  });
+});
+
+describe("goTarget", () => {
+  it("maps the second key of a G shortcut to a view", () => {
+    expect(["o", "B", "i"].map(goTarget)).toEqual(["overview", "board", "inbox"]);
+  });
+  it("ignores other keys", () => {
+    expect(goTarget("x")).toBeNull();
+    expect(goTarget("Enter")).toBeNull();
   });
 });

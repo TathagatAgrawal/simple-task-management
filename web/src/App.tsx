@@ -5,10 +5,12 @@ import { AlertsView, Banner, CardActions, MeView, TabBar, TopBar, UndoBar } from
 import { ConfirmDialog } from "./components/Confirm";
 import { NewTaskForm, PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
 import { Modal } from "./components/Modal";
+import { ScopeRow, ScopeSheet } from "./components/Scope";
+import { Sidebar } from "./components/Sidebar";
 import { BellPanel, NotificationSettings, Toasts } from "./components/Notifications";
 import { ShortcutsSheet } from "./components/Shortcuts";
 import { TaskDrawer } from "./components/TaskDrawer";
-import { me, modal } from "./state";
+import { me, modal, sidebarCollapsed } from "./state";
 
 export function App() {
   const user = me.value;
@@ -18,15 +20,21 @@ export function App() {
   else if (user) {
     page = (
       <>
-        <TopBar />
-        <BellPanel />
-        <Toasts />
-        <main>
-          <Summary />
-          <BoardView />
-          <AlertsView />
-          <MeView />
-        </main>
+        <div class={`shell${sidebarCollapsed.value ? " collapsed" : ""}`}>
+          <Sidebar />
+          <div class="shell-main">
+            <TopBar />
+            <ScopeRow />
+            <BellPanel />
+            <Toasts />
+            <main>
+              <Summary />
+              <BoardView />
+              <AlertsView />
+              <MeView />
+            </main>
+          </div>
+        </div>
         <TabBar />
         <UndoBar />
         <CardActions />
@@ -36,6 +44,9 @@ export function App() {
         </Modal>
         <Modal name="password" labelledBy="password-title">
           <PasswordForm />
+        </Modal>
+        <Modal name="scope" labelledBy="scope-title">
+          <ScopeSheet />
         </Modal>
         <Modal name="shortcuts" labelledBy="shortcuts-title">
           <ShortcutsSheet />

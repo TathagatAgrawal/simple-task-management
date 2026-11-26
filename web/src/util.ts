@@ -100,3 +100,32 @@ export function badgeText(count: number): string {
 export function isBefore(date: string, today: string): boolean {
   return date < today;
 }
+
+/** The views the app has; the phone's bottom bar adds "me". Older versions called these "soon" and "alerts". */
+export const VIEWS = ["overview", "board", "inbox", "me"] as const;
+export type View = (typeof VIEWS)[number];
+
+/** A view remembered by an older version of the app, brought up to today's names; null when it isn't one. */
+export function migrateView(stored: string | null): View | null {
+  const renamed = stored === "soon" ? "overview" : stored === "alerts" ? "inbox" : stored;
+  return VIEWS.find((v) => v === renamed) ?? null;
+}
+
+/** Whether the sidebar starts folded to its icon rail: what the person chose, else folded on a narrow window. */
+export function sidebarStartsCollapsed(stored: string | null, windowWidth: number): boolean {
+  if (stored === "1") return true;
+  if (stored === "0") return false;
+  return windowWidth < 1100;
+}
+
+export type Deadline = "overdue" | "today" | "soon";
+const SOON_DAYS = 3; // the same horizon as the server's "Next 3 days" (dates.SOON_DAYS)
+
+/** Which deadline group an ISO due date falls in on an ISO "today": overdue, today, the next 3 days, or none of them. */
+export function deadlineBucket(due: string, today: string): Deadline | null {
+  if (due < today) return "overdue";
+  if (due === today) return "today";
+  const horizon = new Date(`${today}T00:00:00Z`);
+  horizon.setUTCDate(horizon.getUTCDate() + SOON_DAYS);
+  return due <= horizon.toISOString().slice(0, 10) ? "soon" : null;
+}

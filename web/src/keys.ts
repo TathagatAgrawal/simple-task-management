@@ -62,6 +62,12 @@ export function keysText(keys: readonly string[], mac: boolean = IS_MAC): string
   return keyLabels(keys, mac).join(mac ? "" : "+");
 }
 
+/** The view a "G then letter" shortcut goes to: G O (Overview), G B (Board), G I (Inbox). */
+export function goTarget(key: string): "overview" | "board" | "inbox" | null {
+  const k = key.toLowerCase();
+  return k === "o" ? "overview" : k === "b" ? "board" : k === "i" ? "inbox" : null;
+}
+
 export type Shortcut = {
   keys: readonly string[];
   /** What the keys do. */
@@ -79,9 +85,19 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     items: [
       { keys: ["N"], what: "Start a new task" },
       { keys: ["/"], what: "Go to the search box" },
+      { keys: ["M"], what: "Switch between my tasks and everyone's" },
       { keys: ["?"], what: "Show this list of shortcuts" },
       { keys: ["Z"], what: "Undo the last change", when: "While the Undo bar is showing" },
       { keys: ["Esc"], what: "Close the open task, window or list", when: "Or clear the search box" },
+    ],
+  },
+  {
+    title: "Move around",
+    items: [
+      { keys: ["G", "O"], what: "Go to the Overview", when: "Press G, then O" },
+      { keys: ["G", "B"], what: "Go to the Board" },
+      { keys: ["G", "I"], what: "Go to the Inbox" },
+      { keys: ["Mod", "\\"], what: "Fold or open the sidebar" },
     ],
   },
   {

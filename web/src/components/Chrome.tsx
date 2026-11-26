@@ -5,15 +5,17 @@ import type { Theme } from "../api/types";
 import { keysText } from "../keys";
 import {
   banner, board, cardActions, chooseTheme, confirmDelete, deleteTask, dismissBanner, dismissUndo, liveMessage, me, modal,
-  moveTask, openTask, pauseUndo, people, resumeUndo, search, setSearch, setTab, setWho, signOut, summary, tab, undo, undoLast, unread,
-  updateInfo, who,
+  moveTask, openTask, pauseUndo, resumeUndo, search, setSearch, setTab, signOut, summary, tab, undo, undoLast, unread,
+  updateInfo,
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
 import { Kbd } from "./Kbd";
+import { ScopePill } from "./Scope";
 import { AlertsOptin, Bell, CountBadge, NotificationList } from "./Notifications";
 
 const THEMES: Theme[] = ["system", "light", "dark"];
+const VIEW_TITLES = { overview: "Overview", board: "Board", inbox: "Inbox", me: "Me" } as const;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function ThemeChoice({ class: cls }: { class?: string }) {
@@ -29,7 +31,7 @@ function ThemeChoice({ class: cls }: { class?: string }) {
   );
 }
 
-function UserMenu() {
+export function UserMenu() {
   const user = me.value!;
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -46,7 +48,7 @@ function UserMenu() {
   return (
     <details class="usermenu" ref={ref}>
       <summary>
-        <Avatar id={user.id} name={user.name} /> {user.name.split(" ")[0]} <Icon name="chevron" size={14} />
+        <Avatar id={user.id} name={user.name} /> <span class="uname">{user.name.split(" ")[0]}</span> <Icon name="chevron" size={14} />
       </summary>
       <div class="menu">
         <div class="menu-item strong">
@@ -91,21 +93,8 @@ export function TopBar() {
   return (
     <header class={`topbar${showing ? " search-open" : ""}`}>
       <span class="brand">Tasks</span>
-      <label class="muted who-label" for="who">
-        Showing
-      </label>
-      <select id="who" name="who" value={who.value} onChange={(e) => setWho(e.currentTarget.value)}>
-        <option value="me">My tasks</option>
-        <option value="all">Everyone</option>
-        <option value="none">Unassigned</option>
-        <optgroup label="Person">
-          {people.value.map((p) => (
-            <option key={p.id} value={String(p.id)}>
-              {p.name}
-            </option>
-          ))}
-        </optgroup>
-      </select>
+      <h1 class="view-title">{VIEW_TITLES[tab.value]}</h1>
+      <ScopePill />
       <div class="search-box">
         <input
           id="q"
@@ -167,18 +156,18 @@ export function TabBar() {
   const current = (name: string) => (tab.value === name ? "page" : undefined);
   return (
     <nav class="tabbar" aria-label="Sections">
+      <button type="button" data-tab="overview" aria-current={current("overview")} onClick={() => setTab("overview")}>
+        <Icon name="overview" size={22} />
+        <span>Overview</span>
+        <CountBadge count={overdue} class="badge" />
+      </button>
       <button type="button" data-tab="board" aria-current={current("board")} onClick={() => setTab("board")}>
         <Icon name="board" size={22} />
         <span>Board</span>
       </button>
-      <button type="button" data-tab="soon" aria-current={current("soon")} onClick={() => setTab("soon")}>
-        <Icon name="calendar" size={22} />
-        <span>Due soon</span>
-        <CountBadge count={overdue} class="badge" />
-      </button>
-      <button type="button" data-tab="alerts" aria-current={current("alerts")} onClick={() => setTab("alerts")}>
-        <Icon name="bell" size={22} />
-        <span>Alerts</span>
+      <button type="button" data-tab="inbox" aria-current={current("inbox")} onClick={() => setTab("inbox")}>
+        <Icon name="inbox" size={22} />
+        <span>Inbox</span>
         <CountBadge count={unread.value} class="badge" />
       </button>
       <button type="button" data-tab="me" aria-current={current("me")} onClick={() => setTab("me")}>
@@ -191,8 +180,8 @@ export function TabBar() {
 
 export function AlertsView() {
   return (
-    <section id="alerts-view" class="alerts-view" aria-label="Alerts">
-      <h1 class="me-title">Alerts</h1>
+    <section id="alerts-view" class="alerts-view" aria-label="Inbox">
+      <h1 class="me-title">Inbox</h1>
       <AlertsOptin />
       <div id="alerts-list">
         <NotificationList />

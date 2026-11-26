@@ -1,20 +1,20 @@
 // The app's shared state (signals) and everything that changes it: loading data from the API and
 // saving changes back. Components read the signals and call these functions; only this file and
 // ``api/client.ts`` know how the server is reached.
-import { effect, signal } from "@preact/signals";
+import { computed, effect, signal } from "@preact/signals";
 import { alertState, forgetDevice, refreshPush, setIconBadge, showOsAlerts, showToasts, systemAlerts } from "./alerts";
 import { api, ApiError, setCsrf, setSuccessHandler } from "./api/client";
 import type {
   Board, Card, Me, Meta, Mode, Notification, Person, Settings, Status, Summary, Task, TaskIn,
   TaskPatch, Theme, UpdateInfo,
 } from "./api/types";
-import { recall, remember } from "./util";
+import { parseScope, inScope, deriveSummary, scopeLabel, type Scope } from "./scope";
+import { type Deadline, migrateView, recall, remember, sidebarStartsCollapsed, type View } from "./util";
 
-export type Tab = "board" | "soon" | "alerts" | "me";
+export type Tab = View;
 export type Seg = Status;
-export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates" | "shortcuts";
+export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates" | "shortcuts" | "scope";
 
-const TABS: Tab[] = ["board", "soon", "alerts", "me"];
 const SEGS: Seg[] = ["todo", "doing", "done"];
 
 /** A saved choice from localStorage, if it is still one of the allowed values. */
@@ -29,10 +29,28 @@ export const me = signal<Me | null | undefined>(undefined);
 export const meta = signal<Meta | null>(null);
 export const people = signal<Person[]>([]);
 
-export const who = signal(recall("tb-who") ?? "me");
+/** Whose tasks the Board and the Overview show. Worked out in the browser from everyone's tasks, so any mix of people is one click. */
+export const scope = signal<Scope>(parseScope(recall("tb-scope"), recall("tb-who")));
 export const doneDays = signal(14);
 export const board = signal<Board | null>(null);
-export const summary = signal<Summary | null>(null);
+/** The deadline groups for the chosen scope, worked out from the board (the same rules as the server's summary). */
+export const summary = computed<Summary | null>(() => {
+  const b = board.value;
+  const user = me.value;
+  const m = meta.value;
+  if (!b || !user || !m) return null;
+  return deriveSummary([...b.todo, ...b.doing, ...b.done], scope.value, user.id, m.today);
+});
+/** The board with only the tasks in the chosen scope. */
+export const scopedBoard = computed<Board | null>(() => {
+  const b = board.value;
+  const user = me.value;
+  if (!b || !user) return null;
+  const s = scope.value;
+  if (s.mode === "everyone") return b;
+  const keep = (c: Card) => inScope(c.assignees.map((a) => a.id), s, user.id);
+  return { todo: b.todo.filter(keep), doing: b.doing.filter(keep), done: b.done.filter(keep) };
+});
 
 export const openTaskId = signal<number | null>(null);
 export const task = signal<Task | null>(null);
@@ -47,6 +65,13 @@ export const settings = signal<Settings | null>(null);
 
 export const banner = signal("");
 export const search = signal("");
+/** The deadline group the Board is narrowed to by a click on its counts (null shows everything). Not remembered. */
+export const deadline = signal<Deadline | null>(null);
+
+/** Narrow the Board to one deadline group, or lift the filter when that group is already chosen. */
+export function toggleDeadline(group: Deadline): void {
+  deadline.value = deadline.value === group ? null : group;
+}
 /** What a screen reader should hear after something happens that has no visible message. */
 export const liveMessage = signal("");
 /** A card that should take keyboard focus once it has been re-rendered in its new column. */
@@ -58,7 +83,9 @@ export const fieldErrors = signal<Record<string, string>>({});
 export const panelOpen = signal(false);
 export const modal = signal<ModalName | null>(null);
 export const cardActions = signal<{ id: number; title: string; status: Status } | null>(null);
-export const tab = signal<Tab>(remembered("tb-tab", TABS, "board"));
+export const tab = signal<Tab>(migrateView(recall("tb-tab")) ?? "overview");
+/** Whether the sidebar is folded to its icon rail (computers only; a phone has the bottom bar instead). */
+export const sidebarCollapsed = signal(sidebarStartsCollapsed(recall("tb-side"), window.innerWidth));
 export const seg = signal<Seg>(remembered("tb-seg", SEGS, "todo"));
 
 // While a card is being dragged or swiped, background refreshes wait so the board doesn't jump.
@@ -112,15 +139,23 @@ export function setTab(value: Tab): void {
   window.scrollTo(0, 0);
 }
 
+/** Fold the sidebar to its icons, or open it again, and remember the choice on this device. */
+export function toggleSidebar(): void {
+  sidebarCollapsed.value = !sidebarCollapsed.value;
+  remember("tb-side", sidebarCollapsed.value ? "1" : "0");
+}
+
 export function setSeg(value: Seg): void {
   seg.value = value;
   remember("tb-seg", value);
 }
 
-export function setWho(value: string): void {
-  who.value = value;
-  remember("tb-who", value);
-  void refreshBoard();
+/** Choose whose tasks to show. Nothing is fetched: the board already holds everyone's. */
+export function setScope(next: Scope): void {
+  scope.value = next;
+  remember("tb-scope", JSON.stringify(next));
+  const names = Object.fromEntries(people.value.map((p) => [p.id, p.name.split(" ")[0]!]));
+  liveMessage.value = `Showing ${scopeLabel(next, names).toLowerCase()} tasks`;
 }
 
 let searchLoadedOlder = false;
@@ -185,9 +220,7 @@ export const refreshBoard = coalesced(async () => {
     drag.dirty = true;
     return;
   }
-  const [b, s] = await Promise.all([api.board(who.value, doneDays.value), api.summary(who.value)]);
-  board.value = b;
-  summary.value = s;
+  board.value = await api.board("all", doneDays.value);
 });
 
 export const refreshTask = coalesced(async () => {
@@ -246,7 +279,7 @@ export const refreshNotifications = coalesced(async () => {
     const fresh = announceable.filter((n) => n.id > (toastSeen ?? 0)).reverse();
     toastSeen = Math.max(toastSeen, counts.newest);
     // While the list itself is open the new row appears in it, so a message would only cover its tools.
-    const listOpen = panelOpen.value || (tab.value === "alerts" && window.matchMedia("(max-width: 640px)").matches);
+    const listOpen = panelOpen.value || (tab.value === "inbox" && window.matchMedia("(max-width: 640px)").matches);
     if (fresh.length && !listOpen && !bySystem) showToasts(fresh);
   }
 
@@ -295,7 +328,6 @@ export function startSession(user: Me): void {
 export function endSession(): void {
   me.value = null;
   board.value = null;
-  summary.value = null;
   task.value = null;
   openTaskId.value = null;
   notifications.value = [];
