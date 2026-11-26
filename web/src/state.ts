@@ -36,6 +36,20 @@ export const doneDays = signal(14);
 export const board = signal<Board | null>(null);
 
 export const openTaskId = signal<number | null>(null);
+/** How a task opens: a "peek" panel beside the board, or a full "page". The choice is remembered; a link opens a page without changing it. */
+export const taskPageChoice = signal<"peek" | "page">(recall("tb-task-page") === "page" ? "page" : "peek");
+export const taskPageOverride = signal<"page" | null>(null);
+export const taskAsPage = computed(() => (taskPageOverride.value ?? taskPageChoice.value) === "page");
+
+/** Switch the open task between the peek panel and the full page, and remember which the person prefers. */
+export function toggleTaskPage(): void {
+  taskPageChoice.value = taskAsPage.value ? "peek" : "page";
+  taskPageOverride.value = null;
+  remember("tb-task-page", taskPageChoice.value);
+}
+
+/** The address of a task that opens it in any tab. */
+export const taskLink = (id: number): string => `${location.origin}${location.pathname}#/task/${id}`;
 export const task = signal<Task | null>(null);
 
 /** Whether a newer version is waiting on GitHub (admins only; null for everyone else). */
@@ -100,13 +114,15 @@ export const fieldErrors = signal<Record<string, string>>({});
 export const panelOpen = signal(false);
 export const modal = signal<ModalName | null>(null);
 /** The small menu over a focused card: S to change its status, A to assign it, D to set its due date. */
-export type CardMenuKind = "status" | "assign" | "due";
+export type CardMenuKind = "status" | "assign" | "due" | "repeat";
 export const cardMenu = signal<{ kind: CardMenuKind; id: number; left: number; top: number; bottom: number } | null>(null);
 let cardMenuClosedAt = 0;
+let cardMenuReturn: HTMLElement | null = null;
 
 /** Open one of the card menus beside a card. */
 export function openCardMenu(kind: CardMenuKind, id: number, from: HTMLElement): void {
   const r = from.getBoundingClientRect();
+  cardMenuReturn = from;
   cardMenu.value = { kind, id, left: r.left, top: r.top, bottom: r.bottom };
 }
 
@@ -116,7 +132,10 @@ export function closeCardMenu(): void {
   cardMenu.value = null;
   if (!open) return;
   cardMenuClosedAt = Date.now();
-  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-task-id="${open.id}"]`)?.focus());
+  requestAnimationFrame(() => {
+    const back = cardMenuReturn?.isConnected ? cardMenuReturn : document.querySelector<HTMLElement>(`[data-task-id="${open.id}"]`);
+    back?.focus();
+  });
 }
 
 /** True just after a card menu closed, so the Enter that chose an item doesn't also open the task it returns to. */
@@ -173,7 +192,20 @@ function coalesced(load: () => Promise<void>): () => Promise<void> {
   };
 }
 
+/** Whether the window is phone-sized, where a task is always a full-screen sheet and never sits beside the sidebar. */
+export const isPhoneWidth = (): boolean => typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches;
+
+/** Close a task that is open as a full page, and step the address bar back from its link. */
+export function closeTaskPage(): void {
+  const hadEntry = !!(history.state && history.state.tbTask);
+  closeTask();
+  if (hadEntry) history.back();
+  else history.replaceState(null, "", location.pathname + location.search);
+}
+
 export function setTab(value: Tab): void {
+  // Choosing a view while a task fills the page takes you out of the task, as clicking a link in a sidebar should.
+  if (openTaskId.value !== null && taskAsPage.value && !isPhoneWidth()) closeTaskPage();
   tab.value = value;
   remember("tb-tab", value);
   window.scrollTo(0, 0);
@@ -408,7 +440,8 @@ export async function chooseTheme(theme: Theme): Promise<void> {
 }
 
 // ---- tasks -------------------------------------------------------------------------------
-export function openTask(id: number): void {
+export function openTask(id: number, options: { asPage?: boolean } = {}): void {
+  if (options.asPage) taskPageOverride.value = "page";
   if (openTaskId.value === id) return;
   openTaskId.value = id;
   task.value = null;
@@ -416,6 +449,7 @@ export function openTask(id: number): void {
 }
 
 export function closeTask(): void {
+  taskPageOverride.value = null;
   openTaskId.value = null;
   task.value = null;
 }

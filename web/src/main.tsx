@@ -89,8 +89,9 @@ async function boot(): Promise<void> {
   render(<App />, document.getElementById("root")!);
   try {
     startSession(await api.me());
-    const match = location.hash.match(/^#task-(\d+)$/);
-    if (match) openTask(Number(match[1]));
+    // A link to a task (this tab or a new one) opens it as a full page.
+    const match = location.hash.match(/^#(?:\/task\/|task-)(\d+)$/);
+    if (match) openTask(Number(match[1]), { asPage: true });
   } catch {
     me.value = null; // not signed in (or the server is unreachable): show the sign-in form
   }

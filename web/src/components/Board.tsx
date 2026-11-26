@@ -5,7 +5,7 @@ import { isPhone } from "../gestures";
 import type { Card as CardData, OtherOverdue, Status, SummaryItem } from "../api/types";
 import {
   cardMenuJustClosed, doneDays, filteredBoard, focusCardId, meta, parsedQuery, moveTask, openCardMenu, openTask, openTaskId, search, setDragging, setSeg,
-  scope, scopedBoard, setScope, setTab, showOlder, summary, toggleDeadline,
+  scope, scopedBoard, setScope, setTab, showOlder, summary, taskLink, toggleDeadline,
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
@@ -210,7 +210,12 @@ function CardView({ card }: { card: CardData }) {
         tabIndex={0}
         aria-keyshortcuts="[ ]"
         title="Enter opens it. S status, A assign, D due date, arrow keys move between cards. Press ? for all shortcuts."
-        onClick={() => openTask(card.id)}
+        onClick={(e) => {
+          // Ctrl/⌘-click opens the task in a new tab, like a link.
+          if (e.metaKey || e.ctrlKey) window.open(taskLink(card.id), "_blank", "noopener");
+          else openTask(card.id);
+        }}
+        onAuxClick={(e) => e.button === 1 && window.open(taskLink(card.id), "_blank", "noopener")}
         onKeyUp={(e) => e.key === "Enter" && !e.metaKey && !e.ctrlKey && !cardMenuJustClosed() && openTask(card.id)}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget || e.altKey) return;
@@ -314,6 +319,16 @@ function focusNeighbour(from: HTMLElement, direction: Direction): void {
   }
   target?.focus();
   target?.scrollIntoView({ block: "nearest" });
+}
+
+/** The id of the task above ("up") or below ("down") this one in its column on the Board, for stepping through tasks from the task page. */
+export function neighbourTaskId(id: number, direction: "up" | "down"): number | null {
+  const card = document.querySelector<HTMLElement>(`#board .card[data-task-id="${id}"]`);
+  const column = card?.closest(".col");
+  if (!card || !column) return null;
+  const cards = [...column.querySelectorAll<HTMLElement>(".card")];
+  const next = cards[cards.indexOf(card) + (direction === "up" ? -1 : 1)];
+  return next ? Number(next.dataset.taskId) : null;
 }
 
 /** The column a card is being dragged out of, so the other columns can show where it would land. */

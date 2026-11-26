@@ -1,15 +1,19 @@
-// The task view, shown in a drawer over the board. Each field saves itself when you leave it.
+// The task page: a large title, one row per property, the notes as a document, then the activity. It opens as a peek
+// panel beside the board or as a full page. Each field saves itself when you leave it.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Task, Update } from "../api/types";
 import { dismissGesture, isPhone } from "../gestures";
 import {
-  askConfirm, closeTask, confirmDelete, deleteTask, fieldErrors, meta, moveTask, openTask, openTaskId, people, postUpdate, saveStatus,
-  saveTask, task,
+  closeTask, closeTaskPage, confirmDelete, deleteTask, fieldErrors, meta, isPhoneWidth, openCardMenu, openTask, openTaskId, postUpdate, saveStatus, shortDate, task,
+  taskAsPage, taskLink, toggleTaskPage, saveTask,
 } from "../state";
 import { keysText } from "../keys";
-import { isBefore, isTyping } from "../util";
+import { isTyping } from "../util";
 import { Avatar, Linked } from "./bits";
+import { neighbourTaskId } from "./Board";
+import { CardMenu } from "./CardMenu";
 import { Icon } from "./Icon";
+import { Kbd } from "./Kbd";
 
 /** The problem with saving one field, shown right under it. */
 function FieldError({ field }: { field: string }) {
@@ -75,9 +79,9 @@ function Notes({ t }: { t: Task }) {
       <textarea
         ref={ref}
         class="notes-input"
-        rows={2}
+        rows={3}
         maxLength={5000}
-        placeholder="Add notes…"
+        placeholder="Add notes, links, anything the next person needs…"
         aria-label="Notes"
         value={value}
         onInput={(e) => setValue(e.currentTarget.value)}
@@ -88,21 +92,25 @@ function Notes({ t }: { t: Task }) {
   );
 }
 
-function Thread({ updates, justPosted }: { updates: Update[]; justPosted: { current: boolean } }) {
+type Tab = "all" | "comments" | "history";
+
+/** The thread, filtered to everything, just the comments, or just the automatic history. It scrolls on its own, starting at the newest. */
+function Thread({ updates, justPosted, tab }: { updates: Update[]; justPosted: { current: boolean }; tab: Tab }) {
+  const shown = updates.filter((u) => tab === "all" || (tab === "comments" ? u.kind === "comment" : u.kind !== "comment"));
   const scroller = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
     // Newest updates are at the bottom: start there, unless the reader had scrolled up.
-    if (atBottom.current) el.scrollTop = el.scrollHeight;
+    if (atBottom.current || justPosted.current) el.scrollTop = el.scrollHeight;
     if (justPosted.current && isPhone()) {
-      // On a phone the whole panel scrolls, not the thread: go to the end after posting.
-      const page = el.closest<HTMLElement>(".panel-body");
+      // On a phone the whole page scrolls, not the thread: go to the end after posting.
+      const page = el.closest<HTMLElement>(".panel-cols");
       if (page) page.scrollTop = page.scrollHeight;
     }
     justPosted.current = false;
-  }, [updates.length, justPosted]);
+  }, [updates.length, tab, justPosted]);
   return (
     <div
       class="thread-scroll"
@@ -113,7 +121,7 @@ function Thread({ updates, justPosted }: { updates: Update[]; justPosted: { curr
       }}
     >
       <ul class="thread">
-        {updates.map((u) =>
+        {shown.map((u) =>
           u.kind === "comment" ? (
             <li class="comment" key={u.id}>
               <Avatar id={u.author?.id ?? 0} name={u.author?.name ?? "?"} />
@@ -131,6 +139,7 @@ function Thread({ updates, justPosted }: { updates: Update[]; justPosted: { curr
             </li>
           ),
         )}
+        {!shown.length && <li class="muted small">{tab === "comments" ? "No comments yet." : "Nothing here yet."}</li>}
       </ul>
     </div>
   );
@@ -156,9 +165,10 @@ function Composer({ id, justPosted }: { id: number; justPosted: { current: boole
     <form class="composer" onSubmit={submit}>
       <textarea
         name="body"
-        rows={3}
+        rows={2}
         maxLength={5000}
         placeholder={isPhone() ? "Write an update…" : `Write an update… (${keysText(["Mod", "Enter"])} to post)`}
+        aria-label="Write an update"
         required
         value={body}
         onInput={(e) => setBody(e.currentTarget.value)}
@@ -180,128 +190,176 @@ function Composer({ id, justPosted }: { id: number; justPosted: { current: boole
   );
 }
 
-function Assignees({ t }: { t: Task }) {
-  const serverIds = t.assignees.map((a) => a.id).sort((a, b) => a - b).join(",");
-  const [chosen, setChosen] = useState<number[] | null>(null);
-  useEffect(() => setChosen(null), [serverIds]);
-  const current = chosen ?? t.assignees.map((a) => a.id);
+/** One property of the task: a muted label, and a value that opens its menu (also on its key). */
+function PropRow({
+  kind, icon, label, keyName, children, field, t,
+}: {
+  kind: "status" | "due" | "assign" | "repeat";
+  icon: "circle" | "calendar" | "users" | "repeat";
+  label: string;
+  keyName: string;
+  children: preact.ComponentChildren;
+  field: string;
+  t: Task;
+}) {
   return (
-    <form class="side-section" onSubmit={(e) => e.preventDefault()}>
-      <div class="side-label">Assignees</div>
-      <div class="chips">
-        {people.value.map((p) => (
-          <label class="chip-toggle" key={p.id}>
-            <input
-              type="checkbox"
-              name="assignee_ids"
-              value={p.id}
-              checked={current.includes(p.id)}
-              onChange={(e) => {
-                const next = e.currentTarget.checked ? [...current, p.id] : current.filter((i) => i !== p.id);
-                setChosen(next);
-                void saveTask(t.id, { assignee_ids: next });
-              }}
-            />
-            {p.name}
-          </label>
-        ))}
+    <>
+      <span class="prop-label">
+        <Icon name={icon} size={15} /> {label}
+      </span>
+      <div class="prop-cell">
+        <button
+          type="button"
+          class="prop-value"
+          data-kind={kind}
+          aria-haspopup="menu"
+          aria-keyshortcuts={keyName.toLowerCase()}
+          onClick={(e) => openCardMenu(kind, t.id, e.currentTarget)}
+        >
+          {children}
+          <Kbd keys={[keyName]} />
+        </button>
+        <FieldError field={field} />
       </div>
-      <FieldError field="assignees" />
-    </form>
+    </>
   );
 }
 
-function Panel({ t }: { t: Task }) {
-  const justPosted = useRef(false);
-  const statuses = meta.value?.statuses ?? [];
-  const repeats = meta.value?.repeats ?? [];
+/** The rows of facts under the title: status, due date, who it's with, and the repeat. */
+function Properties({ t }: { t: Task }) {
+  const status = meta.value?.statuses.find((s) => s.value === t.status)?.label ?? t.status;
+  const made = t.updates.find((u) => u.kind === "event" && /created this/.test(u.body));
   return (
-    <div class="panel" data-task-id={t.id} tabIndex={-1} autofocus>
+    <div class="props" role="group" aria-label="Details">
+      <PropRow kind="status" icon="circle" label="Status" keyName="S" field="status" t={t}>
+        <span class={`status-dot ${t.status}`} /> {status}
+      </PropRow>
+      <PropRow kind="due" icon="calendar" label="Due" keyName="D" field="due" t={t}>
+        {t.due_label && t.status !== "done" && t.due_label !== shortDate(t.due) && <span class={`chip ${t.due_tone}`}>{t.due_label}</span>} {shortDate(t.due)}
+      </PropRow>
+      <PropRow kind="assign" icon="users" label="Assignees" keyName="A" field="assignees" t={t}>
+        {t.assignees.length ? (
+          <>
+            <span class="avatars">
+              {t.assignees.map((p) => (
+                <Avatar key={p.id} id={p.id} name={p.name} />
+              ))}
+            </span>{" "}
+            {t.assignees.map((p) => p.name).join(", ")}
+          </>
+        ) : (
+          <span class="muted">Unassigned</span>
+        )}
+      </PropRow>
+      <PropRow kind="repeat" icon="repeat" label="Repeats" keyName="R" field="repeat" t={t}>
+        {t.repeat === "none" ? <span class="muted">{t.repeat_label}</span> : t.repeat_label}
+      </PropRow>
+      {made?.author && (
+        <>
+          <span class="prop-label">
+            <Icon name="user" size={15} /> Created
+          </span>
+          <div class="prop-cell prop-plain">
+            {made.author.name} · {made.when}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The task: facts and notes on the left, the activity (and the box to write in) on the right. */
+function Panel({ t, inPage }: { t: Task; inPage: boolean }) {
+  const justPosted = useRef(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<Tab>("all");
+  const [copied, setCopied] = useState(false);
+  const statuses = meta.value?.statuses ?? [];
+  const page = taskAsPage.value;
+  const leave = () => (inPage ? closeTaskPage() : closeTask());
+  const step = (direction: "up" | "down") => {
+    const next = neighbourTaskId(t.id, direction);
+    if (next !== null) openTask(next);
+  };
+  const press = (kind: string) => document.querySelector<HTMLElement>(`.panel .prop-value[data-kind="${kind}"]`)?.click();
+  // A full page isn't a dialog, so it takes the keyboard itself when it opens.
+  useEffect(() => {
+    if (inPage) panelRef.current?.focus();
+  }, [inPage, t.id]);
+  return (
+    <div
+      class="panel"
+      ref={panelRef}
+      data-task-id={t.id}
+      tabIndex={-1}
+      autofocus
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && inPage && !(e.target as Element).closest?.(".card-menu")) {
+          // Esc first leaves a text field (which saves it), and only then closes the page, as it does for the panel.
+          e.preventDefault();
+          if (isTyping(e.target as Element)) (e.target as HTMLElement).blur();
+          else closeTaskPage();
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target as Element) || (e.target as Element).closest?.(".card-menu")) return;
+        const key = e.key.toLowerCase();
+        const kind = { s: "status", d: "due", a: "assign", r: "repeat" }[key];
+        if (kind) {
+          e.preventDefault();
+          press(kind);
+        } else if (key === "j" || key === "k") {
+          e.preventDefault();
+          step(key === "j" ? "down" : "up");
+        }
+      }}
+    >
       <header class="panel-head">
-        <button type="button" class="btn icon back-btn" onClick={closeTask} aria-label="Back to the board">
+        <button type="button" class="btn icon back-btn" onClick={leave} aria-label="Back to the board">
           <Icon name="chevron-left" size={22} />
         </button>
-        <Title t={t} />
         <span class="muted task-number">#{t.id}</span>
+        <button
+          type="button"
+          class="btn small panel-mode"
+          onClick={toggleTaskPage}
+          aria-pressed={page}
+          title={page ? "Show it beside the board again" : "Open as a full page"}
+        >
+          <Icon name={page ? "panel" : "expand"} size={14} /> {page ? "Peek" : "Open as page"}
+        </button>
+        <span class="panel-step">
+          <button type="button" class="iconbtn" aria-label="Previous task" title="Previous task (K)" onClick={() => step("up")}>
+            <Icon name="chevron-up" size={15} />
+          </button>
+          <button type="button" class="iconbtn" aria-label="Next task" title="Next task (J)" onClick={() => step("down")}>
+            <Icon name="chevron" size={15} />
+          </button>
+        </span>
+        <span class="head-spacer" />
         <SaveStatus />
-        <button type="button" class="btn icon" onClick={closeTask} aria-label="Close">
+        <button
+          type="button"
+          class="btn small panel-copy"
+          onClick={() => {
+            void navigator.clipboard?.writeText(taskLink(t.id)).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            });
+          }}
+        >
+          <Icon name={copied ? "check" : "link"} size={14} /> {copied ? "Link copied" : "Copy link"}
+        </button>
+        <button type="button" class="btn icon panel-close" onClick={leave} aria-label="Close" title="Close (Esc)">
           <Icon name="close" size={18} />
         </button>
       </header>
 
-      <div class="panel-body">
-        <section class="panel-main">
-          <h3 class="section-title">Notes</h3>
-          <Notes t={t} />
-          <h3 class="section-title">Updates</h3>
-          <Thread updates={t.updates} justPosted={justPosted} />
-          <Composer id={t.id} justPosted={justPosted} />
-        </section>
-
-        <aside class="panel-side">
-          <div class="side-section">
-            <div class="side-label">Status</div>
-            <div class="seg status-seg" role="group" aria-label="Status">
-              {statuses.map((s) => (
-                <button key={s.value} type="button" aria-pressed={t.status === s.value} onClick={() => moveTask(t.id, s.value as Task["status"])}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <FieldError field="status" />
-          </div>
-
-          <Assignees t={t} />
-
-          <div class="side-section">
-            <label class="side-label" for={`due-${t.id}`}>
-              Due
-            </label>
-            <div class="row tight">
-              <input
-                type="date"
-                id={`due-${t.id}`}
-                name="due"
-                required
-                defaultValue={t.due}
-                key={t.due}
-                onChange={async (e) => {
-                  const input = e.currentTarget;
-                  const date = input.value;
-                  if (!date || date === t.due) return;
-                  // A date in the past is usually a slip of the finger, and an overdue task shouts at everyone.
-                  if (t.status !== "done" && meta.value && isBefore(date, meta.value.today)) {
-                    const ok = await askConfirm({
-                      title: "That date has already passed",
-                      body: "Saving it makes this task show as overdue straight away.",
-                      confirmLabel: "Save anyway",
-                      cancelLabel: "Keep the old date",
-                    });
-                    if (!ok) {
-                      input.value = t.due;
-                      return;
-                    }
-                  }
-                  void saveTask(t.id, { due: date });
-                }}
-              />
-              {t.due_label && t.status !== "done" && <span class={`chip ${t.due_tone}`}>{t.due_label}</span>}
-            </div>
-            <FieldError field="due" />
-          </div>
-
-          <div class="side-section">
-            <label class="side-label" for={`repeat-${t.id}`}>
-              Repeats
-            </label>
-            <select id={`repeat-${t.id}`} name="repeat" value={t.repeat} onChange={(e) => saveTask(t.id, { repeat: e.currentTarget.value })}>
-              {repeats.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <FieldError field="repeat" />
+      <div class="panel-cols">
+        <div class="panel-left">
+          <div class="doc">
+            <Title t={t} />
+            <Properties t={t} />
+          <div class="props-foot">
             {t.series.length > 0 && (
               <details class="series">
                 <summary class="muted small">Other occurrences ({t.series.length})</summary>
@@ -309,7 +367,7 @@ function Panel({ t }: { t: Task }) {
                   {t.series.map((s) => (
                     <li key={s.id}>
                       <a
-                        href={`#task-${s.id}`}
+                        href={`#/task/${s.id}`}
                         onClick={(e) => {
                           e.preventDefault();
                           openTask(s.id);
@@ -323,12 +381,9 @@ function Panel({ t }: { t: Task }) {
                 </ul>
               </details>
             )}
-          </div>
-
-          <div class="side-section">
             <button
               type="button"
-              class="btn link danger small"
+              class="btn link danger small delete-task"
               onClick={async () => {
                 const comments = t.updates.filter((u) => u.kind === "comment").length;
                 if (await confirmDelete(t.title, comments)) void deleteTask(t.id);
@@ -337,40 +392,84 @@ function Panel({ t }: { t: Task }) {
               Delete task
             </button>
           </div>
+            <hr class="doc-rule" />
+            <Notes t={t} />
+          </div>
+        </div>
+        <aside class="panel-right" aria-label="Activity">
+          <div class="act-head">
+            <h3 class="section-title">Activity</h3>
+            <div class="acttabs" role="tablist" aria-label="Show">
+              {(["all", "comments", "history"] as Tab[]).map((x) => (
+                <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
+                  {x === "all" ? "All" : x === "comments" ? "Comments" : "History"}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Thread updates={t.updates} justPosted={justPosted} tab={tab} />
+          <Composer id={t.id} justPosted={justPosted} />
         </aside>
       </div>
+      <CardMenu />
+    </div>
+  );
+}
+
+/** Whether a task is open as a full page beside the sidebar (on a phone it is always the full-screen sheet instead). */
+export const showsAsPage = (): boolean => openTaskId.value !== null && taskAsPage.value && !isPhoneWidth();
+
+/** The task as a full page, shown by the app inside the main area so the sidebar stays in reach. */
+export function TaskPage() {
+  const id = openTaskId.value;
+  const t = task.value;
+  if (id === null || !t || t.id !== id) return <div class="task-page" />;
+  return (
+    <div class="task-page">
+      <Panel key={t.id} t={t} inPage />
     </div>
   );
 }
 
 export function TaskDrawer() {
   const ref = useRef<HTMLDialogElement>(null);
+  const switching = useRef(false); // closing the panel only to show the same task as a page
   const id = openTaskId.value;
   const t = task.value;
   const shown = id !== null && t !== null && t.id === id;
+  const inPage = taskAsPage.value && !isPhoneWidth();
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (shown && !dialog.open) {
-      dialog.showModal();
-      // One history entry per open task, so the phone's Back button or gesture closes it.
-      if (!(history.state && history.state.tbTask)) history.pushState({ tbTask: true }, "", location.hash || location.pathname);
+    if (shown && !inPage && !dialog.open) dialog.showModal();
+    if (inPage && dialog.open) {
+      switching.current = true;
+      dialog.close();
     }
     if (id === null && dialog.open) dialog.close();
-    if (shown) history.replaceState(history.state, "", `#task-${id}`);
-  }, [shown, id]);
+    // One history entry per open task, so the phone's Back button or gesture closes it.
+    if (shown && !(history.state && history.state.tbTask)) history.pushState({ tbTask: true }, "", location.hash || location.pathname);
+    if (shown) history.replaceState(history.state, "", `#/task/${id}`);
+  }, [shown, id, inPage]);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     const onClose = () => {
       dialog.style.transform = dialog.style.transition = "";
+      if (switching.current) {
+        switching.current = false; // only changing how the task is shown
+        return;
+      }
       closeTask();
       if (history.state && history.state.tbTask) history.back(); // the popstate that follows finds it closed
       else history.replaceState(null, "", location.pathname + location.search);
     };
-    const onPop = () => dialog.open && dialog.close();
+    const onPop = () => {
+      if (dialog.open) dialog.close();
+      else if (showsAsPage()) closeTask(); // Back from a full page
+    };
     // Clicking the dimmed board (the dialog's backdrop) closes the drawer.
     const onClick = (e: MouseEvent) => e.target === dialog && dialog.close();
     // Esc first leaves a text field (which saves it), and only then closes the drawer.
@@ -397,7 +496,7 @@ export function TaskDrawer() {
 
   return (
     <dialog ref={ref} id="task-dialog" class="drawer" aria-label="Task">
-      <div id="panel">{shown && t && <Panel key={t.id} t={t} />}</div>
+      <div id="panel">{shown && t && !inPage && <Panel key={t.id} t={t} inPage={false} />}</div>
     </dialog>
   );
 }

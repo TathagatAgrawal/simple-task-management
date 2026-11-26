@@ -9,7 +9,7 @@ import { quickDueOptions } from "../util";
 import { EVERYONE, MINE } from "../scope";
 import {
   board, chooseDue, chooseTheme, confirmDelete, deleteTask, me, meta, modal, moveTask, openTask, openTaskId, people, scope,
-  saveTask, search, setScope, setSearch, setTab, sidebarCollapsed, signOut, task, tab, toggleSidebar, undo, undoLast,
+  saveTask, search, setScope, setSearch, setTab, sidebarCollapsed, signOut, task, taskLink, tab, toggleSidebar, undo, undoLast,
 } from "../state";
 import { Icon, type IconName } from "./Icon";
 import { Kbd } from "./Kbd";
@@ -87,6 +87,10 @@ function buildCommands(query: string): Command[] {
         run: () => void saveTask(t.id, { assignee_ids: on ? t.assignees.filter((i) => i !== p.id) : [...t.assignees, p.id] }),
       });
     }
+    add({
+      id: "copy-link", group: "This task", icon: "link", title: `Copy link to “${clip(t.title)}”`, aliases: "url share address",
+      run: () => void navigator.clipboard?.writeText(taskLink(t.id)),
+    });
     if (openTaskId.value !== t.id) add({ id: "open", group: "This task", icon: "arrow-right", title: `Open “${clip(t.title)}”`, run: () => openTask(t.id) });
     add({
       id: "delete", group: "This task", icon: "trash", title: `Delete “${clip(t.title)}”…`, aliases: "remove",

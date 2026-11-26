@@ -1,7 +1,7 @@
 // The small menus that open over a focused card: S (status), A (assign) and D (due date).
 import { useEffect, useRef } from "preact/hooks";
 import type { Status } from "../api/types";
-import { board, chooseDue, closeCardMenu, cardMenu, meta, moveTask, people, saveTask } from "../state";
+import { board, cardMenu, chooseDue, closeCardMenu, meta, moveTask, people, saveTask, task } from "../state";
 import { quickDueOptions } from "../util";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
@@ -16,7 +16,10 @@ export function CardMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const active = useRef(-1); // -1 while the focus is on the menu itself, before any row
   const b = board.value;
-  const card = open && b ? [...b.todo, ...b.doing, ...b.done].find((c) => c.id === open.id) : undefined;
+  const fromBoard = open && b ? [...b.todo, ...b.doing, ...b.done].find((c) => c.id === open.id) : undefined;
+  // A task opened by link may not be on the board (an old finished one): the open task has the same facts.
+  const t = task.value && open && task.value.id === open.id ? task.value : null;
+  const card = fromBoard ?? (t ? { id: t.id, status: t.status, due: t.due, repeat: t.repeat, assignees: t.assignees } : undefined);
 
   useEffect(() => {
     if (!open) return;
@@ -53,6 +56,16 @@ export function CardMenu() {
         },
       });
     }
+  } else if (open.kind === "repeat") {
+    for (const r of meta.value?.repeats ?? []) {
+      rows.push({
+        id: r.value, label: r.label, on: card.repeat === r.value, lead: <Icon name="repeat" size={15} />,
+        run: () => {
+          closeCardMenu();
+          void saveTask(card.id, { repeat: r.value });
+        },
+      });
+    }
   } else {
     const current = card.assignees.map((a) => a.id);
     for (const p of people.value) {
@@ -63,7 +76,7 @@ export function CardMenu() {
     }
   }
 
-  const title = open.kind === "status" ? "Change status" : open.kind === "due" ? "Set due date" : "Assign to";
+  const title = open.kind === "status" ? "Change status" : open.kind === "due" ? "Set due date" : open.kind === "repeat" ? "Repeats" : "Assign to";
   const choose = (i: number) => rows[i]?.run();
   const move = (to: number) => {
     active.current = Math.max(0, Math.min(rows.length - 1, to));
@@ -87,6 +100,7 @@ export function CardMenu() {
         const numbered = rows.findIndex((r) => r.keys?.[0] === e.key);
         if (e.key === "Escape" || e.key === "Tab") {
           e.preventDefault();
+          e.stopPropagation(); // so Esc closes only the menu, not the task page behind it
           closeCardMenu();
         } else if (e.key === "ArrowDown") {
           e.preventDefault();
@@ -94,7 +108,7 @@ export function CardMenu() {
         } else if (e.key === "ArrowUp") {
           e.preventDefault();
           move(active.current - 1);
-        } else if (open.kind !== "assign" && numbered !== -1) {
+        } else if (open.kind !== "assign" && open.kind !== "repeat" && numbered !== -1) {
           e.preventDefault();
           choose(numbered);
         }

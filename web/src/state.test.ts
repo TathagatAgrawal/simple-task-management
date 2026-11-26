@@ -138,3 +138,29 @@ describe("undoing an edit", () => {
     expect(s.undo.value).toBeNull();
   });
 });
+
+describe("how a task opens", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  it("opens as a panel by default, and a link opens a page without changing the saved choice", async () => {
+    const s = await load();
+    expect(s.taskAsPage.value).toBe(false);
+    s.openTask(5, { asPage: true });
+    expect(s.taskAsPage.value).toBe(true);
+    expect(s.taskPageChoice.value).toBe("peek");
+    s.closeTask();
+    expect(s.taskAsPage.value).toBe(false);
+  });
+  it("remembers the person's choice of page or panel", async () => {
+    const s = await load();
+    s.toggleTaskPage();
+    expect(s.taskAsPage.value).toBe(true);
+    s.toggleTaskPage();
+    expect(s.taskAsPage.value).toBe(false);
+  });
+  it("writes a task's link", async () => {
+    const s = await load();
+    vi.stubGlobal("location", { origin: "http://tasks", pathname: "/" });
+    expect(s.taskLink(12)).toBe("http://tasks/#/task/12");
+  });
+});

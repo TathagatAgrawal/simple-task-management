@@ -12,8 +12,8 @@ import { Sidebar } from "./components/Sidebar";
 import { BellPanel, NotificationSettings, Toasts } from "./components/Notifications";
 import { FilterBar } from "./components/Search";
 import { ShortcutsSheet } from "./components/Shortcuts";
-import { TaskDrawer } from "./components/TaskDrawer";
-import { me, modal, sidebarCollapsed } from "./state";
+import { showsAsPage, TaskDrawer, TaskPage } from "./components/TaskDrawer";
+import { me, modal, openTaskId, sidebarCollapsed } from "./state";
 
 export function App() {
   const user = me.value;
@@ -25,7 +25,7 @@ export function App() {
       <>
         <div class={`shell${sidebarCollapsed.value ? " collapsed" : ""}`}>
           <Sidebar />
-          <div class="shell-main">
+          <div class={`shell-main${showsAsPage() ? " on-task" : ""}`}>
             <TopBar />
             <ScopeRow />
             <FilterBar />
@@ -37,11 +37,12 @@ export function App() {
               <AlertsView />
               <MeView />
             </main>
+            {showsAsPage() && <TaskPage />}
           </div>
         </div>
         <TabBar />
         <UndoBar />
-        <CardMenu />
+        {openTaskId.value === null && <CardMenu />}
         <CardActions />
         <TaskDrawer />
         <Modal name="new-task" labelledBy="new-task-title">
