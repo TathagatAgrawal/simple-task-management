@@ -67,6 +67,7 @@ web/                        the client's source (needs Node to build; the app do
   src/gestures.ts           phone swipe, press-and-hold, sheet dismissal, keyboard height
   src/components/Sidebar.tsx the computer layout's sidebar: Overview, Board, Inbox, Help, account menu; folds to an icon rail
   src/query.ts              the search box's filter language: tokenizer, parser, matcher, suggestions
+  src/quickadd.ts           reads the quick-add line (@people, dates, repeat) into a title, people, due date and repeat
   src/commands.ts           fuzzy matching and ranking for the command menu
   src/keys.ts               shortcut labels for this computer (⌘ on a Mac, Ctrl elsewhere) and the one list of shortcuts
   src/components/*.tsx      one file per area: Board, TaskDrawer, Notifications, Dialogs, Chrome, Auth, Modal
@@ -99,6 +100,10 @@ The page shows one view at a time: **Overview** (the three deadline cards), **Bo
 ### The search box's filter language
 
 The search box (`Search.tsx`) takes words plus `key:value` filters in the style of GitHub's issue search: `status:`, `assignee:`, `due:`, `repeat:`, `has:comments`, a `-` prefix to exclude, quotes for phrases, commas or a repeated key for "either", and different keys all having to match. `query.ts` is pure (it is given today's date, never reading a clock): `tokenize` and `parseQuery` turn the text into clauses, words and problems; `matchesParsed` tests a card; `suggest` offers what can follow at the caret; `toggleFilter`, `removeToken` and `removeKey` edit the text for the buttons. Unknown keys are ordinary words, a key that isn't built yet (`creator:`, `mentions:`, `ref:`) says so, and a bad value is a problem shown beside the chips while the rest still filters. `state.ts` holds the parsed query (`parsedQuery`), a scope that a typed `assignee:` overrides (`effectiveScope`), the board narrowed by it (`filteredBoard`) and the Overview summary built from the same filter. The board's deadline buttons are just shortcuts that type or remove `due:overdue`, `due:today` or `due:soon`. The query works on the cards already loaded, so there is no endpoint and no SQL; searching notes and `creator:` need those fields added to the board's cards first.
+
+### Quick add
+
+New task opens `QuickAdd.tsx`: one line such as `GSTR-3B Mehta @meera fri monthly`, with chips showing what was understood and a "More options" hand-off to the full form (`NewTaskForm`, prefilled). `quickadd.ts` is pure and is given today's date: an `@name` (exact username, or the one person whose username or first name starts with it) picks people anywhere in the line, while a date (`today`, `tomorrow`, a weekday, `next <weekday>`, `+3d`, `15 dec`, `15/12`, `eom`, ISO) or a repeat word is read only at the end of the line, at most one of each, so "Monthly payroll" keeps its first word. A line made only of a date or repeat is the title. With no date the task is due today, with no `@` it is assigned to the person adding it. Enter creates it without opening it (`createTask(body, { open: false })`) and offers Undo, which deletes it again; Shift+Enter creates and keeps the box open.
 
 ### The command menu
 

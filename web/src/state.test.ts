@@ -164,3 +164,38 @@ describe("how a task opens", () => {
     expect(s.taskLink(12)).toBe("http://tasks/#/task/12");
   });
 });
+
+describe("creating a task", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  const stub = (calls: string[]) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit = {}) => {
+        calls.push(`${init.method ?? "GET"} ${url}`);
+        if (init.method === "POST") return new Response(JSON.stringify({ id: 7, title: "Call the bank" }), { status: 201, headers: { "content-type": "application/json" } });
+        return init.method && init.method !== "GET" ? new Response(null, { status: 204 }) : new Response("{}", { status: 200 });
+      }),
+    );
+
+  it("opens the new task by default", async () => {
+    const calls: string[] = [];
+    const s = await load();
+    stub(calls);
+    const id = await s.createTask({ title: "Call the bank", due: "2026-11-26", notes: "", repeat: "none", assignee_ids: [1] });
+    expect(id).toBe(7);
+    expect(s.openTaskId.value).toBe(7);
+    expect(s.undo.value).toBeNull();
+  });
+  it("can create without opening it, offering to take it back", async () => {
+    const calls: string[] = [];
+    const s = await load();
+    stub(calls);
+    await s.createTask({ title: "Call the bank", due: "2026-11-26", notes: "", repeat: "none", assignee_ids: [1] }, { open: false });
+    expect(s.openTaskId.value).toBeNull();
+    expect(s.undo.value).toMatchObject({ id: 7, text: "Created “Call the bank”", remove: true });
+    await s.undoLast();
+    expect(calls.some((c) => c.startsWith("DELETE") && c.endsWith("/7"))).toBe(true);
+    expect(s.undo.value).toBeNull();
+  });
+});

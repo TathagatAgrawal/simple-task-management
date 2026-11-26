@@ -5,8 +5,9 @@ import { AlertsView, Banner, CardActions, MeView, TabBar, TopBar, UndoBar } from
 import { CardMenu } from "./components/CardMenu";
 import { CommandMenu } from "./components/CommandMenu";
 import { ConfirmDialog } from "./components/Confirm";
-import { NewTaskForm, PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
+import { PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
 import { Modal } from "./components/Modal";
+import { NewTask } from "./components/QuickAdd";
 import { ScopeRow, ScopeSheet } from "./components/Scope";
 import { Sidebar } from "./components/Sidebar";
 import { BellPanel, NotificationSettings, Toasts } from "./components/Notifications";
@@ -45,8 +46,8 @@ export function App() {
         {openTaskId.value === null && <CardMenu />}
         <CardActions />
         <TaskDrawer />
-        <Modal name="new-task" labelledBy="new-task-title">
-          <NewTaskForm />
+        <Modal name="new-task" variant="quick" labelledBy="new-task-title">
+          <NewTask />
         </Modal>
         <Modal name="password" labelledBy="password-title">
           <PasswordForm />

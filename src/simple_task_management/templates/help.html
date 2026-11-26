@@ -186,7 +186,14 @@
 
     <!-- ================================================================== -->
     <h2 id="new-task">Creating a task</h2>
-    <p>Click <strong>+ New task</strong> at the top right.</p>
+    <p>Click <strong>+ New task</strong> at the top right, or press <kbd>n</kbd>. A single line opens: type the task and, if you like, who it is for, when it is due and whether it repeats, all in one go. For example <code>GSTR-3B Mehta &amp; Co @meera fri monthly</code> makes a task called “GSTR-3B Mehta &amp; Co”, assigned to Meera, due next Friday, repeating monthly. Under the line, small chips show what was understood, so you can check before pressing <kbd>Enter</kbd>.</p>
+    <ul>
+      <li><strong>People</strong>: type <code>@</code> and a name; <kbd>Tab</kbd> picks from the list. Several people are fine. With no <code>@</code> the task is yours.</li>
+      <li><strong>Dates</strong> (at the end of the line): <code>today</code>, <code>tomorrow</code>, a weekday like <code>fri</code> (the next one), <code>next mon</code> (in next week), <code>+3d</code>, <code>+2w</code>, <code>in 3 days</code>, <code>15 dec</code>, <code>15/12</code>, <code>eom</code> (end of the month) or <code>2026-12-15</code>. With no date, it is due today.</li>
+      <li><strong>Repeat</strong> (at the end of the line): <code>weekly</code>, <code>monthly</code>, <code>quarterly</code> or <code>yearly</code>. A word at the start of the title, like “Monthly payroll”, is left alone.</li>
+      <li><kbd>Enter</kbd> creates the task and a bar offers <em>Undo</em>; <kbd>Shift</kbd>+<kbd>Enter</kbd> creates it and keeps the box open for the next one; <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> (or <strong>More options</strong>) opens the full form, with everything you typed filled in, for notes and anything else.</li>
+    </ul>
+    <p>The picture below is the full form.</p>
     {{ figure("new-task", 976, 915, "The New task form",
               pins=[(1, 858, 239), (2, 718, 368), (3, 402, 499), (4, 612, 501), (5, 858, 670), (6, 886, 760)],
               width=560) }}
@@ -195,7 +202,7 @@
                (3, "<strong>Due</strong> date."),
                (4, "<strong>Repeats</strong>: <em>Never</em>, or weekly, monthly, quarterly, yearly for recurring compliance work. See <a href='#recurring'>Recurring tasks</a>."),
                (5, "<strong>Notes</strong> (optional): anything useful, like where the documents are."),
-               (6, "<strong>Create</strong>. The new task opens straight away so you can check it.")]) }}
+               (6, "<strong>Create</strong>. From the full form the new task opens straight away so you can check it.")]) }}
 
     <!-- ================================================================== -->
     <h2 id="task-view">Working on a task</h2>

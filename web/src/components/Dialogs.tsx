@@ -9,7 +9,10 @@ import { CloseButton } from "./Modal";
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
 
-export function NewTaskForm() {
+/** What quick add already understood, carried into the full form. */
+export type Prefill = { title: string; due: string; repeat: string; assigneeIds: number[] };
+
+export function NewTaskForm({ prefill, onQuick }: { prefill?: Prefill; onQuick?: () => void }) {
   const user = me.value!;
   const [error, setError] = useState("");
   return (
@@ -34,25 +37,25 @@ export function NewTaskForm() {
     >
       <h2 id="new-task-title">New task</h2>
       <label>
-        Title <input name="title" maxLength={200} required placeholder="e.g. GSTR-3B – Patel Traders" />
+        Title <input name="title" maxLength={200} required placeholder="e.g. GSTR-3B – Patel Traders" defaultValue={prefill?.title} autofocus />
       </label>
       <fieldset>
         <legend>Assign to (pick any)</legend>
         <div class="chips">
           {people.value.map((p) => (
             <label class="chip-toggle" key={p.id}>
-              <input type="checkbox" name="assignee_ids" value={p.id} defaultChecked={p.id === user.id} /> {p.name}
+              <input type="checkbox" name="assignee_ids" value={p.id} defaultChecked={prefill ? prefill.assigneeIds.includes(p.id) : p.id === user.id} /> {p.name}
             </label>
           ))}
         </div>
       </fieldset>
       <div class="row">
         <label>
-          Due <input type="date" name="due" defaultValue={meta.value?.today} required />
+          Due <input type="date" name="due" defaultValue={prefill?.due ?? meta.value?.today} required />
         </label>
         <label>
           Repeats
-          <select name="repeat">
+          <select name="repeat" defaultValue={prefill?.repeat}>
             {(meta.value?.repeats ?? []).map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
@@ -68,6 +71,11 @@ export function NewTaskForm() {
         {error}
       </p>
       <div class="row end">
+        {onQuick && (
+          <button class="btn link" type="button" onClick={onQuick}>
+            Back to quick add
+          </button>
+        )}
         <button class="btn" type="button" onClick={() => (modal.value = null)}>
           Cancel
         </button>

@@ -523,8 +523,8 @@ export function confirmDelete(title: string, comments: number): Promise<boolean>
 }
 
 // ---- undoing the last change ---------------------------------------------------------------
-/** What can be taken back: a move (``from``) or an edit (``revert`` holds the old values). */
-export type Undo = { id: number; text: string; from?: Status; revert?: TaskPatch };
+/** What can be taken back: a move (``from``), an edit (``revert`` holds the old values) or a new task (``remove``). */
+export type Undo = { id: number; text: string; from?: Status; revert?: TaskPatch; remove?: boolean };
 
 /** The last change, offered for a few seconds so a slip of the hand can be taken back. */
 export const undo = signal<Undo | null>(null);
@@ -561,6 +561,7 @@ export async function undoLast(): Promise<void> {
   dismissUndo();
   if (offer.from) await moveTask(offer.id, offer.from, { offerUndo: false });
   else if (offer.revert) await saveTask(offer.id, offer.revert, { offerUndo: false });
+  else if (offer.remove) await deleteTask(offer.id);
 }
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -718,11 +719,16 @@ export async function deleteTask(id: number): Promise<void> {
   void refreshBoard();
 }
 
-export async function createTask(body: TaskIn): Promise<void> {
+export async function createTask(body: TaskIn, options: { open?: boolean } = {}): Promise<number> {
   const created = await api.createTask(body);
   void refreshBoard();
-  openTaskId.value = created.id;
-  task.value = created; // open it, so it's visible whatever the filter
+  if (options.open !== false) {
+    openTaskId.value = created.id;
+    task.value = created; // open it, so it's visible whatever the filter
+  } else {
+    offerUndo({ id: created.id, text: `Created “${created.title}”`, remove: true });
+  }
+  return created.id;
 }
 
 // ---- notifications ---------------------------------------------------------------------

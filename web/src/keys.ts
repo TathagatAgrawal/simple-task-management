@@ -116,6 +116,15 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: "Adding a task",
+    items: [
+      { keys: ["Enter"], what: "Create it", when: "Type @person, a date such as fri or 15 dec, and monthly" },
+      { keys: ["Shift", "Enter"], what: "Create it and add another" },
+      { keys: ["Mod", "Enter"], what: "Open the full form with what you typed" },
+      { keys: ["Tab"], what: "Pick the person after @" },
+    ],
+  },
+  {
     title: "In an open task",
     items: [
       { keys: ["S"], what: "Change its status", when: "Also D for due date, A to assign, R for repeat" },
