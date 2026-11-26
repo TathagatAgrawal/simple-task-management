@@ -6,6 +6,7 @@ import { api, setSignedOutHandler } from "./api/client";
 import { App } from "./App";
 import { initGestures } from "./gestures";
 import { startLive, stopLive } from "./live";
+import { toggleCommands } from "./components/CommandMenu";
 import { goTarget } from "./keys";
 import { toggleMineEveryone } from "./scope";
 import { endSession, me, modal, openNotification, openTask, scope, setScope, setTab, startSession, toggleSidebar, undo, undoLast } from "./state";
@@ -34,6 +35,12 @@ navigator.serviceWorker?.addEventListener("message", (event: MessageEvent) => {
 // Single-key shortcuts for people who live in the board: n = new task, / = search, ? = the list of shortcuts, z = undo the last change.
 let goPressedAt = 0; // "g" waits a moment for its second key: g o, g b or g i
 document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k" && me.value && !me.value.must_change_password) {
+    const other = document.querySelector("dialog[open]:not(#task-dialog):not(.cmd)");
+    e.preventDefault(); // Ctrl/⌘ + K opens the command menu from anywhere (not over a question that needs an answer)
+    if (!other) toggleCommands();
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === "\\" && me.value && !me.value.must_change_password) {
     e.preventDefault();
     toggleSidebar();

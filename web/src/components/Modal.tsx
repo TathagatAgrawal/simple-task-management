@@ -8,11 +8,14 @@ import { type ModalName, modal } from "../state";
 export function Modal({
   name,
   wide,
+  variant,
   labelledBy,
   children,
 }: {
   name: ModalName;
   wide?: boolean;
+  /** An extra class for dialogs that need their own shape, such as the command menu. */
+  variant?: string;
   /** The id of the heading that names this dialog for screen readers. */
   labelledBy?: string;
   children: ComponentChildren;
@@ -51,7 +54,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      class={`modal${wide ? " wide" : ""}`}
+      class={`modal${wide ? " wide" : ""}${variant ? ` ${variant}` : ""}`}
       aria-labelledby={labelledBy}
       onClose={() => {
         if (modal.value === name) modal.value = null;

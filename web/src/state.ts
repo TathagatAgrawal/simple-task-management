@@ -13,7 +13,7 @@ import { type Deadline, migrateView, recall, remember, sidebarStartsCollapsed, t
 
 export type Tab = View;
 export type Seg = Status;
-export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates" | "shortcuts" | "scope";
+export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates" | "shortcuts" | "scope" | "commands";
 
 const SEGS: Seg[] = ["todo", "doing", "done"];
 

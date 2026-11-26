@@ -83,6 +83,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   {
     title: "Anywhere on the board",
     items: [
+      { keys: ["Mod", "K"], what: "Open the command menu", when: "Find a task or run any action" },
       { keys: ["N"], what: "Start a new task" },
       { keys: ["/"], what: "Go to the search box" },
       { keys: ["M"], what: "Switch between my tasks and everyone's" },

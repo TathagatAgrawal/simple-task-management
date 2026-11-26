@@ -66,6 +66,7 @@ web/                        the client's source (needs Node to build; the app do
   src/alerts.ts             on-page messages, desktop alerts, and turning on push for this device
   src/gestures.ts           phone swipe, press-and-hold, sheet dismissal, keyboard height
   src/components/Sidebar.tsx the computer layout's sidebar: Overview, Board, Inbox, Help, account menu; folds to an icon rail
+  src/commands.ts           fuzzy matching and ranking for the command menu
   src/keys.ts               shortcut labels for this computer (⌘ on a Mac, Ctrl elsewhere) and the one list of shortcuts
   src/components/*.tsx      one file per area: Board, TaskDrawer, Notifications, Dialogs, Chrome, Auth, Modal
 ```
@@ -93,6 +94,10 @@ Pages hold one **Server-Sent Events** connection, `GET /api/events` (`events.py`
 ### Views and the sidebar
 
 The page shows one view at a time: **Overview** (the three deadline cards), **Board** (the columns, with always-visible deadline counts that narrow the board to overdue, due today or the next 3 days when clicked: the `deadline` signal and `deadlineBucket` in `util.ts`) and **Inbox** (the notification list as a page); a phone also has **Me**. The current view is the `tab` signal in `state.ts` (remembered per device; the old names `soon` and `alerts` are mapped by `migrateView`), `document.body.dataset.tab` shows the right section through CSS, and the same four choices are the phone's bottom bar. On a computer the sidebar (`Sidebar.tsx`) switches views; it folds to a 56 px icon rail with the panel button or `Ctrl`/`⌘` + `\` (`sidebarCollapsed`, remembered, folded by default on windows under 1100 px). `g` then `o`, `b` or `i` jumps to a view. "Whose tasks" is a filter, not a view, so it is a row under the top bar (`Scope.tsx`), and a pill that opens a sheet on a phone. The `scope` signal (Mine, Everyone, or a custom pick of people and "unassigned") is remembered per device; the client always loads everyone's tasks (`GET /api/board?who=all`) and scopes them in the browser (`scope.ts`: `inScope`, `deriveSummary`), so any mix of people is one click and the deadline summary is worked out from the same board. `GET /api/summary` is no longer called by the client.
+
+### The command menu
+
+`Ctrl`/`⌘` + `K` (or the sidebar's "Search and commands" button) opens `CommandMenu.tsx`: a dialog with one box that runs any action and finds any task by name or number. The list of commands is built each time it renders from the current state (who is signed in, which task is open, whether an Undo is waiting), so it only offers what applies; each command is `{ title, aliases, keys, run }`. Ranking is the pure `rankItems` in `commands.ts` (subsequence matching with word-start and consecutive-letter bonuses, aliases a little less than titles, and a task number puts that task first). The menu notes which task it was opened over (the open task, or the focused card) so "Move to Doing" and "Delete" apply to it. A new action belongs in `buildCommands`, and if it has a key, in `SHORTCUT_GROUPS` too.
 
 ### Search, shortcuts and the drawer's feedback
 

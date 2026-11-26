@@ -2,6 +2,7 @@
 import { Login, SetPassword } from "./components/Auth";
 import { BoardView, Summary } from "./components/Board";
 import { AlertsView, Banner, CardActions, MeView, TabBar, TopBar, UndoBar } from "./components/Chrome";
+import { CommandMenu } from "./components/CommandMenu";
 import { ConfirmDialog } from "./components/Confirm";
 import { NewTaskForm, PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
 import { Modal } from "./components/Modal";
@@ -44,6 +45,9 @@ export function App() {
         </Modal>
         <Modal name="password" labelledBy="password-title">
           <PasswordForm />
+        </Modal>
+        <Modal name="commands" variant="cmd" labelledBy="commands-title">
+          <CommandMenu />
         </Modal>
         <Modal name="scope" labelledBy="scope-title">
           <ScopeSheet />

@@ -5,6 +5,7 @@ import { setTab, sidebarCollapsed, tab, toggleSidebar, unread } from "../state";
 import type { View } from "../util";
 import { UserMenu } from "./Chrome";
 import { Icon, type IconName } from "./Icon";
+import { toggleCommands } from "./CommandMenu";
 import { Kbd } from "./Kbd";
 import { CountBadge } from "./Notifications";
 
@@ -52,6 +53,19 @@ export function Sidebar() {
           <Icon name="panel" size={17} />
         </button>
       </div>
+      <button
+        type="button"
+        class="side-item side-cmd"
+        aria-keyshortcuts="Control+K Meta+K"
+        title={collapsed ? "Search and commands" : undefined}
+        onClick={toggleCommands}
+      >
+        <Icon name="bolt" size={17} />
+        <span class="nav-label">Search and commands</span>
+        <span class="side-keys shown">
+          <Kbd keys={["Mod", "K"]} />
+        </span>
+      </button>
       <div class="side-scroll">
         <nav aria-label="Views">
           {VIEW_ITEMS.map((item) => (

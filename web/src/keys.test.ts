@@ -48,7 +48,7 @@ describe("filterShortcuts", () => {
   });
   it("matches the keys as they are written on this computer", () => {
     const win = filterShortcuts(SHORTCUT_GROUPS, "ctrl", false);
-    expect(win.flatMap((g) => g.items.map((i) => i.what))).toEqual(["Fold or open the sidebar", "Post your update"]);
+    expect(win.flatMap((g) => g.items.map((i) => i.what))).toEqual(["Open the command menu", "Fold or open the sidebar", "Post your update"]);
     expect(filterShortcuts(SHORTCUT_GROUPS, "ctrl", true)).toEqual([]);
   });
   it("returns nothing when no shortcut matches", () => {
