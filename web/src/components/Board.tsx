@@ -4,7 +4,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { isPhone } from "../gestures";
 import type { Card as CardData, OtherOverdue, Status, SummaryItem } from "../api/types";
 import {
-  doneDays, filteredBoard, focusCardId, meta, parsedQuery, moveTask, openTask, openTaskId, search, setDragging, setSeg,
+  cardMenuJustClosed, doneDays, filteredBoard, focusCardId, meta, parsedQuery, moveTask, openCardMenu, openTask, openTaskId, search, setDragging, setSeg,
   scope, scopedBoard, setScope, setTab, showOlder, summary, toggleDeadline,
 } from "../state";
 import { Avatar } from "./bits";
@@ -209,11 +209,29 @@ function CardView({ card }: { card: CardData }) {
         data-task-id={card.id}
         tabIndex={0}
         aria-keyshortcuts="[ ]"
-        title="Press Enter to open, [ or ] to move it to the previous or next column. Press ? for all shortcuts."
+        title="Enter opens it. S status, A assign, D due date, arrow keys move between cards. Press ? for all shortcuts."
         onClick={() => openTask(card.id)}
-        onKeyUp={(e) => e.key === "Enter" && openTask(card.id)}
+        onKeyUp={(e) => e.key === "Enter" && !e.metaKey && !e.ctrlKey && !cardMenuJustClosed() && openTask(card.id)}
         onKeyDown={(e) => {
-          if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.target !== e.currentTarget || e.altKey) return;
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault(); // Ctrl/⌘ + Enter finishes the task
+            if (card.status !== "done") void moveTask(card.id, "done", { keepFocus: true });
+            return;
+          }
+          if (e.metaKey || e.ctrlKey) return;
+          const key = e.key.toLowerCase();
+          if (key === "s" || key === "a" || key === "d") {
+            e.preventDefault();
+            openCardMenu(key === "s" ? "status" : key === "a" ? "assign" : "due", card.id, e.currentTarget as HTMLElement);
+            return;
+          }
+          const arrow = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[e.key] as Direction | undefined;
+          if (arrow) {
+            e.preventDefault();
+            focusNeighbour(e.currentTarget as HTMLElement, arrow);
+            return;
+          }
           const step = e.key === "[" ? -1 : e.key === "]" ? 1 : 0;
           const to = ORDER[ORDER.indexOf(card.status) + step];
           if (step && to) {
@@ -266,12 +284,36 @@ function CardView({ card }: { card: CardData }) {
         </div>
         <div class="card-title">{card.title}</div>
         <span class="card-keys">
-          <Kbd keys={["Enter"]} /> open <Kbd keys={["["]} />
-          <Kbd keys={["]"]} /> move
+          <Kbd keys={["Enter"]} /> open <Kbd keys={["S"]} />
+          <Kbd keys={["A"]} />
+          <Kbd keys={["D"]} /> edit
         </span>
       </article>
     </div>
   );
+}
+
+type Direction = "up" | "down" | "left" | "right";
+
+/** Move the keyboard focus to the card above, below, or in the next column over (the card at the same height, or the last one). */
+function focusNeighbour(from: HTMLElement, direction: Direction): void {
+  const column = from.closest(".col");
+  if (!column) return;
+  const cards = [...column.querySelectorAll<HTMLElement>(".card")];
+  const index = cards.indexOf(from);
+  let target: HTMLElement | undefined;
+  if (direction === "up") target = cards[index - 1];
+  else if (direction === "down") target = cards[index + 1];
+  else {
+    const columns = [...document.querySelectorAll<HTMLElement>("#board .col")];
+    const step = direction === "left" ? -1 : 1;
+    for (let c = columns.indexOf(column as HTMLElement) + step; c >= 0 && c < columns.length && !target; c += step) {
+      const there = [...columns[c]!.querySelectorAll<HTMLElement>(".card")];
+      target = there[Math.min(index, there.length - 1)];
+    }
+  }
+  target?.focus();
+  target?.scrollIntoView({ block: "nearest" });
 }
 
 /** The column a card is being dragged out of, so the other columns can show where it would land. */

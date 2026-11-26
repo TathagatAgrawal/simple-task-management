@@ -2,6 +2,7 @@
 import { Login, SetPassword } from "./components/Auth";
 import { BoardView, Summary } from "./components/Board";
 import { AlertsView, Banner, CardActions, MeView, TabBar, TopBar, UndoBar } from "./components/Chrome";
+import { CardMenu } from "./components/CardMenu";
 import { CommandMenu } from "./components/CommandMenu";
 import { ConfirmDialog } from "./components/Confirm";
 import { NewTaskForm, PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
@@ -40,6 +41,7 @@ export function App() {
         </div>
         <TabBar />
         <UndoBar />
+        <CardMenu />
         <CardActions />
         <TaskDrawer />
         <Modal name="new-task" labelledBy="new-task-title">

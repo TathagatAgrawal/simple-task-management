@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avatarTone, badgeText, groupNotifications, initials, isBefore, deadlineBucket, migrateView, sidebarStartsCollapsed, splitTaskRefs } from "./util";
+import { avatarTone, badgeText, groupNotifications, initials, isBefore, deadlineBucket, migrateView, quickDueOptions, sidebarStartsCollapsed, splitTaskRefs } from "./util";
 
 describe("initials", () => {
   it("takes the first letters of up to two words", () => {
@@ -108,5 +108,24 @@ describe("deadlineBucket", () => {
     expect(deadlineBucket("2026-12-01", "2026-11-29")).toBe("soon");
     expect(deadlineBucket("2026-12-02", "2026-11-29")).toBe("soon");
     expect(deadlineBucket("2026-12-03", "2026-11-29")).toBeNull();
+  });
+});
+
+describe("quickDueOptions", () => {
+  it("offers today, tomorrow, the coming Monday and a week on", () => {
+    // Thursday 26 November 2026
+    expect(quickDueOptions("2026-11-26").map((o) => [o.label, o.iso])).toEqual([
+      ["Today", "2026-11-26"],
+      ["Tomorrow", "2026-11-27"],
+      ["Next Monday", "2026-11-30"],
+      ["In a week", "2026-12-03"],
+    ]);
+  });
+  it("never calls today the next Monday, even on a Monday or a Sunday", () => {
+    expect(quickDueOptions("2026-11-30")[2]!.iso).toBe("2026-12-07"); // Monday
+    expect(quickDueOptions("2026-11-29")[2]!.iso).toBe("2026-11-30"); // Sunday
+  });
+  it("crosses a year end", () => {
+    expect(quickDueOptions("2026-12-31").map((o) => o.iso)).toEqual(["2026-12-31", "2027-01-01", "2027-01-04", "2027-01-07"]);
   });
 });

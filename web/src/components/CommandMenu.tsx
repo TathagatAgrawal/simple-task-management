@@ -5,10 +5,11 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Status } from "../api/types";
 import { matchIndices, rankItems, type Searchable } from "../commands";
 import { toggleFilter } from "../query";
+import { quickDueOptions } from "../util";
 import { EVERYONE, MINE } from "../scope";
 import {
-  board, chooseTheme, confirmDelete, deleteTask, me, meta, modal, moveTask, openTask, openTaskId, people, scope,
-  search, setScope, setSearch, setTab, sidebarCollapsed, signOut, task, tab, toggleSidebar, undo, undoLast,
+  board, chooseDue, chooseTheme, confirmDelete, deleteTask, me, meta, modal, moveTask, openTask, openTaskId, people, scope,
+  saveTask, search, setScope, setSearch, setTab, sidebarCollapsed, signOut, task, tab, toggleSidebar, undo, undoLast,
 } from "../state";
 import { Icon, type IconName } from "./Icon";
 import { Kbd } from "./Kbd";
@@ -24,7 +25,7 @@ type Command = Searchable & {
 };
 
 /** The task the menu's task actions apply to: the open task, or the card that had the focus when the menu opened. */
-type Target = { id: number; title: string; status: Status; comments: number };
+type Target = { id: number; title: string; status: Status; comments: number; due: string; assignees: number[] };
 const target = signal<Target | null>(null);
 
 function findTarget(): Target | null {
@@ -37,7 +38,9 @@ function findTarget(): Target | null {
   const t = task.value && task.value.id === id ? task.value : null;
   const title = card?.title ?? t?.title;
   const status = card?.status ?? t?.status;
-  return title && status ? { id, title, status, comments: card?.comments ?? 0 } : null;
+  const due = card?.due ?? t?.due;
+  const assignees = (card?.assignees ?? t?.assignees ?? []).map((a) => a.id);
+  return title && status && due ? { id, title, status, comments: card?.comments ?? 0, due, assignees } : null;
 }
 
 /** Open the menu, remembering which task it was opened over; or close it when it is already open. */
@@ -68,6 +71,20 @@ function buildCommands(query: string): Command[] {
         title: `Move “${clip(t.title)}” to ${s.label}`,
         aliases: `status progress ${s.value === "done" ? "finish complete close mark done" : s.label}`,
         run: () => void moveTask(t.id, s.value as Status),
+      });
+    }
+    for (const q of quickDueOptions(meta.value?.today ?? "").filter((q) => q.iso !== t.due)) {
+      add({
+        id: `due-${q.key}`, group: "This task", icon: "calendar", title: `Set “${clip(t.title)}” due ${q.label.toLowerCase()}`,
+        aliases: "deadline date when", run: () => void chooseDue(t.id, q.iso),
+      });
+    }
+    for (const p of people.value) {
+      const on = t.assignees.includes(p.id);
+      add({
+        id: `assign-${p.id}`, group: "This task", icon: "user", title: `${on ? "Take" : "Add"} ${firstName(p.name)} ${on ? "off" : "to"} “${clip(t.title)}”`,
+        aliases: `assign unassign who ${p.name}`,
+        run: () => void saveTask(t.id, { assignee_ids: on ? t.assignees.filter((i) => i !== p.id) : [...t.assignees, p.id] }),
       });
     }
     if (openTaskId.value !== t.id) add({ id: "open", group: "This task", icon: "arrow-right", title: `Open “${clip(t.title)}”`, run: () => openTask(t.id) });

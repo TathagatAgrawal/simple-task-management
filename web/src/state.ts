@@ -10,7 +10,7 @@ import type {
 } from "./api/types";
 import { hasAssigneeClause, matchesParsed, parseQuery, toggleFilter, type Ctx as QueryCtx } from "./query";
 import { deriveSummary, EVERYONE, inScope, parseScope, scopeLabel, type Scope } from "./scope";
-import { type Deadline, migrateView, recall, remember, sidebarStartsCollapsed, type View } from "./util";
+import { type Deadline, isBefore, migrateView, recall, remember, sidebarStartsCollapsed, type View } from "./util";
 
 export type Tab = View;
 export type Seg = Status;
@@ -99,6 +99,29 @@ export const fieldErrors = signal<Record<string, string>>({});
 /** Whether the bell's panel is open (the bell reports it to assistive technology). */
 export const panelOpen = signal(false);
 export const modal = signal<ModalName | null>(null);
+/** The small menu over a focused card: S to change its status, A to assign it, D to set its due date. */
+export type CardMenuKind = "status" | "assign" | "due";
+export const cardMenu = signal<{ kind: CardMenuKind; id: number; left: number; top: number; bottom: number } | null>(null);
+let cardMenuClosedAt = 0;
+
+/** Open one of the card menus beside a card. */
+export function openCardMenu(kind: CardMenuKind, id: number, from: HTMLElement): void {
+  const r = from.getBoundingClientRect();
+  cardMenu.value = { kind, id, left: r.left, top: r.top, bottom: r.bottom };
+}
+
+/** Close the card menu and give the keyboard back to its card. */
+export function closeCardMenu(): void {
+  const open = cardMenu.value;
+  cardMenu.value = null;
+  if (!open) return;
+  cardMenuClosedAt = Date.now();
+  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-task-id="${open.id}"]`)?.focus());
+}
+
+/** True just after a card menu closed, so the Enter that chose an item doesn't also open the task it returns to. */
+export const cardMenuJustClosed = (): boolean => Date.now() - cardMenuClosedAt < 450;
+
 export const cardActions = signal<{ id: number; title: string; status: Status } | null>(null);
 export const tab = signal<Tab>(migrateView(recall("tb-tab")) ?? "overview");
 /** Whether the sidebar is folded to its icon rail (computers only; a phone has the bottom bar instead). */
@@ -520,7 +543,8 @@ export function shortDate(iso: string): string {
  * What to offer Undo for after an edit, or null when nothing should be offered: only a single change
  * to the title, due date, repeat or assignees is undoable (notes have the browser's own undo).
  */
-export function describeEdit(before: Task, after: Task, patch: TaskPatch): { text: string; revert: TaskPatch } | null {
+export type Editable = Pick<Task, "title" | "due" | "repeat" | "repeat_label" | "assignees">;
+export function describeEdit(before: Editable, after: Editable, patch: TaskPatch): { text: string; revert: TaskPatch } | null {
   const keys = Object.keys(patch);
   if (keys.length !== 1) return null;
   if (patch.title !== undefined && after.title !== before.title) {
@@ -593,7 +617,7 @@ const FIELD_OF: Record<string, string> = {
 /** Save changes to a task; the drawer shows the server's version, and any problem beside the field. */
 export async function saveTask(id: number, patch: TaskPatch, options: { offerUndo?: boolean } = {}): Promise<void> {
   const fields = Object.keys(patch).map((k) => FIELD_OF[k] ?? k);
-  const before = openTaskId.value === id && task.value?.id === id ? task.value : null;
+  const before = openTaskId.value === id && task.value?.id === id ? task.value : cardAsEditable(id);
   beginSave();
   try {
     const updated = await api.patchTask(id, patch);
@@ -604,8 +628,33 @@ export async function saveTask(id: number, patch: TaskPatch, options: { offerUnd
   } catch (error) {
     failSave(fields, error);
     void refreshTask(); // put the fields back to what the server has
+    if (openTaskId.value !== id) fail(error); // no drawer to show the problem beside its field
   }
   void refreshBoard();
+}
+
+/** A board card as the fields an edit can be undone from (a card has no repeat label of its own to show, but carries it). */
+function cardAsEditable(id: number): Editable | null {
+  const b = board.value;
+  const card = b ? [...b.todo, ...b.doing, ...b.done].find((c) => c.id === id) : undefined;
+  return card ? { title: card.title, due: card.due, repeat: card.repeat, repeat_label: card.repeat_label, assignees: card.assignees } : null;
+}
+
+/** Set a due date from a button or key. A date already past asks first, as the task page does, because it makes the task show as overdue at once. */
+export async function chooseDue(id: number, iso: string): Promise<void> {
+  const b = board.value;
+  const card = b ? [...b.todo, ...b.doing, ...b.done].find((c) => c.id === id) : undefined;
+  if (card && iso === card.due) return;
+  if (card && card.status !== "done" && meta.value && isBefore(iso, meta.value.today)) {
+    const ok = await askConfirm({
+      title: "That date has already passed",
+      body: "Saving it makes this task show as overdue straight away.",
+      confirmLabel: "Save anyway",
+      cancelLabel: "Keep the old date",
+    });
+    if (!ok) return;
+  }
+  await saveTask(id, { due: iso });
 }
 
 /** Post a comment. Returns null on success, or the problem written for the person. */

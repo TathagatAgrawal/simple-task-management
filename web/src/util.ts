@@ -129,3 +129,24 @@ export function deadlineBucket(due: string, today: string): Deadline | null {
   horizon.setUTCDate(horizon.getUTCDate() + SOON_DAYS);
   return due <= horizon.toISOString().slice(0, 10) ? "soon" : null;
 }
+
+export type QuickDue = { key: string; label: string; iso: string };
+
+/** Today plus some days, as YYYY-MM-DD (done on the date text, so no time zone can change it). */
+export function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The usual due dates to offer on a keystroke: today, tomorrow, the coming Monday, and a week from today. */
+export function quickDueOptions(today: string): QuickDue[] {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 is Sunday
+  const untilMonday = (1 - weekday + 7) % 7 || 7;
+  return [
+    { key: "1", label: "Today", iso: today },
+    { key: "2", label: "Tomorrow", iso: addDays(today, 1) },
+    { key: "3", label: "Next Monday", iso: addDays(today, untilMonday) },
+    { key: "4", label: "In a week", iso: addDays(today, 7) },
+  ];
+}

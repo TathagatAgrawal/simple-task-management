@@ -105,7 +105,12 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     title: "On a card",
     items: [
       { keys: ["Tab"], what: "Move to the next card", when: "Shift+Tab goes back" },
+      { keys: ["Up"], what: "Move to the card above", when: "Down, Left and Right work too" },
       { keys: ["Enter"], what: "Open the task" },
+      { keys: ["S"], what: "Change its status", when: "Then 1, 2 or 3" },
+      { keys: ["A"], what: "Assign people to it" },
+      { keys: ["D"], what: "Set its due date", when: "Then 1 to 4 for today, tomorrow, next Monday, in a week" },
+      { keys: ["Mod", "Enter"], what: "Mark it done" },
       { keys: ["["], what: "Move it to the previous column" },
       { keys: ["]"], what: "Move it to the next column", when: "The Undo bar stays for a few seconds" },
     ],
