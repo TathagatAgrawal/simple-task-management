@@ -1,0 +1,1394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Polish Proposal</title>
+<style>
+/* Mockups reuse the app's real tokens (app.css) so they show what the board would look like, not a different product. */
+:root {
+  --bg:#f6f5f1; --surface:#fff; --surface-2:#eeece6; --text:#1d1d1b; --muted:#66645e; --border:#dedbd2;
+  --accent:#2f5d50; --accent-text:#fff; --accent-soft:#e1ede8; --red:#b4362b; --red-soft:#f8e4e1;
+  --amber:#8a5900; --amber-soft:#fbefd6; --blue:#2d5b9a; --blue-soft:#e2ebf7; --chip:#e9e7e1;
+  --shadow:0 8px 24px rgba(0,0,0,.12); --shadow-lg:0 24px 64px rgba(0,0,0,.22);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --doc-bg:#ecebe6;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#141412;--surface:#1e1e1b;--surface-2:#282824;--text:#ecebe6;--muted:#a3a199;--border:#3a3934;--accent:#7fb8a4;--accent-text:#10201a;--accent-soft:#22352e;--red:#ef8f84;--red-soft:#3d2320;--amber:#e6b75f;--amber-soft:#3a2f18;--blue:#93b6e8;--blue-soft:#1f2b3d;--chip:#2f2e2a;--doc-bg:#0e0e0d;--shadow-lg:0 24px 64px rgba(0,0,0,.6)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--doc-bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:48px 20px 96px}
+h1{font-size:34px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:22px;margin:72px 0 6px;letter-spacing:-.01em}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:8px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:28px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;color:var(--muted);max-width:62ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.note{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:14px}
+.note b{display:block;margin-bottom:2px}
+.note.bad{border-color:color-mix(in srgb,var(--red) 35%,var(--border))} .note.good{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:var(--accent-soft)}
+.cap{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:80ch}
+ul.tight{margin:0 0 12px;padding-left:20px} ul.tight li{margin:3px 0;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+code{font:12.5px var(--mono);background:var(--chip);padding:1px 5px;border-radius:4px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.tag.s{background:var(--blue-soft);color:var(--blue)} .tag.l{background:var(--amber-soft);color:var(--amber)}
+
+/* ---- Mockup frame ---- */
+.frame{background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;position:relative;font-size:14px;line-height:1.45}
+.frame .chrome{display:flex;gap:6px;padding:9px 12px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.frame .chrome i{width:10px;height:10px;border-radius:50%;background:var(--border);display:block}
+.stage{position:relative;padding:0}
+.phone{width:300px;border-radius:34px;border:8px solid #1a1a18;background:var(--bg);overflow:hidden;position:relative;height:560px;box-shadow:var(--shadow)}
+
+/* ---- App pieces (mirror app.css, with the proposed refinements) ---- */
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+.top .brand{font-weight:700;margin-right:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:5px 10px;font:inherit;color:var(--text);cursor:pointer;transition:background .1s,border-color .1s,transform .1s}
+.btn:hover{background:var(--surface-2)} .btn:active{transform:scale(.98)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08);background:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;font:600 11px/1 var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px}
+.btn.pri kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:var(--accent-text)}
+.search{display:flex;align-items:center;gap:8px;flex:0 1 260px;border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:5px 10px;color:var(--muted)}
+.search span{flex:1}
+.sp{flex:1}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border:2px solid var(--surface);margin-left:-5px}
+.av:first-child{margin-left:0} .av.b{background:var(--blue-soft);color:var(--blue)} .av.a{background:var(--amber-soft);color:var(--amber)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px}
+.col{background:var(--surface-2);border-radius:10px;padding:8px;min-height:230px}
+.col h4{display:flex;align-items:center;gap:8px;margin:2px 4px 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.col h4 .ct{font-variant-numeric:tabular-nums;font-weight:600}
+.col h4 .add{margin-left:auto;opacity:0;transition:opacity .12s;font-size:16px;line-height:1;cursor:pointer;padding:0 4px;border-radius:4px}
+.col:hover h4 .add{opacity:1}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 10px;margin-bottom:7px;transition:border-color .12s,box-shadow .12s,transform .12s;cursor:pointer}
+.card:hover{border-color:color-mix(in srgb,var(--text) 22%,var(--border));box-shadow:0 2px 8px rgba(0,0,0,.07);transform:translateY(-1px)}
+.card.sel{outline:2px solid var(--accent);outline-offset:1px}
+.card .t{font-weight:600;margin:6px 0 0}
+.card .row{display:flex;align-items:center;gap:6px}
+.card.late{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 40%,var(--border));box-shadow:inset 3px 0 0 var(--red)}
+.card.today{box-shadow:inset 3px 0 0 var(--amber)}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.red{background:var(--red);color:var(--accent-text)}
+@media (prefers-color-scheme: dark){.chip.red{color:#2a0f0c}} .chip.amber{background:var(--amber-soft);color:var(--amber)} .chip.blue{background:var(--blue-soft);color:var(--blue)} .chip.green{background:var(--accent-soft);color:var(--accent)}
+.card .hov{position:absolute;right:8px;top:7px;display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.card:hover .hov,.card.sel .hov{opacity:1}
+.card .hov kbd{background:var(--surface-2)}
+.meta{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.strip{display:flex;align-items:center;gap:14px;margin:14px 16px 0;padding:9px 14px;background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 35%,var(--border));border-radius:10px;font-size:13px}
+.strip b{color:var(--red)} .strip .lnk{margin-left:auto;color:var(--red);font-weight:600;cursor:pointer}
+.strip.ok{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.hint{position:absolute;right:14px;bottom:10px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+
+/* ---- Overlays ---- */
+.scrim{position:absolute;inset:0;background:rgba(20,20,18,.38);backdrop-filter:blur(1.5px);display:flex;justify-content:center;align-items:flex-start;padding-top:56px}
+.pal{width:min(560px,92%);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden}
+.pal .in{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border);font-size:16px}
+.pal input{flex:1;border:0;outline:0;background:transparent;font:inherit;color:var(--text)}
+.pal .grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 16px 4px;font-weight:600}
+.pal .it{display:flex;align-items:center;gap:10px;padding:8px 16px;margin:0 6px;border-radius:8px;cursor:pointer}
+.pal .it.on{background:var(--accent-soft)}
+.pal .it .ic{width:20px;text-align:center;color:var(--muted)}
+.pal .it .k{margin-left:auto;display:flex;gap:4px}
+.pal .it .sub{color:var(--muted);font-size:12.5px}
+.pal .foot{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--surface-2)}
+.pal .list{max-height:330px;overflow:auto;padding-bottom:6px}
+mark{background:transparent;color:var(--accent);font-weight:700}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+
+.drawer{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);display:flex;flex-direction:column}
+.drawer .hd{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px}
+.drawer .body{padding:18px 20px;overflow:auto;flex:1}
+.drawer h5{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.props{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.prop{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:13px;background:var(--surface);cursor:pointer;transition:background .1s}
+.prop:hover{background:var(--surface-2)} .prop .lbl{color:var(--muted)} .prop kbd{opacity:0;transition:opacity .12s} .prop:hover kbd{opacity:1}
+.seg{display:flex;background:var(--surface-2);border-radius:8px;padding:2px}
+.seg span{padding:3px 11px;border-radius:6px;font-size:13px;color:var(--muted)} .seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.thread{border-left:2px solid var(--border);margin:8px 0 0 7px;padding-left:16px}
+.ev{position:relative;font-size:13px;color:var(--muted);margin:10px 0}
+.ev::before{content:"";position:absolute;left:-21px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--border)}
+.cm{background:var(--surface-2);border-radius:10px;padding:9px 12px;margin:10px 0;font-size:14px;color:var(--text)}
+.cm small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.composer{border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:14px}
+.saved{white-space:nowrap;color:var(--accent);font-size:12.5px;display:inline-flex;gap:4px;align-items:center}
+
+.toast{display:flex;align-items:center;gap:12px;background:#1d1d1b;color:#f2f1ec;border-radius:10px;padding:9px 10px 9px 14px;box-shadow:var(--shadow-lg);font-size:13.5px;width:max-content;max-width:100%}
+.toast .u{display:inline-flex;gap:6px;align-items:center;color:#a8d5c4;font-weight:600;cursor:pointer;padding:3px 8px;border-radius:6px}
+.toast .u:hover{background:rgba(255,255,255,.1)} .toast kbd{background:#2c2c29;border-color:#444;color:#ddd}
+.parse{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qa{width:min(600px,94%);background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:16px 18px}
+.qa .ti{font-size:18px;font-weight:600;min-height:28px}
+.qa .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-3px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.pm{background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 3px}
+.qa .ft{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;padding:6px 20px 16px}
+.sheet .r{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--surface-2);font-size:13.5px}
+.sheet .r .k{display:flex;gap:4px}
+.sheet h6{grid-column:1/-1;margin:14px 0 2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.drag{position:absolute;transform:rotate(2.5deg);box-shadow:0 14px 30px rgba(0,0,0,.25);width:calc((100% - 56px)/3 - 16px);z-index:3}
+.slot{border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-soft);border-radius:9px;height:62px;margin-bottom:7px;display:grid;place-items:center;color:var(--accent);font-size:12.5px;font-weight:600}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.compare{grid-template-columns:1fr}}
+.tagline{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.tagline.new{color:var(--accent)}
+.row-flex{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:20px 0 0;font-size:13.5px} .toc a{color:var(--accent);text-decoration:none} .toc a:hover{text-decoration:underline}
+a{color:var(--accent)}
+.live{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em}
+.chip .i{width:12px;height:12px} .btn .i{width:15px;height:15px}
+.meta .i{width:13px;height:13px}
+.avs{display:inline-flex}
+.app{display:grid;grid-template-columns:196px 1fr;min-height:560px}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{display:none}}
+.side{background:var(--surface-2);border-right:1px solid var(--border);padding:12px 10px;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.sb-top{display:flex;align-items:center;gap:8px;margin:0 4px 10px}.sb-top .brand{font-weight:700;font-size:15px}
+.sbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:3px 7px}
+.ni{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;color:var(--muted);cursor:pointer;transition:background .1s}
+.ni:hover{background:color-mix(in srgb,var(--text) 6%,transparent)} .ni.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ni .i{width:16px;height:16px} .ni.on .i{color:var(--accent)}
+.nk{margin-left:auto;font:600 11px var(--mono);color:var(--muted)}
+.nb{margin-left:auto;background:var(--accent);color:var(--accent-text);border-radius:99px;font-size:11px;font-weight:700;padding:0 6px}.nb+.nk{display:none}
+.sh{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:16px 8px 4px}
+.pr{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:7px;color:var(--muted);cursor:pointer}
+.pr.on{color:var(--text)} .pr .cb{width:14px;height:14px;border:1.5px solid var(--border);border-radius:4px;display:grid;place-items:center;background:var(--surface)}
+.pr.on .cb{background:var(--accent);border-color:var(--accent);color:var(--accent-text)} .pr .cb .i{width:10px;height:10px;stroke-width:3}
+main{min-width:0;position:relative;background:var(--bg)}
+.mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.mh h4{margin:0;font-size:17px;letter-spacing:-.01em} .mh .sub,.sub{color:var(--muted);font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+.pill b{font-variant-numeric:tabular-nums;color:var(--text)} .pill.red{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,var(--border));color:var(--red)} .pill.red b{color:var(--red)}
+.tiles{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;padding:14px 16px 0}
+@media(max-width:900px){.tiles,.two{grid-template-columns:1fr!important}}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;padding:12px 16px 16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.tile.t-red{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,var(--border))}
+.th{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.t-red .th{color:var(--red)}
+.badge{background:var(--red);color:var(--accent-text);border-radius:99px;font-size:12px;padding:0 8px;font-variant-numeric:tabular-nums} .badge.n{background:var(--chip);color:var(--muted)}
+@media (prefers-color-scheme: dark){.badge{color:#2a0f0c}}
+.tr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px;margin:0 -6px;border-radius:7px;cursor:pointer;font-size:13.5px}
+.tr:hover{background:color-mix(in srgb,var(--text) 6%,transparent)} .tt{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{display:flex;align-items:center;gap:6px;color:var(--red);font-size:12.5px;font-weight:600;white-space:nowrap}.who .av{margin:0;border-color:var(--red-soft)}
+.sub2{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px;font-weight:600}
+.calm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 0;color:var(--muted);font-size:13px}
+.calm .i{width:22px;height:22px;color:var(--accent);margin-bottom:4px} .calm b{color:var(--text);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{border:1px solid var(--border);border-radius:9px;text-align:center;padding:6px 0 8px;cursor:pointer;background:var(--bg)}
+.day:hover{background:var(--surface-2)} .day small{display:block;color:var(--muted);font-size:11.5px} .day b{font-size:15px;font-variant-numeric:tabular-nums}
+.day.today{border-color:var(--accent);background:var(--accent-soft)} .dots{display:flex;gap:3px;justify-content:center;height:6px;margin-top:3px} .dots i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.bp{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.bp .av{margin:0}.bp .nm{width:48px}
+.bar{flex:1;height:8px;background:var(--surface-2);border-radius:99px;display:flex;overflow:hidden}.bar i{background:var(--accent);display:block}.bar i.r{background:var(--red)}
+.nums{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;width:34px;text-align:right}
+.card.done{padding:7px 10px}.card .dt{font-size:13px;font-weight:600;color:var(--muted)}
+.chk .i{color:var(--accent);width:15px;height:15px}
+.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 0 20px;background:var(--surface);border-top:1px solid var(--border);font-size:11px;color:var(--muted);text-align:center;line-height:1.3}
+.tabs span{position:relative}.tabs .i{width:20px;height:20px;margin-bottom:2px}.tabs .on{color:var(--accent);font-weight:700}
+.tabs em{position:absolute;top:-2px;right:-8px;font-style:normal;background:var(--accent);color:var(--accent-text);border-radius:99px;font-size:11px;padding:0 5px;font-weight:700}
+.swipe{position:relative;margin-top:7px}.swipe .act{position:absolute;right:0;top:0;bottom:0;width:50px;border-radius:9px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;text-align:center;font-size:11px;font-weight:700;line-height:1.2}
+.pal .it .ic .i{width:16px;height:16px}.pal .in .i{width:18px;height:18px;color:var(--muted)}
+.toast .i{width:15px;height:15px}
+.hint{position:absolute;right:14px;bottom:10px}
+.osbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 0;font-size:13px;color:var(--muted)}
+.osbar .seg{cursor:pointer}.osbar .seg span{cursor:pointer}
+
+.search.big{flex:1 1 380px;max-width:640px;padding:8px 12px;border:1.5px solid var(--border);border-radius:11px;box-shadow:0 1px 2px rgba(0,0,0,.05);gap:9px;font-size:14px}
+.search.big.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search.big span,.search .toks span,.search .toks b{flex:none}.search .toks,.search .ph{flex:1}.search .toks{flex-wrap:nowrap}.search .si .i{width:16px;height:16px}.search .cnt{flex:none}.search .ph{flex:1;color:var(--muted)}
+.toks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;color:var(--text)}
+.tok{display:inline-flex;align-items:center;gap:1px;background:var(--accent-soft);border-radius:6px;padding:1px 4px 1px 7px;font-size:13px;font-weight:600;color:var(--accent)}
+.tok i{font-style:normal;font-weight:500;opacity:.8}.tok b{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:3px;border-radius:4px;opacity:.65}
+.tok b .i{width:11px;height:11px;stroke-width:2.5}
+.tok.bad{background:var(--red-soft);color:var(--red);text-decoration:underline wavy;text-underline-offset:3px;padding-right:7px}
+.typed{font:600 13px var(--mono);color:var(--text)}
+.search .cnt{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbar{display:flex;align-items:center;gap:10px;padding:8px 16px 0;font-size:12.5px;flex-wrap:wrap}.lnk{color:var(--accent);font-weight:600;cursor:pointer}.lnk.muted{color:var(--muted);font-weight:500}
+.col.dim{opacity:.6}.note-e{color:var(--muted);font-size:12.5px;text-align:center;padding:18px 6px}
+.msg-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--red);background:var(--red-soft);border-radius:8px;padding:7px 10px}
+.msg-inline.ok{color:var(--accent);background:var(--accent-soft)}.msg-inline.soft{color:var(--text);background:var(--surface-2)}
+.msg-inline .lnk{margin-left:auto}
+.pal .it code{font-weight:600}.pal .it .sub{margin-left:4px}
+.editor{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.etabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--border);font-size:13px;align-items:center}
+.etabs>span:not(.sub){padding:5px 10px;border-radius:7px 7px 0 0;color:var(--muted)}.etabs>span.on{color:var(--text);font-weight:600;background:var(--surface-2)}
+.tb{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--border);color:var(--muted);align-items:center}
+.tb span{display:grid;place-items:center;width:28px;height:26px;border-radius:6px}.tb span:hover{background:var(--surface-2);color:var(--text)}.tb .i{width:15px;height:15px}.sepv{width:1px!important;height:16px!important;background:var(--border);margin:0 4px;border-radius:0!important}
+pre.src{margin:0;padding:10px 12px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;color:var(--text);min-height:190px}
+.efoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--border);background:var(--surface-2)}
+.mn{background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 4px;font-weight:600}
+.rf{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft);color:var(--blue);border-radius:5px;padding:0 5px;font-weight:600;white-space:nowrap}
+pre.src .rf{display:inline;padding:0 4px}
+.sd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:var(--muted)}.sd.doing{background:var(--blue)}.sd.done{background:var(--accent)}.sd.todo{background:var(--muted)}
+.md{font-size:14px}.md h6{font-size:15px;margin:0 0 8px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text)}
+.cl{list-style:none;margin:0 0 12px;padding:0}.cl li{display:flex;align-items:center;gap:8px;padding:3px 0}.cl li.done{color:var(--muted);text-decoration:line-through}
+.bx{width:16px;height:16px;border:1.5px solid var(--border);border-radius:4px;display:grid;place-items:center;flex:none;background:var(--surface);color:var(--accent-text)}.bx.on{background:var(--accent);border-color:var(--accent)}.bx .i{width:11px;height:11px;stroke-width:3}
+table.mdt{width:auto;min-width:60%;font-size:13px;border-radius:8px}table.mdt th,table.mdt td{padding:6px 12px}.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.cm.composer-open{border:1px solid var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.hc{width:270px;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);padding:10px 12px;margin:6px 0 0 18px;display:grid;gap:6px}.hc .hh{display:flex;gap:8px;align-items:center}.hc .chips{display:flex;gap:6px}
+.rf.hov-on{box-shadow:0 0 0 2px var(--blue-soft);outline:1px solid var(--blue)}
+.ev.link{color:var(--blue)}.ev.link .i{width:13px;height:13px}.side-ref{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+.nrow{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:9px;position:relative;font-size:13.5px}.nrow:hover{background:var(--surface-2)}.nrow.unread{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+.nrow .nb2{flex:1;min-width:0}.nrow .nb2 .sub{display:block;margin-top:2px}.nrow .when{font-size:12px;color:var(--muted);white-space:nowrap}.nrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px}
+.nrow .ra{display:none;gap:4px;color:var(--muted)}.nrow:hover .ra{display:flex}.nrow:hover .dot,.nrow:hover .when{display:none}.nrow .ra span{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--surface);border:1px solid var(--border)}.nrow .ra .i{width:13px;height:13px}
+.toast2{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);padding:10px 12px;font-size:13.5px}.toast2 .tb2{display:grid;gap:3px;min-width:0}.toast2 .ta2{display:flex;gap:4px;align-items:center}
+.btn.small{padding:2px 9px;font-size:12.5px;border-radius:6px}
+.optin{display:flex;gap:10px;align-items:center;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}.optin .i{width:18px;height:18px;color:var(--accent);flex:none}.optin>div{flex:1}.optin.warn{background:var(--amber-soft);border-color:transparent}.optin.warn .i{color:var(--amber)}.optin.ok{background:var(--accent-soft);border-color:transparent}
+.bn{display:flex;gap:10px;align-items:center;border-radius:9px;padding:8px 12px;font-size:13.5px}.bn>span:first-of-type{flex:1}.bn .i{width:16px;height:16px;flex:none}.bn.red{background:var(--red-soft);color:var(--red)}.bn.amber{background:var(--amber-soft);color:var(--amber)}.bn.blue{background:var(--blue-soft);color:var(--blue)}.bn .btn{color:var(--text)}
+.scrim.c{align-items:center;padding:20px}.stage.d{background:var(--bg)}
+.dlg{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:18px 20px;display:grid;gap:10px;max-width:100%;font-size:14px}
+.dlg.sm{width:300px;padding:16px}.dlg .dh{display:flex;align-items:center;gap:10px}.dlg h5{font-size:17px;margin:0;flex:1;letter-spacing:-.01em;line-height:1.3}
+.row-end{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}.row-s{display:flex}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--muted)}.inp{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--surface);color:var(--text);font-size:14px}.inp.err{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}.inp .eye{color:var(--muted);display:inline-flex}.inp .eye .i{width:16px;height:16px}
+.btn.danger{background:var(--red);border-color:var(--red);color:var(--accent-text);font-weight:600}.btn.danger-o{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--border))}.btn.foc{outline:2px solid var(--accent);outline-offset:1px}.btn.wide{justify-content:center;width:100%;padding:8px}
+.sech{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center}.sech .chip{text-transform:none;letter-spacing:0}
+.seg.wide3{display:flex}.seg.wide3 span{flex:1;text-align:center}.seg.sm span{padding:2px 9px;font-size:12.5px}
+.nset-list{display:grid;border:1px solid var(--border);border-radius:10px;overflow:hidden}.nr{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13.5px}.nr:last-child{border:0}
+.plist{display:grid;border:1px solid var(--border);border-radius:10px;overflow:hidden}.pr2{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)}.pr2:last-child{border:0}.pr2>div{flex:1}
+.addrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.two-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg-inline.flash{align-items:flex-start}.ul2{margin:0;padding-left:18px;color:var(--muted);font-size:13px}.small{font-size:13px}
+.tgl{display:flex;align-items:center;gap:8px}.sw{width:34px;height:20px;border-radius:99px;background:var(--border);position:relative;display:inline-block}.sw i{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .12s}.sw.on{background:var(--accent)}.sw.on i{left:16px}
+.auth{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:22px;display:grid;gap:10px}.auth h5{margin:0;font-size:20px}.auth .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center}.auth .logo .i{width:20px;height:20px}
+.center-stage{padding:30px 20px;display:grid;place-items:center}.strength{display:flex;gap:4px}.strength i{flex:1;height:4px;border-radius:4px;background:var(--border)}.strength i.on{background:var(--accent)}
+.menu .mid,.mid{display:flex;gap:10px;align-items:center;padding:12px 16px}.mid.x{padding:0}.sepl{height:1px;background:var(--border);margin:6px 0}
+.notifp .nh{display:flex;justify-content:space-between;padding:12px 14px 4px}.notifp .tools{display:flex;align-items:center;gap:6px;padding:4px 14px 6px;font-size:13px}.notifp .foot{justify-content:center}.pill.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.mbar{position:absolute;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 12px 18px;border-top:1px solid var(--border);background:var(--surface)}
+.grp2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.lrow{display:flex;gap:10px;align-items:center;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:13.5px}.lrow .i:last-child{margin-left:auto;color:var(--muted)}.lrow .i{width:16px;height:16px}
+.asheet{width:100%;background:var(--surface);border-radius:16px 16px 0 0;padding:6px 10px 20px;display:grid;gap:2px}.asheet .ah{text-align:center;color:var(--muted);font-size:12.5px;padding:8px}.asheet .ai{text-align:center;padding:11px;border-radius:9px;background:var(--surface-2);font-weight:500}.asheet .dng{color:var(--red)}.asheet .cancel{margin-top:6px;background:var(--surface);border:1px solid var(--border)}
+.helpp{background:var(--bg)}.hbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}.hbody{display:grid;grid-template-columns:200px 1fr;min-height:260px}.hbody nav{padding:14px;border-right:1px solid var(--border);display:grid;gap:2px;align-content:start;font-size:13px;color:var(--muted)}.hbody nav div{padding:4px 8px;border-radius:6px}.hbody nav .on{background:var(--accent-soft);color:var(--accent);font-weight:600}.hbody article{padding:18px 22px;max-width:620px}.hbody article h6{font-size:20px;margin:0 0 8px;text-transform:none;letter-spacing:-.01em;color:var(--text)}.try{display:flex;gap:8px;align-items:center;margin:10px 0}
+.sk{background:linear-gradient(90deg,var(--surface-2),color-mix(in srgb,var(--surface-2) 60%,var(--surface)),var(--surface-2));background-size:200% 100%;animation:sk 1.4s linear infinite;border-radius:8px;border:0}.sk.w40{width:40%;height:12px}.sk.h60{height:60px;margin-bottom:7px}@keyframes sk{to{background-position:-200% 0}}
+table.inv td:first-child{width:34px;color:var(--muted);font-variant-numeric:tabular-nums}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-3px;animation:bl 1s steps(2) infinite}
+
+.peekwrap{position:relative;min-height:600px;overflow:hidden}
+.peekwrap .drawer{width:520px;z-index:3}.peekwrap main{opacity:1}
+.peekwrap .board{padding-right:16px}
+.dr-tools{display:flex;gap:2px;margin-left:auto;align-items:center}.dr-tools span{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;color:var(--muted)}.dr-tools span:hover{background:var(--surface-2);color:var(--text)}.dr-tools .i{width:15px;height:15px}
+.full{display:grid;grid-template-columns:1fr 250px;min-height:560px}.full .l{padding:18px 26px;border-right:1px solid var(--border)}.full .r2{padding:18px 16px;display:grid;gap:14px;align-content:start;font-size:13px}
+.full h5{font-size:26px;margin:4px 0 10px;letter-spacing:-.015em}
+.pf{display:grid;gap:3px}.pf small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.pf .v{display:flex;align-items:center;gap:8px;padding:5px 8px;margin:0 -8px;border-radius:7px;font-size:13.5px;cursor:pointer}.pf .v:hover{background:var(--surface-2)}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.crumb .i{width:13px;height:13px}
+.ctx{width:230px}
+.dimmed{opacity:.55}
+
+.collapse{margin-left:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;color:var(--muted);cursor:pointer}.collapse:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}.collapse .i{width:16px;height:16px}
+.app.railed{grid-template-columns:56px 1fr}
+.side.rail{align-items:center;padding:10px 6px;gap:4px}.side.rail .collapse{margin:0 0 8px}.side.rail .ni{width:38px;height:36px;justify-content:center;padding:0;position:relative}.side.rail .ni .i{width:18px;height:18px}
+.rdot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--surface-2)}
+.rsep{width:24px;height:1px;background:var(--border);margin:6px 0}.rav{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;cursor:pointer;opacity:.55}.rav.on{opacity:1;box-shadow:0 0 0 2px var(--accent)}.rav .av{width:26px;height:26px}
+.tip{position:absolute;display:inline-flex;gap:8px;align-items:center;background:#1d1d1b;color:#f2f1ec;border-radius:7px;padding:4px 9px;font-size:12.5px;box-shadow:var(--shadow);white-space:nowrap;z-index:5}.tip kbd{background:#2c2c29;border-color:#444;color:#ddd}
+.np{max-width:720px;margin:0 auto;padding:30px 36px 40px}
+.np h5.big{font-size:32px;line-height:1.15;margin:6px 0 14px;letter-spacing:-.02em}
+.prow{display:grid;grid-template-columns:118px 1fr;gap:2px 10px;align-items:center;font-size:13.5px;margin-bottom:6px}
+.prow .pl{display:flex;align-items:center;gap:7px;color:var(--muted);padding:5px 0}.prow .pl .i{width:15px;height:15px}
+.prow .pv{display:flex;align-items:center;gap:7px;padding:4px 8px;margin:0 -8px;border-radius:7px;cursor:pointer;min-height:28px;transition:background .1s}.prow .pv:hover{background:var(--surface-2)}.prow .pv kbd{margin-left:auto;opacity:0}.prow .pv:hover kbd{opacity:1}
+.hr{height:1px;background:var(--border);margin:14px 0}
+.blk{position:relative;padding-left:2px}.blk .gut{position:absolute;left:-26px;top:3px;display:flex;color:var(--muted);opacity:0}.blk:hover .gut{opacity:1}.blk .gut .i{width:16px;height:16px}
+.ph-line{color:var(--muted)}.ph-line kbd{margin:0 2px}
+.peekwrap .drawer{width:560px}
+.dr-top{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px}
+.dr-top .op{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);color:var(--text);font-size:12.5px;background:var(--surface)}.dr-top .op .i{width:13px;height:13px}
+.dr-top .pn{display:flex;margin-left:6px}.dr-top .pn span{display:grid;place-items:center;width:24px;height:24px;border-radius:6px}.dr-top .pn .i{width:14px;height:14px}
+.edited{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}.edited .av{margin:0;width:18px;height:18px;font-size:11px;border:0}
+.acttabs{display:flex;gap:2px;font-size:13px;margin:0 0 8px}.acttabs span{padding:3px 10px;border-radius:99px;color:var(--muted)}.acttabs .on{background:var(--surface-2);color:var(--text);font-weight:600}
+.cbox{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--muted);margin-top:10px}.cbox .av{margin:0}
+.slashm{width:300px}.slashm .it{padding:6px 12px}.slashm .it .tx{display:grid;line-height:1.25}.slashm .it .tx small{color:var(--muted);font-size:12px}.slashm .ic .i{width:18px;height:18px}.ibox{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="10" rx="1"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol><symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></symbol><symbol id="i-italic" viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4 9 20"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-checklist" viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4M13 6h8M13 18h8"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol><symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 12h12M6 4v16M18 4v16"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M2 8.8a15 15 0 0 1 4.2-2.6M5 13a10 10 0 0 1 5.2-2.7"/><path d="m2 2 20 20"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 4v16M10 8h10M10 16h10"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol></defs></svg>
+<div class="wrap">
+
+<p class="tagline new">Design proposal · 26 Nov 2026 · revision 3</p>
+<h1>Making the board feel like a premium tool</h1>
+<p class="lede">A tour of what the app does today, what Linear and the wider design literature suggest, and mockups of a polish pass that stays inside this app's philosophy: no new dependencies, no new moving parts, every change is client-side UI. This revision swaps every emoji for the app's own line icons, keeps the full overview of deadlines, and moves the app from one crowded screen to three focused views. Revision 3 adds a GitHub-style search and filter language, markdown notes and comments with <code>@people</code> and <code>#task</code> references, and a mockup of every screen and popup in the app (section 15). Several mockups are live: try <kbd>⌘K</kbd>, the arrow keys and the buttons.</p>
+<div class="osbar"><span>Shortcuts shown for</span><span class="seg" id="osSeg"><span data-os="mac">Mac</span><span data-os="win">Windows / Linux</span></span><span class="sub">Detected from your browser; the real app does the same.</span></div>
+<div class="toc"><a href="#found">1 · What I found using the app</a><a href="#principles">2 · Principles borrowed from Linear and others</a><a href="#structure">3 · Views, not one screen</a><a href="#search">4 · Search that filters</a><a href="#board">5 · The board, polished</a><a href="#palette">6 · One command menu for everything live</a><a href="#quick">7 · Quick add: type a sentence, not a form</a><a href="#task">8 · The task page, as an object</a><a href="#open">9 · Opening a task: peek, full page, new tab</a><a href="#writing">10 · Writing: markdown, people and task references</a><a href="#feedback">11 · Feedback and motion</a><a href="#keys">12 · Shortcuts that teach themselves live</a><a href="#empty">13 · Empty states and first-run, without a manual</a><a href="#phone">14 · On the phone</a><a href="#screens">15 · Every screen and popup</a><a href="#plan">16 · Suggested build order</a><a href="#sources">Sources</a></div>
+
+<h2 id="found"><span class="n">1</span>What I found using the app</h2>
+<p>I signed in with the demo data and used the board the way a new staff member would: opened a card, tried the shortcuts I'd expect, opened every menu. It's tidy and calm already. The gaps are about <em>discoverability</em>, <em>structure</em> and <em>feel</em>, not features.</p>
+<div class="grid2">
+  <div class="note bad"><b>Shortcuts exist but are invisible</b>Only <code>n</code>, <code>/</code>, <code>[</code> and <code>]</code> work, and nothing on screen says so. <code>?</code> and <code>⌘K</code> do nothing. Linear's thesis is that shortcuts are taught <em>by the interface</em>, where you hover and click.</div>
+  <div class="note bad"><b>Everything shares one screen</b>The deadline summary, the filter, and three columns all compete for a laptop viewport. The summary takes the top third, so the board is pushed below the fold; Done takes a third of the width though nobody works in it.</div>
+  <div class="note bad"><b>No single "do anything" entry point</b>Moving a task, changing its assignee, jumping to a task, switching theme, signing out: each lives in a different place, one to three clicks deep (Manage people, Settings and Sign out are all behind the avatar).</div>
+  <div class="note bad"><b>The task page is a form, not an object</b>Status, assignees, due date and repeat sit in a right-hand column of full-width controls, and the due date is a bare native <code>dd/mm/yyyy</code> picker. New task is a six-field dialog; you can't type "fri".</div>
+  <div class="note bad"><b>Little tactile feedback</b>Hover on a card is just a border change. Nothing signals that cards drag, columns don't react when a card is over them, and there's no moment of satisfaction when a task is completed.</div>
+  <div class="note bad"><b>Search is a title box</b>It only matches titles. There is no way to ask "Meera's tasks due this week" without opening each card or scanning columns.</div>
+  <div class="note bad"><b>Notes and comments are plain text</b>No headings, lists or tables, and no way to point at a colleague or another task; people write "Ravi, see GSTR-3B" and hope.</div>
+  <div class="note bad"><b>Quiet rough edges</b>Empty states are flat ("Nothing due today."). The notification panel's first impression is a yellow "Alerts are blocked" banner. The page title never shows a count.</div>
+</div>
+<div class="note good" style="margin-top:16px"><b>What to keep</b>The warm bone surfaces and deep green, the deadline-first card tinting, the full Overdue / Due today / Next 3 days overview, the "overdue for others" group, the thread that doubles as an audit log, plain-English copy, and the app's existing line-icon set. None of the mockups change the visual identity; they sharpen it.</div>
+
+<h2 id="principles"><span class="n">2</span>Principles borrowed from Linear and others</h2>
+<p>Condensed from Linear's own redesign write-up, Superhuman's command-palette article, Nielsen's response-time limits, and two third-party breakdowns of Linear's UI (links at the end). I kept only what fits a three-person, deadline-driven board.</p>
+<div class="grid3">
+  <div class="note"><b>1. Quiet chrome, loud content</b>Linear trimmed sidebars, headers and borders so the work leads. Keep the accent for the primary action, the focus ring and "late". Everything else is neutral.</div>
+  <div class="note"><b>2. One icon language</b>Line icons that inherit the text colour, never emoji. The app already ships this set (<code>Icon.tsx</code>); the mockups below use it plus a few additions in the same style.</div>
+  <div class="note"><b>3. Teach shortcuts where they're used</b>Every button, menu row and tooltip shows its key as a small badge. A searchable <kbd>⌘K</kbd> menu lists every action with its key, so the menu teaches the shortcuts over time.</div>
+  <div class="note"><b>4. Keyboard-first, never keyboard-only</b>Every action has a pointer path and a key path. Mnemonic keys: <kbd>S</kbd> status, <kbd>A</kbd> assign, <kbd>D</kbd> due, <kbd>R</kbd> repeat.</div>
+  <div class="note"><b>5. Feel instant, move with purpose</b>Under ~0.1 s the UI feels instantaneous (Nielsen): update first, sync after, roll back with a clear message on failure. Motion is 100 to 250 ms, ease-out, and explains a change; it never decorates.</div>
+  <div class="note"><b>6. Forgiving, not interruptive</b>Prefer Undo to "Are you sure?". Reserve confirmation dialogs for what can't be undone. Accept messy input ("fri", a typo in a command).</div>
+</div>
+
+<h2 id="structure"><span class="n">3</span>Views, not one screen</h2>
+<p>The overview of what's overdue and coming up stays complete and never collapses; it's one of the firm's core needs. What changes is that it gets <em>its own home</em> instead of sharing a laptop screen with the board. A slim left sidebar splits the app into three views, each doing one job, and the old "Showing" dropdown becomes a visible people list.</p>
+<table>
+  <tr><th>View</th><th>Job</th><th>Contents</th><th>Keys</th></tr>
+  <tr><td><b>Overview</b> (home)</td><td>"What do I need to worry about?"</td><td>The three tiles at full size (Overdue with the "for others" group, Due today, Next 3 days), a week-ahead strip, and a by-person count so nobody's overdue work is hidden</td><td><kbd>G</kbd> <kbd>O</kbd></td></tr>
+  <tr><td><b>Board</b></td><td>"Move work along"</td><td>Three columns with the whole height of the screen; always-visible count pills (Overdue, Today, Next 3 days) that jump to the Overview</td><td><kbd>G</kbd> <kbd>B</kbd></td></tr>
+  <tr><td><b>Inbox</b></td><td>"What changed?"</td><td>The notification panel promoted to a page; same data, more room, nothing new on the server</td><td><kbd>G</kbd> <kbd>I</kbd></td></tr>
+</table>
+<p class="cap">These are three hash routes (<code>#/overview</code>, <code>#/board</code>, <code>#/inbox</code>) in the same single-page client, with no router library; the task page already uses <code>#task-2</code>. The sign-in landing view can be remembered per person. On the phone the same three views become the bottom tabs.</p>
+
+<h3>Overview: the full summary, now with room</h3>
+<div class="frame">
+  <div class="app">
+    <aside class="side"><div class="sb-top"><span class="brand">Tasks</span><span class="sbtn"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><kbd>⌘K</kbd></span><span class="collapse" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span><span class="nk">G O</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span><span class="nk">G B</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span><span class="nk">G I</span></div><div class="sh">Show</div><div class="pr on"><span class="cb"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="av" style="margin:0">AI</span>Asha<span class="nk">you</span></div><div class="pr"><span class="cb"></span><span class="av a" style="margin:0">MS</span>Meera</div><div class="pr"><span class="cb"></span><span class="av b" style="margin:0">RK</span>Ravi</div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span><span class="nk">?</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Asha Iyer</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></aside>
+    <main>
+      <div class="mh"><h4>Overview</h4><div class="search big"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="ph">Search tasks, or filter: status:todo assignee:me</span><kbd>/</kbd></div><div class="sp"></div><span class="btn pri"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> New task <kbd>N</kbd></span></div>
+      <div class="tiles">
+        <div class="tile t-red">
+          <div class="th"><span>Overdue</span><span class="badge">6</span></div>
+          <div class="tr"><span class="tt">GSTR-3B – Patel Traders</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span></div>
+          <div class="tr"><span class="tt">ITR – R. Sharma</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span></div>
+          <div class="tr"><span class="tt">Board minutes draft</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 5 days late</span></div>
+          <div class="sub2">Overdue for others</div>
+          <div class="tr"><span class="tt">Call bank re: audit letter</span><span class="who"><span class="av b">RK</span><span class="d">8 days late</span></span></div>
+          <div class="tr"><span class="tt">Two-window test</span><span class="who"><span class="av b">RK</span><span class="d">7 days late</span></span></div>
+          <div class="tr"><span class="tt">Payroll – this month</span><span class="who"><span class="av a">MS</span><span class="d">3 days late</span></span></div>
+        </div>
+        <div class="tile">
+          <div class="th"><span>Due today</span><span class="badge n">0</span></div>
+          <div class="calm"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><b>Nothing due today</b><span>Next deadline: GSTR-3B on Fri 11 Dec</span></div>
+        </div>
+        <div class="tile">
+          <div class="th"><span>Next 3 days</span><span class="badge n">1</span></div>
+          <div class="tr"><span class="tt">Collect Form 16s</span><span class="chip">Tomorrow</span></div>
+        </div>
+      </div>
+      <div class="two">
+        <div class="tile"><div class="th"><span>Week ahead</span><span class="sub">tap a day to see its tasks</span></div>
+          <div class="week">
+            <div class="day today"><small>Thu</small><b>26</b><span class="dots"></span></div><div class="day"><small>Fri</small><b>27</b><span class="dots"><i></i></span></div><div class="day"><small>Sat</small><b>28</b><span class="dots"></span></div><div class="day"><small>Sun</small><b>29</b><span class="dots"></span></div><div class="day"><small>Mon</small><b>30</b><span class="dots"><i></i><i></i></span></div><div class="day"><small>Tue</small><b>1</b><span class="dots"></span></div><div class="day"><small>Wed</small><b>2</b><span class="dots"><i></i></span></div>
+          </div>
+        </div>
+        <div class="tile"><div class="th"><span>By person</span><span class="sub">open · overdue</span></div>
+          <div class="bp"><span class="av">AI</span><span class="nm">Asha</span><span class="bar"><i style="width:55%"></i><i class="r" style="width:22%"></i></span><span class="nums">5 · 3</span></div>
+          <div class="bp"><span class="av a">MS</span><span class="nm">Meera</span><span class="bar"><i style="width:30%"></i><i class="r" style="width:8%"></i></span><span class="nums">3 · 1</span></div>
+          <div class="bp"><span class="av b">RK</span><span class="nm">Ravi</span><span class="bar"><i style="width:40%"></i><i class="r" style="width:16%"></i></span><span class="nums">4 · 2</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<p class="cap">The three tiles are the same ones the app has today, at full size and always visible, including the zero-count ones, so a quiet day reads as good news instead of as missing UI. "Week ahead" and "By person" are the only additions: both are computed from due dates and assignees already in the API, and "By person" means someone's overdue work can't hide behind the Mine filter. Clicking any row opens that task.</p>
+
+<h3>Collapsible sidebar</h3>
+<p>The sidebar folds down to a 56 px rail of icons, so the board and the task page get the room, without losing navigation. Use the panel button at its top, or <kbd>⌘\</kbd>. The choice is remembered per device, and the app collapses it by itself on narrow windows (under about 1100 px).</p>
+<div class="grid2">
+  <div><p class="tagline">Expanded</p><div class="frame"><div class="app" style="grid-template-columns:196px 1fr;min-height:340px"><aside class="side"><div class="sb-top"><span class="brand">Tasks</span><span class="sbtn"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><kbd>⌘K</kbd></span><span class="collapse" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span><span class="nk">G O</span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span><span class="nk">G B</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span><span class="nk">G I</span></div><div class="sh">Show</div><div class="pr on"><span class="cb"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="av" style="margin:0">AI</span>Asha<span class="nk">you</span></div><div class="pr"><span class="cb"></span><span class="av a" style="margin:0">MS</span>Meera</div><div class="pr"><span class="cb"></span><span class="av b" style="margin:0">RK</span>Ravi</div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span><span class="nk">?</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Asha Iyer</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></aside><main><div class="board" style="grid-template-columns:repeat(2,1fr);padding:14px"><div class="col" style="min-height:200px"><h4>To do <span class="ct">4</span></h4><div class="card"><div class="t">GSTR-3B – Patel</div></div></div><div class="col" style="min-height:200px"><h4>Doing <span class="ct">1</span></h4></div></div></main></div></div></div>
+  <div><p class="tagline new">Collapsed to the icon rail</p><div class="frame" style="position:relative"><div class="app railed" style="min-height:340px"><aside class="side rail"><span class="collapse" title="Expand sidebar (⌘\)"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><i class="rdot"></i></div><div class="rsep"></div><div class="rav on"><span class="av" style="margin:0">AI</span></div><div class="rav"><span class="av a" style="margin:0">MS</span></div><div class="rav"><span class="av b" style="margin:0">RK</span></div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg></div><div class="ni"><span class="av" style="margin:0">AI</span></div></aside><main><div class="board" style="grid-template-columns:repeat(3,1fr);padding:14px"><div class="col" style="min-height:200px"><h4>To do <span class="ct">4</span></h4><div class="card"><div class="t">GSTR-3B – Patel</div></div></div><div class="col" style="min-height:200px"><h4>Doing <span class="ct">1</span></h4></div><div class="col" style="min-height:200px"><h4>Done <span class="ct">2</span></h4></div></div></main></div>
+    <span class="tip" style="left:60px;top:116px">Inbox · 2 unread <kbd>G</kbd> <kbd>I</kbd></span></div></div>
+</div>
+<p class="cap">In the rail each item keeps its icon; Inbox shows a dot when something is unread; the people filters become small avatars, ringed when selected (hover for the name). Every icon has a tooltip with its name and key, as shown. Hovering the very left edge of a collapsed window can slide the full sidebar over the page temporarily, and a click anywhere else slides it back. Both states are one component with a width, so there is nothing separate to keep in step.</p>
+
+<h2 id="search"><span class="n">4</span>Search that filters</h2>
+<p>Search moves from a small box in the corner to the centre of every view's header: wider, taller, and the first thing the eye lands on. It stays a plain-text search for anyone who just types words (and now also looks in notes, not only titles), but it also understands a small <code>key:value</code> language, the same shape GitHub's issue search uses. Each filter turns into a chip as you type, the box always shows the exact text so it can be edited, copied and shared, and the address bar carries it (<code>#/board?q=status:todo assignee:@meera</code>), so a filtered view can be bookmarked. <kbd>/</kbd> focuses it from anywhere; <kbd>⌘K</kbd> stays the separate command menu.</p>
+
+<h3>Typing a query</h3>
+<div class="frame">
+  <div class="app">
+    <aside class="side"><div class="sb-top"><span class="brand">Tasks</span><span class="sbtn"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><kbd>⌘K</kbd></span><span class="collapse" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span><span class="nk">G O</span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span><span class="nk">G B</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span><span class="nk">G I</span></div><div class="sh">Show</div><div class="pr on"><span class="cb"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="av" style="margin:0">AI</span>Asha<span class="nk">you</span></div><div class="pr"><span class="cb"></span><span class="av a" style="margin:0">MS</span>Meera</div><div class="pr"><span class="cb"></span><span class="av b" style="margin:0">RK</span>Ravi</div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span><span class="nk">?</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Asha Iyer</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></aside>
+    <main>
+      <div class="mh">
+        <h4>Board</h4>
+        <div class="search big focus"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <span class="toks"><span class="tok"><i>status:</i>todo<b><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></b></span><span class="tok"><i>assignee:</i>@meera<b><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></b></span><span class="tok"><i>due:</i>today<b><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></b></span><span class="caret"></span></span>
+          <span class="cnt">2 of 14</span><kbd>/</kbd></div>
+        <div class="sp"></div><span class="btn pri"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> New task <kbd>N</kbd></span></div>
+      <div class="fbar"><span class="sub">Showing tasks that match all of these.</span><span class="lnk">Clear <kbd>esc</kbd></span></div>
+      <div class="board" style="grid-template-columns:repeat(3,1fr)">
+        <div class="col"><h4>To do <span class="ct">2</span></h4>
+          <div class="card today"><div class="row"><span class="chip amber"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> Today</span></div><div class="t">Send <mark>Payroll</mark> summary to client</div><div class="row" style="margin-top:6px"><span class="meta"><span class="avs"><span class="av a">MS</span></span></span></div></div>
+          <div class="card today"><div class="row"><span class="chip amber"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> Today</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span></div><div class="t">PF challan – Sethi Textiles</div><div class="row" style="margin-top:6px"><span class="meta"><svg class="i" aria-hidden="true"><use href="#i-comment"/></svg> 1 <span class="avs"><span class="av a">MS</span><span class="av">AI</span></span></span></div></div>
+        </div>
+        <div class="col dim"><h4>Doing <span class="ct">0</span></h4><div class="note-e">No match in this column</div></div>
+        <div class="col dim"><h4>Done <span class="ct">0</span></h4><div class="note-e">No match in this column</div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<p class="cap">Columns keep their place and just thin out, so the board never jumps around; non-matching columns say so in one quiet line. On the Overview the same query filters the three tiles. The title shows the live count (<code>2 of 14</code>) so it's obvious that a filter is active, and the Esc key clears it.</p>
+
+<h3>Suggestions that teach the language</h3>
+<div class="grid3">
+  <div>
+    <p class="tagline">Focus, empty box</p>
+    <div class="frame"><div class="stage" style="padding:12px;min-height:400px">
+      <div class="search big focus" style="max-width:none"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="ph">Search tasks, or filter: status:todo…</span><kbd>/</kbd></div>
+      <div class="pal" style="margin-top:8px;box-shadow:var(--shadow)">
+        <div class="grp">Filter by</div>
+        <div class="it on"><code>status:</code><span class="sub">todo, doing, done</span></div>
+        <div class="it"><code>assignee:</code><span class="sub">@meera, me, none</span></div>
+        <div class="it"><code>due:</code><span class="sub">today, overdue, this-week…</span></div>
+        <div class="it"><code>creator:</code><span class="sub">who added it</span></div>
+        <div class="it"><code>repeat:</code><span class="sub">monthly, any, none</span></div>
+        <div class="it"><code>has:</code><span class="sub">notes, comments</span></div>
+        <div class="it"><code>mentions:</code><span class="sub">@asha</span></div>
+        <div class="it"><code>ref:</code><span class="sub">#12, tasks that refer to it</span></div>
+        <div class="foot"><span>Words search titles and notes</span><span style="margin-left:auto"><kbd>Tab</kbd> pick</span></div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">After <code>assignee:@m</code></p>
+    <div class="frame"><div class="stage" style="padding:12px;min-height:400px">
+      <div class="search big focus" style="max-width:none"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="toks"><span class="tok"><i>status:</i>todo</span><span class="typed">assignee:@m</span><span class="caret"></span></span></div>
+      <div class="pal" style="margin-top:8px;box-shadow:var(--shadow)">
+        <div class="grp">People</div>
+        <div class="it on"><span class="av" style="margin:0">M</span><span><mark>M</mark>eera Shah</span><span class="sub">@meera</span><span class="k"><kbd>↵</kbd></span></div>
+        <div class="it"><span class="av" style="margin:0">M</span><span>Meena Rao</span><span class="sub">@meena · removed</span></div>
+        <div class="foot"><span>Add another with a comma: <code>@meera,@ravi</code></span></div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">After <code>due:</code></p>
+    <div class="frame"><div class="stage" style="padding:12px;min-height:400px">
+      <div class="search big focus" style="max-width:none"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="toks"><span class="typed">due:</span><span class="caret"></span></span></div>
+      <div class="pal" style="margin-top:8px;box-shadow:var(--shadow)">
+        <div class="grp">When</div>
+        <div class="it on"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span>overdue<span class="sub">before today</span></div>
+        <div class="it"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>today</div>
+        <div class="it"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>tomorrow</div>
+        <div class="it"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>this-week<span class="sub">to Sun 29 Nov</span></div>
+        <div class="it"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>next-week</div>
+        <div class="it"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span>none<span class="sub">no due date</span></div>
+        <div class="foot"><span>Or a date: <code>2026-12-15</code>, <code>&gt;2026-12-01</code>, <code>2026-12-01..2026-12-15</code></span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<h3>When a query goes wrong</h3>
+<div class="grid2">
+  <div>
+    <p class="tagline">A filter it doesn't understand</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="search big focus" style="max-width:none"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="toks"><span class="tok bad"><i>status:</i>finished</span><span class="tok"><i>assignee:</i>me</span></span></div>
+      <div class="msg-inline"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg> Unknown status “finished”. Try <b>todo</b>, <b>doing</b> or <b>done</b>. <span class="lnk">Use todo</span></div>
+      <p class="cap" style="margin-top:12px">The bad token is underlined, the rest still filters, and the fix is one click. Unknown keys (<code>colour:red</code>) are treated as plain words, never as errors, so searching for a client called "Re: audit" still works.</p>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">No results</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="search big focus" style="max-width:none"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="toks"><span class="tok"><i>status:</i>doing</span><span class="tok"><i>assignee:</i>@ravi</span><span class="tok"><i>due:</i>today</span></span><span class="cnt">0 of 14</span></div>
+      <div class="empty" style="padding:26px 10px"><b style="color:var(--text)">No tasks match all three</b><br>Ravi has 2 tasks in Doing, but none due today.<div class="parse" style="justify-content:center;margin-top:12px"><span class="chip">Remove <code>due:today</code></span><span class="chip">Remove <code>status:doing</code></span><span class="chip">Clear all</span></div></div>
+    </div></div>
+  </div>
+</div>
+
+<h3>The language</h3>
+<table>
+  <tr><th>Filter</th><th>Values</th><th>Example and meaning</th></tr>
+  <tr><td><code>status:</code></td><td><code>todo</code> <code>doing</code> <code>done</code></td><td><code>status:todo,doing</code> still open. <code>status:done</code> also loads older Done tasks, as plain search does today</td></tr>
+  <tr><td><code>assignee:</code></td><td><code>@username</code> <code>me</code> <code>none</code></td><td><code>assignee:@meera assignee:@ravi</code> either of them. <code>assignee:none</code> nobody yet</td></tr>
+  <tr><td><code>creator:</code></td><td><code>@username</code> <code>me</code></td><td>Tasks someone added</td></tr>
+  <tr><td><code>due:</code></td><td><code>overdue</code> <code>today</code> <code>tomorrow</code> <code>this-week</code> <code>next-week</code> <code>none</code>, a date, <code>&gt;date</code>, <code>&lt;date</code>, <code>date..date</code></td><td><code>due:overdue</code> is exactly the Overview's red tile. Weeks run Monday to Sunday and "today" is IST, from the injected clock</td></tr>
+  <tr><td><code>repeat:</code></td><td><code>any</code> <code>none</code> <code>monthly</code> <code>quarterly</code> …</td><td><code>repeat:monthly status:todo</code> this month's filings</td></tr>
+  <tr><td><code>has:</code></td><td><code>notes</code> <code>comments</code></td><td><code>has:comments</code> tasks with a conversation</td></tr>
+  <tr><td><code>mentions:</code></td><td><code>@username</code> <code>me</code></td><td>Tasks whose notes or comments tag that person. <code>mentions:me</code> is "where was I pulled in?"</td></tr>
+  <tr><td><code>ref:</code></td><td><code>#12</code></td><td>Task #12 and every task that refers to it</td></tr>
+  <tr><td>Words</td><td><code>gstr "patel traders"</code></td><td>Case-insensitive; match the title or the notes. Quotes keep a phrase together</td></tr>
+  <tr><td><code>-</code> prefix</td><td><code>-status:done</code> <code>-@meera</code></td><td>Negates any filter</td></tr>
+</table>
+<p class="cap">Rules, in one line each: different filters combine with AND; the same filter repeated, or a comma list, means OR; keys and values are case-insensitive; unknown keys are ordinary words. Everything runs in the browser over the cards already loaded, so there is no new endpoint and no new SQL; the query parser is a pure function that can be unit-tested with a fixed clock. The sidebar's people list and the Overview's pills simply write queries into this box (<code>assignee:@meera</code>, <code>due:overdue</code>), so there is one filtering mechanism, not three.</p>
+
+<h2 id="board"><span class="n">5</span>The board, polished</h2>
+<p>Same three columns and the same deadline-first logic, now with the whole screen to itself. A slim row of count pills replaces the old strip; the pills never disappear, even at zero, and each links to the Overview. Cards show a hover/selection tray with the keys for move and edit, Done compresses to one line per card, and column headers get a "+". Click a card to select it, then use <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>.<span class="live">live</span></p>
+<div class="frame" id="boardFrame">
+  <div class="app">
+    <aside class="side"><div class="sb-top"><span class="brand">Tasks</span><span class="sbtn"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><kbd>⌘K</kbd></span><span class="collapse" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span><span class="nk">G O</span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span><span class="nk">G B</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span><span class="nk">G I</span></div><div class="sh">Show</div><div class="pr on"><span class="cb"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="av" style="margin:0">AI</span>Asha<span class="nk">you</span></div><div class="pr"><span class="cb"></span><span class="av a" style="margin:0">MS</span>Meera</div><div class="pr"><span class="cb"></span><span class="av b" style="margin:0">RK</span>Ravi</div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span><span class="nk">?</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Asha Iyer</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></aside>
+    <main>
+      <div class="mh"><h4>Board</h4><div class="search big"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="ph">Search tasks, or filter: status:todo assignee:me</span><kbd>/</kbd></div><div class="sp"></div><span class="btn pri"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> New task <kbd>N</kbd></span></div>
+      <div class="fbar"><span class="pill red">Overdue <b>6</b></span><span class="pill">Due today <b>0</b></span><span class="pill">Next 3 days <b>1</b></span><span class="sub">Always shown, even at zero. Click one to filter.</span></div><div class="board" id="bd">
+        <div class="col" data-c="0"><h4>To do <span class="ct">4</span><span class="add" title="Add to To do"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></h4>
+          <div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span></div><div class="t">GSTR-3B – Patel Traders</div><div class="row" style="margin-top:6px"><span class="meta"><span class="avs"><span class="av">AI</span></span></span></div><div class="hov"><kbd>→</kbd><kbd>E</kbd></div></div>
+          <div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 5 days late</span></div><div class="t">Board minutes draft</div><div class="row" style="margin-top:6px"><span class="meta"><span class="avs"><span class="av">AI</span><span class="av b">RK</span></span></span></div><div class="hov"><kbd>→</kbd><kbd>E</kbd></div></div>
+          <div class="card"><div class="row"><span class="chip">Tomorrow</span></div><div class="t">Collect Form 16s</div><div class="row" style="margin-top:6px"><span class="meta"><svg class="i" aria-hidden="true"><use href="#i-comment"/></svg> 1 <span class="avs"><span class="av a">MS</span></span></span></div><div class="hov"><kbd>→</kbd><kbd>E</kbd></div></div>
+          <div class="card"><div class="row"><span class="chip">Tue 16 Feb</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Quarterly</span></div><div class="t">TDS return Q2 – Mehta &amp; Co</div><div class="row" style="margin-top:6px"><span class="meta"><span class="avs"><span class="av">AI</span><span class="av a">MS</span></span></span></div><div class="hov"><kbd>→</kbd><kbd>E</kbd></div></div>
+        </div>
+        <div class="col" data-c="1"><h4>Doing <span class="ct">1</span><span class="add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></h4>
+          <div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span></div><div class="t">ITR – R. Sharma</div><div class="row" style="margin-top:6px"><span class="meta"><svg class="i" aria-hidden="true"><use href="#i-comment"/></svg> 2 <span class="avs"><span class="av">AI</span></span></span></div><div class="hov"><kbd>←</kbd><kbd>→</kbd></div></div>
+        </div>
+        <div class="col" data-c="2" style="opacity:.92"><h4>Done · 14 days <span class="ct">2</span></h4>
+          <div class="card done"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 23 Nov</span><span class="dt">TDS return Q2</span></div></div>
+          <div class="card done"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 18 Nov</span><span class="dt">Reconcile Q2 ledger</span></div></div>
+          <div style="text-align:center;color:var(--muted);font-size:12.5px;padding:6px">Show older</div>
+        </div>
+      </div>
+      <div class="hint"><kbd>?</kbd> Shortcuts</div>
+    </main>
+  </div>
+</div>
+<p class="cap">What's different: (1) the board gets the full height, because the overview now lives on its own page; (2) cards show a tray with the keys for move and edit on hover or selection; (3) Done cards are one line and muted, so the eye stays on open work; (4) column headers get a "+" that creates a task in that column; (5) the <kbd>?</kbd> hint is always there, unobtrusive, bottom right; (6) the sidebar's people list replaces the "Showing" dropdown: tick Asha and Ravi together to see both.</p>
+
+<h3>Dragging, with the column reacting</h3>
+<div class="frame">
+  <div class="board" style="padding:14px 16px;position:relative">
+    <div class="col"><h4>To do <span class="ct">3</span></h4><div class="card"><div class="row"><span class="chip">Tomorrow</span></div><div class="t">Collect Form 16s</div></div><div class="card" style="opacity:.4;border-style:dashed"><div class="row"><span class="chip">Tue 16 Feb</span></div><div class="t">TDS return Q2</div></div></div>
+    <div class="col" style="outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent-soft) 65%,var(--surface-2))"><h4 style="color:var(--accent)">Doing <span class="ct">1</span></h4><div class="slot">Drop to move to Doing</div><div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span></div><div class="t">ITR – R. Sharma</div></div>
+      <div class="drag card" style="left:calc(33.3% + 2px);top:68px"><div class="row"><span class="chip">Tue 16 Feb</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Quarterly</span></div><div class="t">TDS return Q2 – Mehta &amp; Co</div></div>
+    </div>
+    <div class="col"><h4>Done <span class="ct">2</span></h4><div class="card done"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 23 Nov</span><span class="dt">TDS return Q2</span></div></div></div>
+  </div>
+</div>
+<p class="cap">While dragging: the source leaves a dashed ghost, the dragged card tilts 2.5° with a deeper shadow, the target column gets an accent outline and a dashed landing slot. Today there is no cue that cards can be dragged at all.</p>
+
+<h2 id="palette"><span class="n">6</span>One command menu for everything <span class="live">live</span></h2>
+<p>Press <kbd>⌘K</kbd> (or <kbd>Ctrl K</kbd>) anywhere. It searches tasks <em>and</em> actions in one box, tolerates typos, and shows each action's key. With a card selected, the actions apply to it. This replaces most hunting through the avatar menu and is the main way people learn the shortcuts. Click the box below and type "mov", "patel", "dark" or "gstr".</p>
+<div class="frame">
+  <div class="stage" style="min-height:560px;background:var(--bg)">
+    <div class="board" style="filter:saturate(.8);opacity:.7;pointer-events:none"><div class="col"></div><div class="col"></div><div class="col"></div></div>
+    <div class="scrim">
+      <div class="pal" id="pal">
+        <div class="in"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="palIn" placeholder="Type a command or search tasks…" autocomplete="off" spellcheck="false"><kbd>esc</kbd></div>
+        <div class="list" id="palList"></div>
+        <div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>↵</kbd> run</span><span><kbd>esc</kbd> close</span><span style="margin-left:auto">Tip: with a card selected, <kbd>S</kbd> sets status directly</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap">Commands: New task · Go to task… · Go to Overview / Board / Inbox · Move "selected" to Doing/Done · Assign to… · Set due date… · Show only mine / everyone · Switch theme · Manage people (admin) · Notification settings · Keyboard shortcuts · Sign out. Aliases help new users: "finish" finds <em>Mark done</em>; "who" finds <em>Assign</em>. It is about 150 lines of Preact, a filtered list and a fuzzy-match function; no library needed.</p>
+
+<h2 id="quick"><span class="n">7</span>Quick add: type a sentence, not a form</h2>
+<p>New task becomes a single line that understands people and dates as you type, and still offers the full form one keystroke away. Real-time chips confirm what it understood, so nothing is a surprise. Most tasks become one line and <kbd>↵</kbd>.</p>
+<div class="frame">
+  <div class="stage" style="min-height:330px">
+    <div class="board" style="opacity:.55;pointer-events:none"><div class="col"></div><div class="col"></div><div class="col"></div></div>
+    <div class="scrim" style="padding-top:44px"><div class="qa">
+      <div class="ti">GSTR-3B Mehta &amp; Co <span class="pm">@meera</span> <span class="pm">fri</span> <span class="pm">monthly</span><span class="caret"></span></div>
+      <div class="parse"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Meera Shah</span><span class="chip amber"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg> Fri 4 Dec</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span><span class="chip">To do</span></div>
+      <div class="ft"><span><kbd>@</kbd> person</span><span>dates: <code>fri</code> <code>15 dec</code> <code>+3d</code> <code>eom</code></span><span style="margin-left:auto"><kbd>⇧↵</kbd> add another</span><span class="btn pri" style="padding:4px 10px">Create <kbd>↵</kbd></span></div>
+    </div></div>
+  </div>
+</div>
+<p class="cap">Today's dialog keeps its place as "More options" (<kbd>⌘↵</kbd> or <kbd>Tab</kbd> past the line) for notes and unusual repeats. Defaults: assigned to you, due blank, status of the column you pressed "+" on. Date words are interpreted in IST from the injected clock, so tests stay deterministic.</p>
+
+<h2 id="task"><span class="n">8</span>The task page, as an object</h2>
+<p>Inspired by Notion: a large editable title, then one row per property (muted icon and label, clickable value that opens a small popover and shows its key on hover), then the notes as a document, then activity, all on one scroll. The header shows a live save state. Section 9 shows the same layout as a side panel and as a full page.</p>
+<div class="compare">
+  <div>
+    <p class="tagline">Today</p>
+    <div class="frame" style="height:470px"><div class="stage" style="height:100%">
+      <div class="drawer" style="width:100%;border-left:0;box-shadow:none">
+        <div class="hd" style="color:var(--text);font-size:18px;font-weight:700;justify-content:space-between"><span>GSTR-3B – Patel Traders</span><span style="color:var(--muted);font-weight:400;font-size:14px">#2 <svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+        <div style="display:grid;grid-template-columns:1fr 150px;flex:1;min-height:0">
+          <div style="padding:14px;border-right:1px solid var(--border)"><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Notes</div><div style="border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--muted);height:60px">Add notes…</div><div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">Updates</div><div style="font-size:12.5px;color:var(--muted)">Ravi Kumar created this · assigned Asha Iyer · repeats monthly · 18 Nov, 10:50 am</div></div>
+          <div style="padding:12px;font-size:12px;color:var(--muted);display:grid;gap:10px;align-content:start"><div>STATUS<div class="seg" style="margin-top:4px"><span class="on">To do</span><span>Doing</span></div></div><div>ASSIGNEES<div class="chip green" style="margin-top:4px">Asha Iyer</div></div><div>DUE<div style="border:1px solid var(--border);border-radius:6px;padding:5px 8px;margin-top:4px;color:var(--text)">18/11/2026 <svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></div></div><div>REPEATS<div style="border:1px solid var(--border);border-radius:6px;padding:5px 8px;margin-top:4px;color:var(--text)">Monthly <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></div></div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding:12px;color:var(--muted);font-size:12.5px">Write an update… (Ctrl/⌘ + Enter to post)</div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline new">Proposed</p>
+    <div class="frame" style="height:470px"><div class="stage" style="height:100%">
+      <div class="drawer" style="width:100%;border-left:0;box-shadow:none">
+        <div class="dr-top"><span class="op"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg> Open as page</span><div class="dr-tools"><span class="saved" style="width:auto;margin-right:6px"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Saved</span><span><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+        <div class="body" style="padding:16px 20px"><h5 class="big" style="font-size:22px;margin:0 0 8px">GSTR-3B – Patel Traders</h5>
+          <div class="prow" style="grid-template-columns:100px 1fr"><span class="pl"><svg class="i" aria-hidden="true"><use href="#i-circle"/></svg> Status</span><span class="pv"><span class="sd todo"></span>To do <kbd>S</kbd></span><span class="pl"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg> Due</span><span class="pv"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span> 18 Nov <kbd>D</kbd></span><span class="pl"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Assignees</span><span class="pv"><span class="avs"><span class="av">AI</span></span> Asha <kbd>A</kbd></span><span class="pl"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Repeats</span><span class="pv">Monthly <kbd>R</kbd></span></div>
+          <div class="hr" style="margin:10px 0"></div>
+          <div class="ph-line">Press <kbd>/</kbd> for blocks, or just start writing…</div>
+          <div class="hr" style="margin:12px 0"></div>
+          <div class="thread"><div class="ev">Ravi created this · assigned Asha · repeats monthly</div><div class="cm"><small>Meera · 2 days ago</small>Client sent the sales register.</div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<h3>Property popovers</h3>
+<div class="row-flex">
+  <div class="note" style="width:250px;padding:8px"><b style="padding:4px 8px 8px;font-size:12px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase">Due date</b>
+    <div style="border:1px solid var(--border);border-radius:7px;padding:6px 9px;margin:0 4px 8px;color:var(--muted)">Type: fri, 15 dec, +3d…</div>
+    <div class="pal" style="box-shadow:none;border:0"><div class="it on" style="margin:0"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>Today<span class="k"><kbd>1</kbd></span></div><div class="it" style="margin:0"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>Tomorrow<span class="k"><kbd>2</kbd></span></div><div class="it" style="margin:0"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>Next Monday<span class="k"><kbd>3</kbd></span></div><div class="it" style="margin:0"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span>No due date</div></div>
+  </div>
+  <div class="note" style="width:230px;padding:8px"><b style="padding:4px 8px 8px;font-size:12px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase">Assign</b>
+    <div class="pal" style="box-shadow:none;border:0"><div class="it on" style="margin:0"><span class="av" style="margin:0">AI</span>Asha Iyer<span class="k"><span class="chk"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></span></div><div class="it" style="margin:0"><span class="av a" style="margin:0">MS</span>Meera Shah</div><div class="it" style="margin:0"><span class="av b" style="margin:0">RK</span>Ravi Kumar</div></div>
+  </div>
+  <p class="cap" style="max-width:320px;margin-top:0">Each pill is a popover that closes on selection or <kbd>esc</kbd> and returns focus to the pill. Due-date shortcuts replace the browser's calendar for the common case; the calendar stays one click away. Moving a date into the past still gets the existing gentle confirmation.</p>
+</div>
+
+
+<h2 id="open"><span class="n">9</span>Opening a task: peek, full page, new tab</h2>
+<p><b>How it works today:</b> clicking a card slides a panel over the right half of the board and puts <code>#task-2</code> in the address bar (so the browser's Back button closes it). The board behind it is dimmed and locked until the panel closes. On a phone the same panel is a full page. Two limits: cards aren't real links, so middle-click, <kbd>⌘</kbd>-click and "Open in new tab" do nothing; and the panel is a fixed narrow width, which is cramped for long notes and tables.</p>
+<p><b>Proposal: one task, three ways to open it.</b> The side panel stays as the default because it is the fastest way to glance and edit while keeping your place on the board. It gains an Expand button for a full page, and every task reference in the app becomes a real link, so a new tab just works.</p>
+<table>
+  <tr><th>Mode</th><th>How you get it</th><th>What it looks like</th><th>Best for</th></tr>
+  <tr><td><b>Peek</b> (default)</td><td>Click a card, press <kbd>↵</kbd> on a selected card</td><td>A 560 px panel on the right, laid out like a page (title, property rows, document, activity). The board stays visible and keeps its scroll position; the opened card stays highlighted. <kbd>J</kbd> and <kbd>K</kbd> step to the next or previous task in the list you came from; <kbd>esc</kbd> closes</td><td>Quick edits, reading a thread, working down a column</td></tr>
+  <tr><td><b>Full page</b></td><td>The Expand button in the panel header, <kbd>⇧↵</kbd>, or automatically when a link is opened with no board behind it</td><td>The task fills the main area as a centred document: large title, property rows, notes, then activity. The sidebar can stay open or collapse to icons. Breadcrumb "Board › #2" and <kbd>esc</kbd> go back</td><td>Long notes, tables, a long thread, anything you'll write a lot in</td></tr>
+  <tr><td><b>New tab</b></td><td>Middle-click, <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click, or right-click then "Open in new tab" on any task; the Copy link button; paste a link into chat</td><td>The same task, opened as a full page with the sidebar, in its own tab. Back returns to that tab's Board</td><td>Keeping a client's task open while you work through others</td></tr>
+</table>
+<p class="cap">Links use the address <code>#/task/2</code>, the same single-page address the app already uses (<code>#task-2</code> today), so the server needs no new route and old links keep working. An optional per-person setting, "Open tasks as a full page", lives in the account menu for people who prefer it. On a phone only the full page exists, as today.</p>
+
+
+<h3>What we borrow from Notion</h3>
+<div class="grid3">
+  <div class="note"><b>The title is the page</b>A large, editable title at the top, with no field border and no "Title" label. Click and type. A quiet "Edited by Meera, 2 days ago" line sits under it instead of a separate history section.</div>
+  <div class="note"><b>Properties as a tidy list</b>Under the title, one row per property: a muted icon and label on the left, the value on the right, each value clickable (a popover, as in section 8). Replaces the row of pills and the right-hand column of boxes. Hover shows the key.</div>
+  <div class="note"><b>One document to write in</b>The notes area is the body of the page, with no box around it and a faint placeholder line. Type <kbd>/</kbd> for blocks (headings, lists, checklist, table), <kbd>@</kbd> for people and <kbd>#</kbd> for tasks. Markdown shortcuts still work as you type (<code>## </code>, <code>- </code>, <code>[] </code>).</div>
+  <div class="note"><b>Open as page, from the panel</b>The peek panel's top-left has "Open as page" (Notion's wording), with previous and next beside it. Same task, same content, more room.</div>
+  <div class="note"><b>A centred reading column</b>The full page keeps its text about 720 px wide with generous margins, so long notes stay readable; a "Full width" switch in the <kbd>⋯</kbd> menu widens it for big tables.</div>
+  <div class="note"><b>Activity under the page, filterable</b>Comments and history share one list as today, with All, Comments and History tabs, and a comment box that starts with your avatar.</div>
+</div>
+<p class="cap">What we deliberately don't borrow: databases, templates, drag-reordering of blocks, nested pages, cover images or icons. The task still stores plain text, so a block menu is just a faster way to type markdown.</p>
+
+<h3>Peek: the side panel over the board</h3>
+<div class="frame"><div class="peekwrap">
+  <div class="app" style="min-height:700px">
+    <aside class="side"><div class="sb-top"><span class="brand">Tasks</span><span class="sbtn"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><kbd>⌘K</kbd></span><span class="collapse" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span><span class="nk">G O</span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span><span class="nk">G B</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span><span class="nk">G I</span></div><div class="sh">Show</div><div class="pr on"><span class="cb"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="av" style="margin:0">AI</span>Asha<span class="nk">you</span></div><div class="pr"><span class="cb"></span><span class="av a" style="margin:0">MS</span>Meera</div><div class="pr"><span class="cb"></span><span class="av b" style="margin:0">RK</span>Ravi</div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span><span class="nk">?</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Asha Iyer</span><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></div></aside>
+    <main>
+      <div class="mh"><h4>Board</h4><div class="search big"><span class="si"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="ph">Search tasks, or filter: status:todo assignee:me</span><kbd>/</kbd></div><div class="sp"></div></div>
+      <div class="board" style="grid-template-columns:repeat(3,1fr)">
+        <div class="col"><h4>To do <span class="ct">4</span></h4><div class="card late sel"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span></div><div class="t">GSTR-3B – Patel Traders</div></div><div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 5 days late</span></div><div class="t">Board minutes draft</div></div><div class="card"><div class="row"><span class="chip">Tomorrow</span></div><div class="t">Collect Form 16s</div></div></div>
+        <div class="col"><h4>Doing <span class="ct">1</span></h4><div class="card late"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span></div><div class="t">ITR – R. Sharma</div></div></div>
+        <div class="col"><h4>Done <span class="ct">2</span></h4><div class="card done"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 23 Nov</span><span class="dt">TDS return Q2</span></div></div></div>
+      </div>
+    </main>
+  </div>
+  <div class="drawer">
+    <div class="dr-top"><span class="op"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg> Open as page <kbd>⇧↵</kbd></span><span class="pn"><span title="Previous (K)"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><span title="Next (J)"><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></span><div class="dr-tools"><span class="saved" style="width:auto;margin-right:6px"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Saved</span><span title="Copy link"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></span><span title="More"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></span><span title="Close (Esc)"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+    <div class="body" style="padding:22px 26px">
+      <h5 class="big" style="font-size:26px">GSTR-3B – Patel Traders</h5>
+      <div class="edited"><span class="av b">RK</span>Created by Ravi · edited by Meera 2 days ago</div>
+      <div class="hr" style="margin:12px 0"></div>
+      <div class="prow">
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-circle"/></svg> Status</span><span class="pv"><span class="sd todo"></span>To do <kbd>S</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg> Due</span><span class="pv"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span> 18 Nov <kbd>D</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Assignees</span><span class="pv"><span class="avs"><span class="av">AI</span></span> Asha Iyer <kbd>A</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Repeats</span><span class="pv">Monthly <kbd>R</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Created by</span><span class="pv"><span class="av b" style="margin:0">RK</span>Ravi Kumar · 18 Nov</span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg> Mentioned in</span><span class="pv"><span class="sd doing"></span>#7 Board minutes draft</span>
+</div>
+      <div class="hr"></div>
+      <div class="md" style="font-size:14.5px">
+  <div class="blk"><span class="gut"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><h6>What's pending</h6></div>
+  <ul class="cl"><li class="done"><span class="bx on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Sales register received</li><li><span class="bx"></span>Purchase register <span class="mn">@Meera</span> to chase</li><li><span class="bx"></span>ITC mismatch, see <span class="rf"><span class="sd doing"></span>#5 ITR – R. Sharma</span></li></ul>
+  <table class="mdt"><tr><th>Month</th><th class="r">Taxable</th><th class="r">Tax</th></tr><tr><td>Oct</td><td class="r">4,10,000</td><td class="r">73,800</td></tr><tr><td>Nov</td><td class="r">3,85,000</td><td class="r">69,300</td></tr></table>
+  <div class="blk ph-line" style="margin-top:12px"><span class="gut"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>Press <kbd>/</kbd> for blocks, <kbd>@</kbd> for people, <kbd>#</kbd> for tasks</div>
+</div>
+      <div class="hr"></div>
+      <div class="acttabs"><span class="on">All</span><span>Comments</span><span>History</span></div>
+<div class="thread"><div class="ev">Ravi created this · assigned Asha · repeats monthly <span style="opacity:.7">· 18 Nov</span></div><div class="cm"><small>Meera · 2 days ago</small>Client sent the sales register; purchases still pending.</div><div class="ev link"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg> Ravi referred to this in <span class="rf"><span class="sd doing"></span>#7 Board minutes draft</span> <span style="opacity:.7">· just now</span></div></div>
+<div class="cbox"><span class="av">AI</span><span style="flex:1">Add a comment…</span><kbd>⌘↵</kbd></div>
+    </div>
+  </div>
+</div></div>
+<p class="cap">The panel now reads like a page: a large title, one property row per fact, the document, then activity. The board is still visible and clickable behind it, and the opened card keeps its green outline. The sidebar can be collapsed (section 3) to give the board more room beside the panel.</p>
+
+<h3>Full page: a centred document with a collapsed sidebar</h3>
+<div class="frame"><div class="app railed" style="min-height:700px">
+  <aside class="side rail"><span class="collapse" title="Expand sidebar (⌘\)"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></span><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><i class="rdot"></i></div><div class="rsep"></div><div class="rav on"><span class="av" style="margin:0">AI</span></div><div class="rav"><span class="av a" style="margin:0">MS</span></div><div class="rav"><span class="av b" style="margin:0">RK</span></div><div class="sp"></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg></div><div class="ni"><span class="av" style="margin:0">AI</span></div></aside>
+  <main>
+    <div class="mh"><div class="crumb"><span class="lnk"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg> Board</span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg><span style="font-variant-numeric:tabular-nums">#2</span></div><div class="sp"></div><span class="saved"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Saved</span><span class="btn small"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg> Copy link</span><span class="btn small ghost"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></span></div>
+    <div class="np">
+      <h5 class="big">GSTR-3B – Patel Traders</h5>
+      <div class="edited"><span class="av b">RK</span>Created by Ravi · edited by Meera 2 days ago</div>
+      <div class="hr" style="margin:14px 0"></div>
+      <div class="prow">
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-circle"/></svg> Status</span><span class="pv"><span class="sd todo"></span>To do <kbd>S</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg> Due</span><span class="pv"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span> 18 Nov <kbd>D</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg> Assignees</span><span class="pv"><span class="avs"><span class="av">AI</span></span> Asha Iyer <kbd>A</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Repeats</span><span class="pv">Monthly <kbd>R</kbd></span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Created by</span><span class="pv"><span class="av b" style="margin:0">RK</span>Ravi Kumar · 18 Nov</span>
+  <span class="pl"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg> Mentioned in</span><span class="pv"><span class="sd doing"></span>#7 Board minutes draft</span>
+</div>
+      <div class="hr"></div>
+      <div class="md" style="font-size:14.5px">
+  <div class="blk"><span class="gut"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span><h6>What's pending</h6></div>
+  <ul class="cl"><li class="done"><span class="bx on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Sales register received</li><li><span class="bx"></span>Purchase register <span class="mn">@Meera</span> to chase</li><li><span class="bx"></span>ITC mismatch, see <span class="rf"><span class="sd doing"></span>#5 ITR – R. Sharma</span></li></ul>
+  <table class="mdt"><tr><th>Month</th><th class="r">Taxable</th><th class="r">Tax</th></tr><tr><td>Oct</td><td class="r">4,10,000</td><td class="r">73,800</td></tr><tr><td>Nov</td><td class="r">3,85,000</td><td class="r">69,300</td></tr></table>
+  <div class="blk ph-line" style="margin-top:12px"><span class="gut"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>Press <kbd>/</kbd> for blocks, <kbd>@</kbd> for people, <kbd>#</kbd> for tasks</div>
+</div>
+      <div class="hr"></div>
+      <h3 style="margin-top:0">Activity</h3>
+      <div class="acttabs"><span class="on">All</span><span>Comments</span><span>History</span></div>
+<div class="thread"><div class="ev">Ravi created this · assigned Asha · repeats monthly <span style="opacity:.7">· 18 Nov</span></div><div class="cm"><small>Meera · 2 days ago</small>Client sent the sales register; purchases still pending.</div><div class="ev link"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg> Ravi referred to this in <span class="rf"><span class="sd doing"></span>#7 Board minutes draft</span> <span style="opacity:.7">· just now</span></div></div>
+<div class="cbox"><span class="av">AI</span><span style="flex:1">Add a comment…</span><kbd>⌘↵</kbd></div>
+    </div>
+  </main>
+</div></div>
+<p class="cap">The full page has no side column at all: properties sit under the title, the document gets a comfortable reading width, and activity closes the page. Shown here with the sidebar collapsed to its icon rail, which is the layout most people will want for writing.</p>
+
+<h3>The <kbd>/</kbd> block menu</h3>
+<div class="grid2">
+  <div class="frame"><div class="stage" style="padding:18px;min-height:430px">
+    <div class="md" style="font-size:14.5px"><div class="blk"><h6>What's pending</h6></div><div class="blk"><span class="typed" style="font-family:inherit;font-weight:400">/tab</span><span class="caret"></span></div></div>
+    <div class="pal slashm" style="margin-top:6px;box-shadow:var(--shadow)">
+      <div class="grp">Blocks</div>
+      <div class="it on"><span class="ic ibox"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg></span><span class="tx"><b><mark>Tab</mark>le</b><small>Rows and columns</small></span></div>
+      <div class="it"><span class="ic ibox"><svg class="i" aria-hidden="true"><use href="#i-heading"/></svg></span><span class="tx"><b>Heading</b><small>Type ## then a space</small></span></div>
+      <div class="it"><span class="ic ibox"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span><span class="tx"><b>Bulleted list</b><small>Type - then a space</small></span></div>
+      <div class="it"><span class="ic ibox"><svg class="i" aria-hidden="true"><use href="#i-checklist"/></svg></span><span class="tx"><b>Checklist</b><small>Type [] then a space</small></span></div>
+      <div class="it"><span class="ic ibox"><svg class="i" aria-hidden="true"><use href="#i-quote"/></svg></span><span class="tx"><b>Quote</b><small>Type &gt; then a space</small></span></div>
+      <div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>↵</kbd></span><span style="margin-left:auto"><kbd>esc</kbd> close</span></div>
+    </div>
+  </div></div>
+  <p class="cap" style="margin-top:0">Typing <kbd>/</kbd> at the start of a line opens a short, filterable list: Heading, Bulleted list, Numbered list, Checklist, Table, Quote, Code, Divider, Mention a person, Refer to a task. Each item inserts the matching markdown, so what's stored is still plain text, and the grey hints teach the typed shortcut for next time. A formatting toolbar appears above a text selection for bold, italic and link (<kbd>⌘B</kbd>, <kbd>⌘I</kbd>, <kbd>⌘K</kbd>). The explicit Write / Preview toggle from section 10 stays for anyone who prefers to see raw markdown; <kbd>⌘⇧M</kbd> flips between the two.</p>
+</div>
+
+<h3>New tab: tasks become real links</h3>
+<div class="grid2">
+  <div class="frame"><div class="stage" style="padding:16px;min-height:300px"><div class="card late sel" style="width:240px;margin:0 0 6px"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span></div><div class="t">GSTR-3B – Patel Traders</div></div>
+    <div class="pal menu ctx"><div class="it on"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg>Open<span class="k"><kbd>↵</kbd></span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-expand"/></svg>Open as full page<span class="k"><kbd>⇧↵</kbd></span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-external"/></svg>Open in new tab<span class="k"><kbd>⌘</kbd><span class="sub">click</span></span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Copy link</div><div class="sepl"></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Assign…<span class="k"><kbd>A</kbd></span></div><div class="it" style="color:var(--red)"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg>Delete…</div></div></div></div>
+  <div>
+    <p>Right-clicking a card shows the app's own menu with the same actions as the keyboard, including "Open in new tab" and "Copy link". Because every card, Overview row, search result, notification row and <code>#12</code> pill is a genuine <code>&lt;a href&gt;</code>, the browser's own middle-click and <kbd>⌘</kbd>/<kbd>Ctrl</kbd>-click also work, with no special code.</p>
+    <p>A plain click still opens the peek panel and the link is only followed by the browser for those modifier-clicks, so nothing about the normal flow changes. "Copy link" shows the toast "Link copied" (with Undo not needed) and the pasted address opens the task straight into the full-page layout, because there is no board behind it.</p>
+    <p>A notification or Web Push alert tapped on a phone opens the same link, so alerts land on the exact task.</p>
+  </div>
+</div>
+
+<h2 id="writing"><span class="n">10</span>Writing: markdown, people and task references</h2>
+<p>Notes and comments stop being plain text. They support a small, safe subset of markdown so people can structure their thinking (headings, bullets, checklists, simple tables), and two GitHub-style references: <code>@meera</code> tags a person, who is notified, and <code>#12</code> refers to another task, which gets an update in its own thread. No images, no attachments, no raw HTML.</p>
+
+<h3>The editor: Write and Preview</h3>
+<div class="compare">
+  <div>
+    <p class="tagline">Writing the notes</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="editor">
+        <div class="etabs"><span class="on">Write</span><span>Preview</span><div class="sp"></div><span class="sub">Markdown supported</span></div>
+        <div class="tb"><span title="Heading"><svg class="i" aria-hidden="true"><use href="#i-heading"/></svg></span><span title="Bold"><svg class="i" aria-hidden="true"><use href="#i-bold"/></svg></span><span title="Italic"><svg class="i" aria-hidden="true"><use href="#i-italic"/></svg></span><span class="sepv"></span><span title="Bulleted list"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span><span title="Checklist"><svg class="i" aria-hidden="true"><use href="#i-checklist"/></svg></span><span title="Table"><svg class="i" aria-hidden="true"><use href="#i-table"/></svg></span><span title="Link"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></span><span class="sepv"></span><span title="Mention a person"><svg class="i" aria-hidden="true"><use href="#i-at"/></svg></span><span title="Refer to a task"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span></div>
+<pre class="src">## What's pending
+- [x] Sales register received
+- [ ] Purchase register <span class="mn">@meera</span> to chase
+- [ ] ITC mismatch, see <span class="rf">#5</span>
+
+| Month | Taxable | Tax |
+|-------|--------:|----:|
+| Oct   | 4,10,000 | 73,800 |
+| Nov   | 3,85,000 | 69,300 |</pre>
+        <div class="efoot"><span class="sub">Saved as you type</span><span class="sub"><kbd>⌘B</kbd> bold · <kbd>⌘I</kbd> italic · <kbd>⌘K</kbd> link</span></div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline new">What everyone reads</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="md">
+        <h6>What's pending</h6>
+        <ul class="cl"><li class="done"><span class="bx on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Sales register received</li><li><span class="bx"></span>Purchase register <span class="mn">@Meera</span> to chase</li><li><span class="bx"></span>ITC mismatch, see <span class="rf"><span class="sd doing"></span>#5 ITR – R. Sharma</span></li></ul>
+        <table class="mdt"><tr><th>Month</th><th class="r">Taxable</th><th class="r">Tax</th></tr><tr><td>Oct</td><td class="r">4,10,000</td><td class="r">73,800</td></tr><tr><td>Nov</td><td class="r">3,85,000</td><td class="r">69,300</td></tr></table>
+      </div>
+      <p class="cap" style="margin-top:14px">Checklist boxes can be ticked right in the rendered notes; ticking one saves the notes and records "edited notes" in the thread like any other change. Tables scroll sideways on a phone instead of squeezing.</p>
+    </div></div>
+  </div>
+</div>
+<p class="cap">Notes show rendered by default and switch to the editor on click (or <kbd>E</kbd>), so reading is never accidentally editing. Preview shows exactly what colleagues will see. The toolbar is a convenience, every button has a typed equivalent, and none of it is required: plain text still renders as plain text.</p>
+
+<h3>What markdown works</h3>
+<table>
+  <tr><th>You type</th><th>You get</th><th>Notes</th></tr>
+  <tr><td><code>## Heading</code>, <code>### Smaller</code></td><td>Headings (levels 2 and 3 only)</td><td>Level 1 is the task title, so <code>#</code> alone is kept as text; see the note on <code>#12</code> below</td></tr>
+  <tr><td><code>**bold**</code> <code>*italic*</code> <code>~~struck~~</code></td><td><b>bold</b> <i>italic</i> <s>struck</s></td><td></td></tr>
+  <tr><td><code>- item</code> <code>1. item</code></td><td>Bullet and numbered lists, nested one level</td><td></td></tr>
+  <tr><td><code>- [ ] todo</code> <code>- [x] done</code></td><td>Checklist with tickable boxes</td><td>Handy for "documents to collect" lists</td></tr>
+  <tr><td><code>| a | b |</code> with a <code>---</code> row</td><td>Simple tables, <code>:--</code> <code>--:</code> alignment</td><td>No merged cells or nested markup beyond bold, italic, code and links</td></tr>
+  <tr><td><code>`code`</code> and fenced blocks</td><td>Monospace, for PANs, GSTINs, challan numbers</td><td>Click to copy</td></tr>
+  <tr><td><code>&gt; quote</code>, <code>---</code></td><td>Quote bar, divider</td><td></td></tr>
+  <tr><td><code>[text](https://…)</code> and bare URLs</td><td>Links, open in a new tab</td><td>Only <code>http</code>, <code>https</code> and <code>mailto</code></td></tr>
+  <tr><td><code>![image](…)</code>, raw <code>&lt;html&gt;</code></td><td>Shown as plain text</td><td>Deliberately unsupported: no images or attachments at this stage, and HTML is never interpreted</td></tr>
+</table>
+<p class="cap">The renderer is a small hand-written function of roughly 150 lines in the client that escapes every character first and only then adds the few tags above, so a pasted <code>&lt;script&gt;</code> can't do anything. That keeps the "few dependencies" rule: no markdown library, no sanitiser, and the built file stays small. Notes and comments are still stored as the plain text typed, so old tasks, exports and search keep working unchanged.</p>
+
+<h3>Tagging people with <code>@</code> and tasks with <code>#</code></h3>
+<div class="grid2">
+  <div>
+    <p class="tagline">Typing <code>@</code> in a comment</p>
+    <div class="frame"><div class="stage" style="padding:14px;min-height:370px">
+      <div class="cm composer-open"><small>You</small>Please send the purchase register today. <span class="typed">@m</span><span class="caret"></span></div>
+      <div class="pal" style="width:290px;margin-top:2px;box-shadow:var(--shadow)">
+        <div class="grp">People</div>
+        <div class="it on"><span class="av" style="margin:0">M</span><span><mark>M</mark>eera Shah</span><span class="sub">@meera</span><span class="k"><span class="chip green">on this task</span></span></div>
+        <div class="it"><span class="av b" style="margin:0">R</span><span>Ravi Kumar</span><span class="sub">@ravi</span></div>
+        <div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>↵</kbd> pick</span><span>Anyone can be tagged</span></div>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">Typing <code>#</code> in a comment</p>
+    <div class="frame"><div class="stage" style="padding:14px;min-height:370px">
+      <div class="cm composer-open"><small>You</small>Blocked until <span class="typed">#5</span><span class="caret"></span></div>
+      <div class="pal" style="width:380px;margin-top:2px;box-shadow:var(--shadow)">
+        <div class="grp">Tasks</div>
+        <div class="it on"><span class="sd doing"></span><span><mark>#5</mark> ITR – R. Sharma</span><span class="k"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6d late</span></span></div>
+        <div class="it"><span class="sd todo"></span><span>#52 Form 15G collection</span><span class="k"><span class="chip">Mon 30 Nov</span></span></div>
+        <div class="it"><span class="sd done"></span><span>#58 Reconcile Q2 ledger</span><span class="k"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 18 Nov</span></span></div>
+        <div class="foot"><span>Type a number or part of a title</span><span style="margin-left:auto"><kbd>↵</kbd> pick</span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<div class="grid2" style="margin-top:16px">
+  <div>
+    <p class="tagline">How a posted comment reads</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="cm"><small>Ravi · just now</small>
+        <span class="mn">@Meera</span> please send the purchase register today. Blocked until <span class="rf hov-on"><span class="sd doing"></span>#5 ITR – R. Sharma</span> is filed.</div>
+      <div class="hc"><div class="hh"><span class="sd doing"></span><b>#5 ITR – R. Sharma</b></div><div class="chips"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span><span class="chip">Doing</span></div><div class="sub">Asha Iyer · 2 comments</div></div>
+      <p class="cap" style="margin-top:10px">Hovering or focusing a reference shows a small preview card; clicking opens the task. A mention is a soft green pill with the person's name, not the raw <code>@meera</code>. A number that matches no task stays plain grey text with a tooltip, "No task #99".</p>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">Tagged someone who isn't on the task</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="cm"><small>Ravi · just now</small><span class="mn">@Meera</span> can you check the 3B figures?</div>
+      <div class="msg-inline soft"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg> Meera isn't on this task. <span class="lnk">Add her</span> <span class="lnk muted">Just notify</span></div>
+      <p class="cap" style="margin-top:12px">Tagging always notifies. The quiet row after posting offers to add the person to the task, which is usually what you meant, and disappears after a few seconds if ignored. It never adds anyone on its own: "Nobody gets blocked" still holds.</p>
+    </div></div>
+  </div>
+</div>
+
+<h3>What the people involved see</h3>
+<div class="grid2">
+  <div>
+    <p class="tagline">The tagged person: bell and message</p>
+    <div class="frame"><div class="stage" style="padding:14px;display:grid;gap:10px">
+      <div class="toast2"><div class="tb2"><b>Ravi mentioned you in “GSTR-3B – Patel Traders”</b><span class="sub">“…please send the purchase register today.”</span></div><div class="ta2"><span class="btn pri small">View</span><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+      <div class="nrow unread"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi mentioned you</b> in GSTR-3B – Patel Traders<span class="sub">“…please send the purchase register today.”</span></div><span class="when">2m</span><i class="dot"></i></div>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">The referred task: a line in its own thread</p>
+    <div class="frame"><div class="stage" style="padding:14px">
+      <div class="thread" style="margin-top:0">
+        <div class="ev">Asha moved this to Doing <span style="opacity:.7">· 20 Nov</span></div>
+        <div class="ev link"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg> Ravi referred to this in <span class="rf"><span class="sd todo"></span>#2 GSTR-3B – Patel Traders</span> <span style="opacity:.7">· just now</span></div>
+      </div>
+      <div class="side-ref"><div class="th" style="margin-bottom:4px"><span>Mentioned in</span></div><div class="tr" style="margin:0"><span class="tt"><span class="sd todo"></span> #2 GSTR-3B – Patel Traders</span></div><div class="tr" style="margin:0"><span class="tt"><span class="sd doing"></span> #7 Board minutes draft</span></div></div>
+      <p class="cap" style="margin-top:10px">Every reference writes an event on the referred task in the same transaction, so the audit trail shows who pointed at it and when. The people on that task get a notification, and the task page gains a small "Mentioned in" list so links work in both directions.</p>
+    </div></div>
+  </div>
+</div>
+
+<h3>Rules</h3>
+<table>
+  <tr><th>Situation</th><th>What happens</th></tr>
+  <tr><td><code>@name</code> in notes or a comment</td><td>That person gets a "mentioned" notification, even if they aren't on the task. Never for yourself. Only <em>new</em> tags notify, so editing a note doesn't re-notify people already tagged</td></tr>
+  <tr><td>Tagged and also on the task</td><td>One notification, not two: the mention replaces the generic "comment" or "edited" one</td></tr>
+  <tr><td><code>#12</code> in notes or a comment</td><td>Task #12 gets a "referred to" event, and its people are notified (never the author). Referring to the same task again from the same place does nothing</td></tr>
+  <tr><td>A tagged person is removed from the firm</td><td>Their pill stays, greyed, with "(removed)"; nothing is sent</td></tr>
+  <tr><td>A referred task is deleted</td><td>The reference shows "#12 deleted" in grey; the history line on the other task remains</td></tr>
+  <tr><td>Searching</td><td><code>mentions:@meera</code> and <code>ref:#12</code> find them (see section 4)</td></tr>
+  <tr><td>In quick add</td><td><code>@meera</code> still means <em>assign</em> there; inside notes and comments it means <em>notify</em></td></tr>
+  <tr><td>Notification settings</td><td>Two new events: "Someone mentions me" and "Another task refers to one of mine", each with Alert and bell, Bell only or Nothing (default: Alert and bell)</td></tr>
+</table>
+<p class="cap">For the implementation: the rules live in <code>store.py</code> (parse <code>@username</code> and <code>#number</code> from the saved text on every notes or comment write, diff against what was there, write the events and notifications in the same transaction), with two new notification kinds beside the existing six, and the pills are rendered client-side from the people list and board data already loaded.</p>
+
+<h2 id="feedback"><span class="n">11</span>Feedback and motion</h2>
+<p>Where "premium" is actually felt: every action gets an immediate, proportionate response.</p>
+<div class="grid2">
+  <div>
+    <h3>Toasts with Undo, bottom-centre</h3>
+    <div class="frame"><div class="stage" style="padding:22px;display:grid;gap:10px;justify-items:start">
+      <div class="toast"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Moved to Done <span class="u"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg> Undo <kbd>Z</kbd></span></div>
+      <div class="toast"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg> Due date set to Fri 4 Dec <span class="u"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg> Undo <kbd>Z</kbd></span></div>
+      <div class="toast" style="background:#7d2118;color:#fff"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg> Couldn't save. Your change was rolled back. <span class="u" style="color:#fff;text-decoration:underline">Retry</span></div>
+    </div></div>
+    <p class="cap">Fades after 5 s (stays while hovered). Messages say what happened in the user's words. Failures are never silent.</p>
+  </div>
+  <div>
+    <h3>Completing a task, in 3 beats</h3>
+    <div class="frame"><div class="stage" style="padding:16px;display:grid;gap:8px">
+      <div class="card" style="margin:0"><div class="row"><span class="chip">Tomorrow</span><span style="margin-left:auto;color:var(--muted);font-size:12px">1 · hover</span></div><div class="t">Collect Form 16s</div></div>
+      <div class="card" style="margin:0;border-color:var(--accent);background:var(--accent-soft)"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Done</span><span style="margin-left:auto;color:var(--accent);font-size:12px">2 · 150 ms tint, check pops</span></div><div class="t">Collect Form 16s</div></div>
+      <div class="card" style="margin:0;opacity:.7"><div class="row"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Today</span><span style="margin-left:auto;color:var(--muted);font-size:12px">3 · glides to Done, others close the gap</span></div><div class="t" style="color:var(--muted)">Collect Form 16s</div></div>
+    </div></div>
+    <p class="cap">Plus: if it was recurring, the toast says "Next one created for Tue 5 Jan", which today only appears in the thread.</p>
+  </div>
+</div>
+<h3>Motion and feedback spec</h3>
+<table>
+  <tr><th>Moment</th><th>Behaviour</th><th>Duration</th></tr>
+  <tr><td>Hover on card, button</td><td>Background or border shifts; cards lift 1 px</td><td>100 ms</td></tr>
+  <tr><td>Press</td><td>Buttons scale to 0.98</td><td>80 ms</td></tr>
+  <tr><td>Popover, command menu</td><td>Fade and 4 px rise, <code>cubic-bezier(.16,1,.3,1)</code></td><td>150 ms</td></tr>
+  <tr><td>Switching view</td><td>Cross-fade of the main area only; the sidebar never moves</td><td>120 ms</td></tr>
+  <tr><td>Task page opens</td><td>Slides in 32 px (as today); <kbd>J</kbd>/<kbd>K</kbd> steps to the next task with a cross-fade</td><td>200 ms</td></tr>
+  <tr><td>Card moves column</td><td>Animates from old to new position (FLIP) instead of teleporting; the destination column's count ticks</td><td>220 ms</td></tr>
+  <tr><td>Saving a field</td><td>"Saving…" appears only after 400 ms; then "Saved" fades after 2 s (Nielsen: don't flash feedback for instant work)</td><td>—</td></tr>
+  <tr><td>Live update from a colleague</td><td>The changed card gets a 1.2 s soft accent glow so changes are noticed, not just appear</td><td>1200 ms</td></tr>
+  <tr><td>Tab title</td><td>"(6) Tasks" with overdue count; updates on every refresh</td><td>—</td></tr>
+  <tr><td>Reduced motion</td><td>All of the above become instant fades (already supported in <code>app.css</code>)</td><td>0</td></tr>
+</table>
+
+<h2 id="keys"><span class="n">12</span>Shortcuts that teach themselves <span class="live">live</span></h2>
+<p>Three layers, none of which require opening the help page. (1) Keys shown on hover/selection of buttons, cards and sidebar items. (2) Keys shown beside every command-menu row. (3) <kbd>?</kbd> opens a single searchable sheet. Press <kbd>?</kbd> with this page focused, or use the button.</p>
+<h3>Shortcut labels follow the operating system</h3>
+<p>The app decides once at start-up whether it is running on a Mac (<code>navigator.userAgentData?.platform</code>, falling back to <code>navigator.platform</code>) and every label, tooltip, menu row and the <kbd>?</kbd> sheet is drawn from one table of keys, so no screen can show the wrong one. The keys themselves are handled the same way: <code>⌘</code> on a Mac and <code>Ctrl</code> elsewhere both trigger "Mod" shortcuts. Use the switch at the top of this page to see both.</p>
+<table>
+  <tr><th>Key</th><th>Mac shows</th><th>Windows / Linux shows</th><th>Example</th></tr>
+  <tr><td>Mod</td><td><kbd>⌘</kbd></td><td><kbd>Ctrl</kbd></td><td>Command menu: <kbd>⌘</kbd><kbd>K</kbd> or <kbd>Ctrl</kbd><kbd>K</kbd></td></tr>
+  <tr><td>Shift</td><td><kbd>⇧</kbd></td><td><kbd>Shift</kbd></td><td>Add another: <kbd>⇧↵</kbd> or <kbd>Shift</kbd><kbd>Enter</kbd></td></tr>
+  <tr><td>Enter</td><td><kbd>↵</kbd></td><td><kbd>Enter</kbd></td><td>Post update: <kbd>⌘↵</kbd> or <kbd>Ctrl</kbd><kbd>Enter</kbd></td></tr>
+  <tr><td>Delete</td><td><kbd>⌫</kbd></td><td><kbd>Backspace</kbd></td><td></td></tr>
+  <tr><td>Esc, arrows, letters</td><td colspan="2">Identical on both</td><td><kbd>esc</kbd> <kbd>↑</kbd> <kbd>N</kbd></td></tr>
+</table>
+<p class="cap">This also fixes today's wording: the update box says "Ctrl/⌘ + Enter", which is correct for nobody in particular. On phones and tablets without a keyboard, key badges are hidden entirely.</p>
+<p><button class="btn" id="showSheet"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg> Show the <kbd>?</kbd> sheet</button></p>
+<div class="frame" id="sheetFrame">
+  <div class="stage" style="min-height:460px">
+    <div class="board" style="opacity:.5;pointer-events:none"><div class="col"></div><div class="col"></div><div class="col"></div></div>
+    <div class="scrim" style="padding-top:28px"><div class="pal" style="width:min(640px,94%)">
+      <div class="in"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input placeholder="Search shortcuts…" style="font-size:15px"><kbd>?</kbd></div>
+      <div class="sheet">
+        <h6>Anywhere</h6>
+        <div class="r">Command menu<span class="k"><kbd>⌘</kbd><kbd>K</kbd></span></div><div class="r">New task<span class="k"><kbd>N</kbd></span></div>
+        <div class="r">Search and filter<span class="k"><kbd>/</kbd></span></div><div class="r">Show shortcuts<span class="k"><kbd>?</kbd></span></div>
+        <div class="r">Collapse sidebar<span class="k"><kbd>⌘</kbd><kbd>\</kbd></span></div><div class="r">Open as full page<span class="k"><kbd>⇧↵</kbd></span></div>
+        <div class="r">Go to Overview<span class="k"><kbd>G</kbd> <kbd>O</kbd></span></div><div class="r">Go to Board<span class="k"><kbd>G</kbd> <kbd>B</kbd></span></div>
+        <div class="r">Go to Inbox<span class="k"><kbd>G</kbd> <kbd>I</kbd></span></div><div class="r">Mine / everyone<span class="k"><kbd>G</kbd> <kbd>M</kbd></span></div>
+        <h6>When writing</h6>
+        <div class="r">Tag a person<span class="k"><kbd>@</kbd></span></div><div class="r">Refer to a task<span class="k"><kbd>#</kbd></span></div>
+        <div class="r">Bold, italic<span class="k"><kbd>⌘B</kbd><kbd>⌘I</kbd></span></div><div class="r">Post comment<span class="k"><kbd>⌘↵</kbd></span></div>
+        <h6>On a selected card</h6>
+        <div class="r">Move between cards<span class="k"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span></div><div class="r">Open<span class="k"><kbd>↵</kbd></span></div>
+        <div class="r">Status<span class="k"><kbd>S</kbd></span></div><div class="r">Assign<span class="k"><kbd>A</kbd></span></div>
+        <div class="r">Due date<span class="k"><kbd>D</kbd></span></div><div class="r">Mark done<span class="k"><kbd>⌘</kbd><kbd>↵</kbd></span></div>
+        <div class="r">Move column (today's keys)<span class="k"><kbd>[</kbd><kbd>]</kbd></span></div><div class="r">Undo last change<span class="k"><kbd>Z</kbd></span></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+<p class="cap">Today's <kbd>[</kbd> <kbd>]</kbd> keep working. Single-letter keys never fire while typing in a field. Two-key "go to" chords (<kbd>G</kbd> then a letter) follow Linear's convention. The sheet is generated from the same list that feeds the command menu, so it can't go out of date.</p>
+
+<h2 id="empty"><span class="n">13</span>Empty states and first-run, without a manual</h2>
+<div class="grid3">
+  <div><div class="frame"><div class="col" style="margin:10px"><h4>Doing <span class="ct">0</span></h4><div style="border:1.5px dashed var(--border);border-radius:9px;padding:22px 12px;text-align:center;color:var(--muted);font-size:13px">Nothing in progress.<br>Drag a card here, or select one and press <kbd>→</kbd>.</div></div></div><p class="cap">Empty column: tells you the two ways to fill it.</p></div>
+  <div><div class="frame"><div class="tile" style="margin:10px"><div class="th"><span>Overdue</span><span class="badge n">0</span></div><div class="calm"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><b>All clear</b><span>Nothing overdue across the firm.</span></div></div></div><p class="cap">The tile keeps its place and its title; good news is specific.</p></div>
+  <div><div class="frame"><div style="margin:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:14px"><b>Welcome, Meera</b><div style="color:var(--muted);font-size:13px;margin:4px 0 8px">Three things worth knowing:</div><div style="font-size:13px;display:grid;gap:5px"><div><kbd>N</kbd> Add a task</div><div><kbd>⌘K</kbd> Do anything</div><div><kbd>?</kbd> See all shortcuts</div></div><div style="margin-top:10px;font-size:12px;color:var(--muted)">This card won't appear again.</div></div></div><p class="cap">One dismissible card on first sign-in; replaces "open Help to learn".</p></div>
+</div>
+<p>Also: the Inbox's "Alerts are blocked" banner becomes a quiet one-line row at the bottom of the page, shown only once the person has tried to enable alerts. Help lives in the sidebar footer and the command menu; the manual stays, but nobody needs it to start.</p>
+
+<h2 id="phone"><span class="n">14</span>On the phone</h2>
+<p>The three views are the three bottom tabs, so the phone and desktop now share one mental model. Keyboard polish doesn't apply, so the touch layout gets the same <em>feedback</em> improvements. Gestures stay as built.</p>
+<div class="row-flex" style="justify-content:center">
+  <div class="phone"><div class="top" style="padding:34px 14px 8px"><span class="brand" style="font-size:17px">Overview</span><div class="sp"></div><span class="btn ghost"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="btn pri" style="padding:5px 8px"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+    <div style="padding:6px 14px;display:grid;gap:8px">
+      <div class="tile t-red" style="padding:10px"><div class="th"><span>Overdue</span><span class="badge">6</span></div><div class="tr"><span class="tt">GSTR-3B – Patel</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8d</span></div><div class="tr"><span class="tt">ITR – R. Sharma</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6d</span></div><div class="tr"><span class="tt">Board minutes</span><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 5d</span></div><div class="sub2" style="margin-top:6px">+ 3 more · overdue for others</div></div>
+      <div class="tile" style="padding:10px"><div class="th"><span>Due today</span><span class="badge n">0</span></div><div class="calm" style="padding:6px 0"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><b>Nothing due today</b></div></div>
+      <div class="tile" style="padding:10px"><div class="th"><span>Next 3 days</span><span class="badge n">1</span></div><div class="tr"><span class="tt">Collect Form 16s</span><span class="chip">Tomorrow</span></div></div>
+    </div>
+    <div style="position:absolute;bottom:62px;left:0;right:0;display:grid;place-items:center"><div class="toast" style="font-size:12.5px">Moved to Doing <span class="u">Undo</span></div></div>
+    <div class="tabs"><span class="on"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><br>Overview</span><span><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><br>Board</span><span><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><br>Inbox<em>2</em></span><span><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><br>Me</span></div>
+  </div>
+  <div class="phone"><div class="top" style="padding:34px 14px 8px"><span class="brand" style="font-size:17px">Board</span><div class="sp"></div><span class="btn ghost"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="btn pri" style="padding:5px 8px"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span></div>
+    <div style="padding:2px 14px;display:flex;gap:6px"><span class="pill red">Overdue <b>6</b></span><span class="pill">Today <b>0</b></span><span class="pill">Soon <b>1</b></span></div>
+    <div class="seg" style="margin:8px 14px"><span class="on" style="flex:1;text-align:center">To do 4</span><span style="flex:1;text-align:center">Doing 1</span><span style="flex:1;text-align:center">Done 2</span></div>
+    <div style="padding:0 14px"><div class="card late" style="padding:12px"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8 days late</span><span class="chip blue"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span></div><div class="t">GSTR-3B – Patel Traders</div></div><div class="swipe"><div class="card late" style="padding:12px;margin:0;transform:translateX(-52px)"><div class="row"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 5 days late</span></div><div class="t">Board minutes draft</div></div><div class="act"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg><br>Doing</div></div>
+    <div class="card" style="padding:12px;margin-top:7px"><div class="row"><span class="chip">Tomorrow</span></div><div class="t">Collect Form 16s</div></div></div>
+    <div class="tabs"><span><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><br>Overview</span><span class="on"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><br>Board</span><span><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><br>Inbox<em>2</em></span><span><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><br>Me</span></div>
+  </div>
+  <div style="max-width:300px"><h3>Changes</h3><ul class="tight"><li>Tabs become <b>Overview, Board, Inbox, Me</b>. The full three-tile overview opens first, and nothing is collapsed.</li><li>The board keeps its status tabs and shows compact count pills that jump to the Overview.</li><li>The swipe reveals a labelled action ("Doing"), so the gesture explains itself before it commits, and a short toast with Undo follows.</li><li>New task is the plus button in the header, opening the same quick-add line with a date-chip row above the keyboard (Today, Tomorrow, Next Mon).</li></ul></div>
+</div>
+
+<h2 id="screens"><span class="n">15</span>Every screen and popup</h2>
+<p>The full inventory, checked against the client's components (<code>Auth</code>, <code>Chrome</code>, <code>Board</code>, <code>TaskDrawer</code>, <code>Dialogs</code>, <code>Notifications</code>, <code>Confirm</code>) and the <code>/help</code> template. Everything the app can show is on this list, and each row says where its mockup is, so nothing gets built without a design. Items marked <span class="tag s">new</span> don't exist today.</p>
+<table class="inv">
+  <tr><th>#</th><th>Screen or popup</th><th>How you get there</th><th>Design</th></tr>
+  <tr><td>1</td><td>Sign in</td><td>Opening the app signed out, or after the session ends</td><td><a href="#s-auth">14.1</a></td></tr>
+  <tr><td>2</td><td>Choose your own password</td><td>First sign-in, or after an admin reset</td><td><a href="#s-auth">14.1</a></td></tr>
+  <tr><td>3</td><td>Overview <span class="tag s">new</span></td><td>Sidebar, <kbd>G</kbd> <kbd>O</kbd></td><td><a href="#structure">3</a></td></tr>
+  <tr><td>4</td><td>Board, with filter results</td><td>Sidebar, <kbd>G</kbd> <kbd>B</kbd></td><td><a href="#board">5</a>, <a href="#search">4</a></td></tr>
+  <tr><td>5</td><td>Task page: peek panel, full page, new tab; notes, thread, properties, "Mentioned in"</td><td>Click a card, <kbd>↵</kbd>, a <code>#12</code> link</td><td><a href="#task">8</a>, <a href="#open">9</a>, <a href="#writing">10</a></td></tr>
+  <tr><td>6</td><td>Inbox page (today's Alerts tab and bell panel)</td><td>Sidebar, bell, <kbd>G</kbd> <kbd>I</kbd></td><td><a href="#s-notif">14.3</a></td></tr>
+  <tr><td>7</td><td>Command menu, shortcuts sheet <span class="tag s">new</span></td><td><kbd>⌘K</kbd>, <kbd>?</kbd></td><td><a href="#palette">6</a>, <a href="#keys">12</a></td></tr>
+  <tr><td>7b</td><td><span class="tag l">L</span> Markdown renderer and editor, then <code>@</code> and <code>#</code> references: pickers, new events and two new notification kinds in <code>store.py</code>, tests for every rule in section 10</td><td>Large</td><td>The only change that touches the data layer; do it after the client-only work and ship markdown first, references second</td></tr>
+  <tr><td>7c</td><td><span class="tag l">L</span> Redesign the remaining screens and dialogs (section 15), one dialog family at a time: auth, menus, notifications, admin, confirmations, help</td><td>Medium to large</td><td>Mostly restyling with the shared dialog component; the manual and screenshots last</td></tr>
+  <tr><td>8</td><td>Search suggestions, mention and task pickers <span class="tag s">new</span></td><td>Typing in search, <code>@</code>, <code>#</code></td><td><a href="#search">4</a>, <a href="#writing">10</a></td></tr>
+  <tr><td>9</td><td>New task (quick add and full form)</td><td><kbd>N</kbd>, "+", column "+"</td><td><a href="#quick">7</a>, <a href="#s-newtask">14.9</a></td></tr>
+  <tr><td>10</td><td>Property popovers: due, assign, status, repeat <span class="tag s">new</span></td><td>Task page pills</td><td><a href="#task">8</a></td></tr>
+  <tr><td>11</td><td>Account menu</td><td>Sidebar footer, avatar</td><td><a href="#s-menu">14.2</a></td></tr>
+  <tr><td>12</td><td>Notification bell panel</td><td>Bell</td><td><a href="#s-notif">14.3</a></td></tr>
+  <tr><td>13</td><td>Messages (toasts), Undo bar, error and connection banners</td><td>Automatic</td><td><a href="#feedback">11</a>, <a href="#s-msg">14.4</a></td></tr>
+  <tr><td>14</td><td>Alerts opt-in states: off, blocked, needs Home Screen</td><td>Inbox, settings</td><td><a href="#s-msg">14.4</a></td></tr>
+  <tr><td>15</td><td>Notification settings</td><td>Account menu, Inbox</td><td><a href="#s-nset">14.5</a></td></tr>
+  <tr><td>16</td><td>Change password</td><td>Account menu</td><td><a href="#s-pw">14.6</a></td></tr>
+  <tr><td>17</td><td>People (admin): add, reset, make admin, remove</td><td>Account menu</td><td><a href="#s-people">14.7</a></td></tr>
+  <tr><td>18</td><td>Updates (admin)</td><td>Account menu</td><td><a href="#s-updates">14.8</a></td></tr>
+  <tr><td>19</td><td>Confirmations: delete task, remove person, reset password, clear read, past due date</td><td>The destructive action</td><td><a href="#s-confirm">14.10</a></td></tr>
+  <tr><td>20</td><td>Phone: task page, Me, Inbox, card actions sheet</td><td>Bottom tabs, long-press, swipe</td><td><a href="#s-phone">14.11</a></td></tr>
+  <tr><td>21</td><td>Help manual (<code>/help</code>)</td><td>Sidebar, <kbd>?</kbd> sheet, sign-in page</td><td><a href="#s-help">14.12</a></td></tr>
+  <tr><td>22</td><td>Loading, task not found, offline</td><td>Automatic</td><td><a href="#s-edge">14.13</a></td></tr>
+</table>
+
+<h3 id="s-auth">14.1 Sign in and first run</h3>
+<div class="frame"><div class="stage center-stage">
+  <div class="grid3" style="width:100%;max-width:900px;align-items:start">
+    <div class="auth"><h5>Tasks</h5><p class="sub">Sign in to your firm's board.</p>
+      <label class="fld">Username<span class="inp">asha</span></label>
+      <label class="fld">Password<span class="inp">••••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+      <span class="btn pri wide">Sign in <kbd>↵</kbd></span>
+      <p class="sub" style="text-align:center;margin:12px 0 0">Stays signed in for 30 days on this computer.<br><a href="#s-help">How to use this app</a></p></div>
+    <div class="auth"><h5>Tasks</h5><p class="sub">Sign in to your firm's board.</p>
+      <label class="fld">Username<span class="inp">asha</span></label>
+      <label class="fld">Password<span class="inp err">••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+      <div class="msg-inline"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg> That username or password isn't right.</div>
+      <span class="btn pri wide">Sign in</span><p class="sub" style="text-align:center;margin:12px 0 0">Error state: the message sits under the fields and the password is selected for retyping.</p></div>
+    <div class="auth"><h5>Welcome, Meera</h5><p class="sub">Choose your own password to finish signing in.</p>
+      <label class="fld">New password<span class="inp">••••••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+      <div class="strength"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p class="sub" style="margin:2px 0 8px">At least 8 characters. A short sentence works well.</p>
+      <label class="fld">Type it again<span class="inp">••••••••••</span></label>
+      <span class="btn pri wide">Save and continue</span><p class="sub" style="text-align:center;margin:10px 0 0"><a href="#s-auth">Sign out</a></p></div>
+  </div>
+</div></div>
+<p class="cap">Same card, same fields, plus: a show/hide eye on password fields, a strength hint, and the sign-in shown in a quiet dark variant when the OS prefers it (as today). The "How to use this app" link stays so a new person can read the manual before they have an account.</p>
+
+<h3 id="s-menu">14.2 Account menu</h3>
+<div class="grid2">
+  <div><div class="frame"><div class="stage" style="min-height:420px;padding:14px"><div class="pal menu" style="width:280px;margin-left:auto">
+    <div class="mid"><span class="av" style="margin:0">AI</span><div><b>Asha Iyer</b><div class="sub">@asha <span class="chip green">admin</span></div></div></div>
+    <div class="grp">Appearance</div><div style="padding:0 16px 8px"><span class="seg"><span>System</span><span class="on">Light</span><span>Dark</span></span></div>
+    <div class="it"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Notification settings</div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Change password</div>
+    <div class="sepl"></div><div class="grp">Admin</div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Manage people</div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Updates<span class="k"><span class="chip amber">1 new</span></span></div>
+    <div class="sepl"></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-keyboard"/></svg>Keyboard shortcuts<span class="k"><kbd>?</kbd></span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Help and manual</div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</div>
+  </div></div></div></div>
+  <p class="cap" style="margin-top:0">One list for everything personal, in the order people reach for it. Admin items appear only for admins and sit under their own label, with a small "1 new" hint when an update is waiting, so admins notice without opening Updates. On a Mac and Windows the shortcut keys follow the OS. On the phone this menu is the Me tab, shown in 14.11.</p>
+</div>
+
+<h3 id="s-notif">14.3 Notification bell panel and the Inbox page</h3>
+<div class="grid2">
+  <div><p class="tagline">Bell panel (popover)</p><div class="frame"><div class="stage" style="min-height:520px;padding:14px"><div class="pal notifp" style="width:380px;margin-left:auto">
+    <div class="nh"><b>Notifications</b><span class="lnk">Settings</span></div>
+    <div class="tools"><span class="pill">All <b>5</b></span><span class="pill on">Unread <b>2</b></span><div class="sp"></div><span class="lnk">Mark all read</span><span class="lnk muted">Clear read</span></div>
+    <div class="grp">Today</div>
+    <div class="nrow unread"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi mentioned you</b> in GSTR-3B – Patel Traders<span class="sub">“…please send the purchase register today.”</span></div><span class="when">2m</span><i class="dot"></i><div class="ra"><span title="Mark as read"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span title="Dismiss"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+    <div class="nrow unread"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera changed the due date</b> of ITR – R. Sharma<span class="sub"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 6 days late</span> now Fri 20 Nov</span></div><span class="when">1h</span><i class="dot"></i><div class="ra"><span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+    <div class="grp">Earlier</div>
+    <div class="nrow"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera moved</b> Board minutes draft to Doing</div><span class="when">Tue</span></div>
+    <div class="nrow"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi added you</b> to Call bank re: audit letter</div><span class="when">Mon</span></div>
+    <div class="foot"><span class="lnk">Open Inbox <kbd>G</kbd> <kbd>I</kbd></span></div>
+  </div></div></div></div>
+  <div><p class="tagline">Inbox page</p><div class="frame"><div class="app" style="grid-template-columns:150px 1fr;min-height:520px">
+    <aside class="side"><div class="sb-top"><span class="brand">Tasks</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></div><div class="ni"><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><span>Board</span></div><div class="ni on"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span><span class="nb">2</span></div></aside>
+    <main><div class="mh"><h4>Inbox</h4><div class="sp"></div><span class="btn"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Mark all read</span><span class="btn ghost"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg> Settings</span></div>
+      <div style="padding:10px 14px">
+        <div class="optin"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><div><b>Get alerts when the board is closed</b><div class="sub">This computer will show a message, even if the app isn't open.</div></div><span class="btn pri small">Turn on</span></div>
+        <div class="nrow unread"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi mentioned you</b> in GSTR-3B – Patel Traders<span class="sub">“…please send the purchase register today.”</span></div><span class="when">2m</span><i class="dot"></i></div>
+        <div class="nrow unread"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera changed the due date</b> of ITR – R. Sharma<span class="sub">now Fri 20 Nov</span></div><span class="when">1h</span><i class="dot"></i></div>
+        <div class="nrow"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera moved</b> Board minutes draft to Doing</div><span class="when">Tue</span></div>
+        <div class="nrow"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi added you</b> to Call bank re: audit letter</div><span class="when">Mon</span></div>
+        <p class="sub" style="text-align:center;margin:10px 0 0">Showing the last 30 days · <span class="lnk">Show older</span> · <span class="lnk muted">Clear read…</span></p>
+      </div></main></div></div></div>
+</div>
+<p class="cap">The panel and the page share one list component: unread dot, one line of "who did what", the interesting detail underneath, hover actions for read and dismiss (keyboard reachable), and filters All and Unread. The "alerts are blocked" yellow banner becomes the single quiet opt-in row shown here, and goes away once a choice is made. An empty Inbox says "You're all caught up. When someone changes a task you're on, it shows up here."</p>
+
+<h3 id="s-msg">14.4 Messages, banners and the alert opt-in states</h3>
+<div class="grid2">
+  <div>
+    <p class="tagline">Toasts (top right under the bell)</p>
+    <div class="frame"><div class="stage" style="padding:14px;display:grid;gap:10px">
+      <div class="toast2"><div class="tb2"><b>Meera changed a due date</b><span class="sub">ITR – R. Sharma</span><span class="chip amber">Now Fri 20 Nov</span></div><div class="ta2"><span class="btn pri small">View</span><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+      <div class="toast2"><div class="tb2"><b>3 changes while you were away</b></div><div class="ta2"><span class="btn pri small">See all</span><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div></div>
+      <div class="toast2"><div class="tb2"><b>Ravi removed you from “Call bank re: audit letter”</b></div><div class="ta2"><span class="btn pri small">Dismiss</span></div></div>
+      <p class="cap" style="margin:0">Assignments, due-date changes, removals, deletions and now mentions stay until dismissed; the rest fade after a few seconds, as today.</p>
+    </div></div>
+  </div>
+  <div>
+    <p class="tagline">Connection and error banners (slide in under the header)</p>
+    <div class="frame"><div class="stage" style="padding:14px;display:grid;gap:10px">
+      <div class="bn red"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>Can't reach the server. Is Tailscale connected?</span><span class="btn small">Try again</span></div>
+      <div class="bn amber"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg><span>Reconnecting… your changes will save when it's back.</span></div>
+      <div class="bn red"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span>The due date wasn't saved: that date doesn't exist.</span><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+      <div class="bn blue"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Meera updated this task. <span class="lnk">Show changes</span></span><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+      <p class="cap" style="margin:0">Errors stay until dismissed and use accountant language. Field errors still appear beside the field. The last one appears on a task page someone else is editing, instead of silently replacing what you are typing.</p>
+    </div></div>
+  </div>
+</div>
+<div class="grid3" style="margin-top:16px">
+  <div class="optin"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><div><b>Alerts on this computer: Off</b><div class="sub">Get a message even when the board is closed.</div></div><span class="btn pri small">Turn on</span></div>
+  <div class="optin warn"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><div><b>Alerts are blocked in this browser</b><div class="sub">Allow notifications from the padlock beside the address, then reload.</div></div></div>
+  <div class="optin warn"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg><div><b>Add the app to your Home Screen</b><div class="sub">iPhone alerts only work from the Home Screen icon. <span class="lnk">How?</span></div></div></div>
+</div>
+
+<h3 id="s-nset">14.5 Notification settings</h3>
+<div class="frame"><div class="stage d" style="min-height:660px"><div class="scrim c"><div class="dlg" style="width:560px">
+  <div class="dh"><h5>Notification settings</h5><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+  <p class="sub">You hear about changes other people make to a task you're on or created, and when someone tags you. You never hear about your own.</p>
+  <div class="sech">Alerts on this device <span class="chip green">On</span></div>
+  <div class="optin ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><div><b>This computer will show alerts</b><div class="sub">Even when the board is closed.</div></div><span class="btn small">Turn off</span></div>
+  <div class="sech">How much do you want to hear? <span class="saved"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Saved</span></div>
+  <span class="seg wide3"><span class="on">Alert and bell</span><span>Bell only</span><span>Nothing</span></span>
+  <p class="sub" style="margin:6px 0 0">A bell entry, and an alert on each device where you've turned alerts on.</p>
+  <div class="sech">Customise by event <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></div>
+  <div class="nset-list">
+    <div class="nr"><div><b>I'm assigned to a task</b></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>A task I'm on is edited</b></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>A task I'm on moves</b></div><span class="seg sm"><span>Alert</span><span class="on">Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>Someone comments</b></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>Someone mentions me</b> <span class="tag s">new</span><div class="sub">Someone tags @you in a note or comment, even on a task you're not on.</div></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>Another task refers to one of mine</b> <span class="tag s">new</span><div class="sub">A note or comment elsewhere mentions a task you're on, like #12.</div></div><span class="seg sm"><span>Alert</span><span class="on">Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>I'm removed from a task</b></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+    <div class="nr"><div><b>A task I'm on is deleted</b></div><span class="seg sm"><span class="on">Alert</span><span>Bell</span><span>Off</span></span></div>
+  </div>
+</div></div></div></div>
+<p class="cap">Same content and the same one-answer-for-everything-or-customise approach as today (the labels are the app's own), laid out as compact rows with a short segmented control per event instead of 18 radio buttons. "Saved" appears beside the control that changed. On a phone this is a full-screen page under Me.</p>
+
+<h3 id="s-pw">14.6 Change password</h3>
+<div class="grid2">
+  <div class="frame"><div class="stage d" style="min-height:380px"><div class="scrim c"><div class="dlg" style="width:380px">
+    <div class="dh"><h5>Change password</h5></div>
+    <label class="fld">Current password<span class="inp">••••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+    <label class="fld">New password<span class="inp">••••••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+    <div class="strength"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <label class="fld">Type it again<span class="inp err">••••••••<span class="eye"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></span></span></label>
+    <div class="msg-inline"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg> The two new passwords don't match.</div>
+    <div class="row-end"><span class="btn">Close</span><span class="btn pri">Change</span></div>
+  </div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:380px"><div class="scrim c"><div class="dlg" style="width:380px">
+    <div class="dh"><h5>Change password</h5></div>
+    <div class="msg-inline ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Password changed. Other devices have been signed out.</div>
+    <div class="row-end"><span class="btn pri">Done</span></div>
+  </div></div></div></div>
+</div>
+
+<h3 id="s-people">14.7 People (admin)</h3>
+<div class="frame"><div class="stage d" style="min-height:560px"><div class="scrim c"><div class="dlg" style="width:640px">
+  <div class="dh"><h5>People</h5><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+  <div class="msg-inline ok flash"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Added Neha Jain. Username: <b>neha</b> · temporary password: <code>cedar-plum-41</code> <span class="btn small"><svg class="i" aria-hidden="true"><use href="#i-comment"/></svg> Copy</span><br>Share it with them now; it won't be shown again.</span></div>
+  <div class="plist">
+    <div class="pr2"><span class="av" style="margin:0">AI</span><div><b>Asha Iyer</b> <span class="sub">@asha</span> <span class="chip green">admin</span></div><span class="btn small">Reset password</span></div>
+    <div class="pr2"><span class="av a" style="margin:0">MS</span><div><b>Meera Shah</b> <span class="sub">@meera</span></div><span class="btn small">Reset password</span><span class="btn small">Make admin</span><span class="btn small danger-o">Remove</span></div>
+    <div class="pr2"><span class="av b" style="margin:0">RK</span><div><b>Ravi Kumar</b> <span class="sub">@ravi</span></div><span class="btn small">Reset password</span><span class="btn small">Make admin</span><span class="btn small danger-o">Remove</span></div>
+  </div>
+  <div class="sech">Add a person</div>
+  <div class="addrow"><span class="inp">Full name</span><span class="inp">Username, e.g. meera</span><span class="btn pri"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg> Add person</span></div>
+  <p class="sub" style="margin:6px 0 0">They'll get a temporary password and choose their own on first sign-in.</p>
+  <div class="row-end"><span class="btn">Done</span></div>
+</div></div></div></div>
+<p class="cap">Same actions as today. The new temporary password appears in a green row with a Copy button instead of a plain sentence, remaining until the dialog is closed. Destructive actions are outlined, not filled, and each confirms (14.10). Removed people are listed collapsed under "Removed (1)" so a name can be recognised in old history.</p>
+
+<h3 id="s-updates">14.8 Updates (admin)</h3>
+<div class="grid2">
+  <div class="frame"><div class="stage d" style="min-height:560px"><div class="scrim c"><div class="dlg" style="width:420px">
+    <div class="dh"><h5>Updates</h5><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+    <div class="msg-inline soft"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> <b>A newer version is available</b> (2 changes)</div>
+    <ul class="ul2"><li>Add Linux deploy scripts for running on a VM</li><li>Bring PRODUCT.md up to date</li></ul>
+    <p class="sub">This PC is on version e0f8ede · Last checked today, 9:02 am.</p>
+    <div class="row-s"><span class="btn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Check now</span></div>
+    <p class="sub">Nothing changes until it's installed with <code>update.ps1</code>, or by itself at night when the switch below is on.</p>
+    <div class="sech">Update automatically at night</div>
+    <div class="tgl"><span class="sw on"><i></i></span><b>On</b></div>
+    <p class="sub">About 3 am: takes a backup, installs, restarts (a minute or two), checks your data is intact, and puts the old version back if the new one won't start.</p>
+    <p class="small"><b>Last automatic run:</b> Tue 3:00 am. Updated.</p>
+    <div class="row-end"><span class="btn pri">Done</span></div>
+  </div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:560px"><div class="scrim c"><div class="dlg" style="width:420px">
+    <div class="dh"><h5>Updates</h5><span class="btn ghost small"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></span></div>
+    <div class="msg-inline ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> <b>You have the latest version.</b></div>
+    <p class="sub">This PC is on version e0f8ede · Last checked just now.</p>
+    <div class="row-s"><span class="btn"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Check now</span></div>
+    <div class="sech">Update automatically at night</div>
+    <div class="tgl"><span class="sw"><i></i></span><b>Off</b></div>
+    <p class="sub">This needs the nightly task set up once on the PC by running <code>update.ps1 -EnableAutoUpdate</code>.</p>
+    <p class="sub">No automatic run yet.</p>
+    <div class="row-end"><span class="btn pri">Done</span></div>
+  </div></div></div></div>
+</div>
+<p class="cap">Left: an update is waiting; right: up to date and automatic updates off. Same information as today in the same order, with the status as a coloured line at the top and the on/off as a real switch.</p>
+
+<h3 id="s-newtask">14.9 New task: the full form ("More options")</h3>
+<div class="frame"><div class="stage d" style="min-height:520px"><div class="scrim c"><div class="dlg" style="width:520px">
+  <div class="dh"><h5>New task</h5><span class="sub">in To do</span></div>
+  <label class="fld">Title<span class="inp">GSTR-3B – Mehta &amp; Co</span></label>
+  <div class="fld">Assign to <span class="sub">(pick any)</span><div class="parse" style="margin-top:4px"><span class="chip green"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Asha Iyer</span><span class="chip">Meera Shah</span><span class="chip">Ravi Kumar</span></div></div>
+  <div class="two-f"><label class="fld">Due<span class="inp">Fri 4 Dec <svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span></label><label class="fld">Repeats<span class="inp">Monthly <svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></span></label></div>
+  <div class="fld">Notes <span class="sub">(markdown, @people and #tasks work here too)</span><div class="editor" style="margin-top:4px"><div class="tb"><span><svg class="i" aria-hidden="true"><use href="#i-bold"/></svg></span><span><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span><span><svg class="i" aria-hidden="true"><use href="#i-checklist"/></svg></span><span><svg class="i" aria-hidden="true"><use href="#i-at"/></svg></span><span><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span></div><pre class="src" style="min-height:70px">- [ ] Sales register
+- [ ] Purchase register</pre></div></div>
+  <div class="row-end"><span class="btn">Cancel <kbd>esc</kbd></span><span class="btn pri">Create <kbd>⌘↵</kbd></span></div>
+</div></div></div></div>
+<p class="cap">Reached from the quick-add line with <kbd>⌘↵</kbd> or the "More options" link. The date field reads words as well as a calendar pick, the title field is focused first, and the dialog says which column the task will land in.</p>
+
+<h3 id="s-confirm">14.10 Confirmations</h3>
+<p>One dialog, five wordings. The destructive button is red and never the default-focused one; Cancel is. Esc cancels. Copy is today's wording where it exists.</p>
+<div class="grid3">
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Delete “GSTR-3B – Patel Traders”?</h5><p class="sub">This deletes the task, its history and its 2 comments. It can't be undone.</p><div class="row-end"><span class="btn foc">Cancel</span><span class="btn danger">Delete task</span></div></div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Remove Ravi Kumar?</h5><p class="sub">They won't be able to sign in, and they'll be taken off their open tasks. Their past updates stay.</p><div class="row-end"><span class="btn foc">Cancel</span><span class="btn danger">Remove</span></div></div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Give Meera Shah a new temporary password?</h5><p class="sub">They will be signed out everywhere and must choose their own password when they next sign in.</p><div class="row-end"><span class="btn foc">Cancel</span><span class="btn pri">Reset password</span></div></div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Clear 7 read notifications?</h5><p class="sub">They'll be removed from your list for good. Unread ones stay.</p><div class="row-end"><span class="btn foc">Cancel</span><span class="btn danger">Clear read</span></div></div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Set the due date in the past?</h5><p class="sub">18 Nov is 8 days ago, so this task will show as late straight away.</p><div class="row-end"><span class="btn foc">Cancel</span><span class="btn pri">Set it anyway</span></div></div></div></div></div>
+  <div class="frame"><div class="stage d" style="min-height:250px"><div class="scrim c"><div class="dlg sm"><h5>Leave without saving?</h5><p class="sub">You have an unposted comment on this task. <span class="tag s">new</span></p><div class="row-end"><span class="btn foc">Keep writing</span><span class="btn danger">Discard</span></div></div></div></div></div>
+</div>
+
+<h3 id="s-phone">14.11 Phone screens</h3>
+<div class="row-flex" style="justify-content:center">
+  <div class="phone"><div class="top" style="padding:34px 14px 8px"><span class="btn ghost"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></span><b style="flex:1">#2 · Task</b><span class="saved"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span><span class="btn ghost"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg></span></div>
+    <div style="padding:0 14px;overflow:hidden;height:440px"><h5 style="font-size:19px;margin:6px 0">GSTR-3B – Patel Traders</h5>
+      <div class="props"><span class="prop"><span class="chip red"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> 8d late</span> 18 Nov</span><span class="prop">To do</span><span class="prop"><span class="avs"><span class="av">AI</span></span> Asha</span><span class="prop"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg> Monthly</span></div>
+      <div class="md" style="font-size:13px"><h6>What's pending</h6><ul class="cl"><li class="done"><span class="bx on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Sales register</li><li><span class="bx"></span>Purchase register <span class="mn">@Meera</span></li></ul></div>
+      <div class="cm" style="font-size:13px"><small>Ravi · 2d</small>Blocked on <span class="rf"><span class="sd doing"></span>#5</span></div></div>
+    <div class="mbar"><span class="inp" style="flex:1">Leave an update…</span><span class="btn pri small"><svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></span></div></div>
+  <div class="phone"><div class="top" style="padding:34px 14px 8px"><b style="font-size:17px">Me</b></div>
+    <div style="padding:6px 14px;display:grid;gap:12px"><div class="mid"><span class="av" style="margin:0;width:34px;height:34px">AI</span><div><b>Asha Iyer</b><div class="sub">@asha <span class="chip green">admin</span></div></div></div>
+      <div class="grp2">Appearance</div><span class="seg"><span>System</span><span class="on">Light</span><span>Dark</span></span>
+      <div class="grp2">Account</div><div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Notification settings<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></div><div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>Change password<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+      <div class="grp2">Admin</div><div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Manage people<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></div><div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Updates<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+      <div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Help and manual<svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></div><div class="lrow"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</div></div>
+    <div class="tabs"><span><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><br>Overview</span><span><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><br>Board</span><span><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><br>Inbox<em>2</em></span><span class="on"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><br>Me</span></div></div>
+  <div class="phone"><div class="top" style="padding:34px 14px 8px"><b style="font-size:17px">Inbox</b><div class="sp"></div><span class="btn small">Mark all read</span></div>
+    <div style="padding:2px 14px"><div class="optin" style="padding:8px 10px"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><div><b style="font-size:12.5px">Turn on alerts</b></div><span class="btn pri small">On</span></div>
+      <div class="nrow unread"><span class="av b" style="margin:0">RK</span><div class="nb2"><b>Ravi mentioned you</b> in GSTR-3B<span class="sub">“…purchase register today.”</span></div><span class="when">2m</span><i class="dot"></i></div>
+      <div class="nrow unread"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera changed the due date</b> of ITR – R. Sharma</div><span class="when">1h</span><i class="dot"></i></div>
+      <div class="nrow"><span class="av a" style="margin:0">MS</span><div class="nb2"><b>Meera moved</b> Board minutes to Doing</div><span class="when">Tue</span></div></div>
+    <div class="tabs"><span><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg><br>Overview</span><span><svg class="i" aria-hidden="true"><use href="#i-board"/></svg><br>Board</span><span class="on"><svg class="i" aria-hidden="true"><use href="#i-inbox"/></svg><br>Inbox<em>2</em></span><span><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><br>Me</span></div></div>
+  <div class="phone"><div class="top" style="padding:34px 14px 8px;opacity:.4"><b style="font-size:17px">Board</b></div>
+    <div style="padding:0 14px;opacity:.4"><div class="card late"><div class="t">GSTR-3B – Patel Traders</div></div></div>
+    <div class="scrim" style="align-items:flex-end;padding:0"><div class="asheet"><div class="ah">GSTR-3B – Patel Traders</div><div class="ai">Open</div><div class="ai">Move to Doing</div><div class="ai">Move to Done</div><div class="ai dng">Delete…</div><div class="ai cancel">Cancel</div></div></div></div>
+</div>
+<p class="cap">Left to right: the task page (back, save state, an overflow menu; the comment bar sticks above the keyboard and supports <code>@</code> and <code>#</code> pickers as bottom sheets), Me (the account menu as a page), Inbox, and the long-press or swipe-left actions sheet: Open, Move to…, Delete…, Cancel (today's wording). Every dialog above becomes a full-width bottom sheet on a phone.</p>
+
+<h3 id="s-help">14.12 The help manual (<code>/help</code>)</h3>
+<div class="frame"><div class="stage" style="padding:0">
+  <div class="helpp">
+    <div class="hbar"><b>Tasks</b> <span class="sub">· How to use</span><div class="sp"></div><div class="search" style="flex:0 1 260px"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Search the manual</span></div><span class="btn pri small">Open the board</span></div>
+    <div class="hbody"><nav><div class="on">Signing in</div><div>The board at a glance</div><div>Creating a task</div><div>Working on a task</div><div>Writing: markdown, @ and #</div><div>Finding tasks and filters</div><div>Keyboard shortcuts</div><div>Notifications</div><div>On your phone</div><div>For admins</div><div>Problems and questions</div></nav>
+    <article><h6>Finding tasks and filters</h6><p>Type words to search titles and notes. Add a filter like <code>status:todo</code> to narrow it down.</p>
+      <div class="try"><span class="search" style="flex:1"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="toks"><span class="tok"><i>assignee:</i>me</span><span class="tok"><i>due:</i>this-week</span></span></span><span class="btn small">Try it</span></div>
+      <p class="sub">"Try it" opens the board with that query filled in. Shortcut keys below follow your computer: you're on Windows, so they show Ctrl.</p>
+      <table class="mdt"><tr><th>Do this</th><th>Press</th></tr><tr><td>Command menu</td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td></tr><tr><td>Search and filter</td><td><kbd>/</kbd></td></tr></table></article></div>
+  </div>
+</div></div>
+<p class="cap">The manual keeps its illustrated, server-rendered form, but gains a search box, a sticky contents list that highlights where you are, "Try it" buttons that open the real board with an example query, and shortcut tables that show the keys for the viewer's operating system. Screenshots are retaken by the existing script after the redesign ships.</p>
+
+<h3 id="s-edge">14.13 Loading, not found and offline</h3>
+<div class="grid3">
+  <div><p class="tagline">First load: skeleton, not a blank page</p><div class="frame"><div class="board" style="padding:10px"><div class="col"><h4 class="sk w40"></h4><div class="sk card h60"></div><div class="sk card h60"></div></div><div class="col"><h4 class="sk w40"></h4><div class="sk card h60"></div></div><div class="col"><h4 class="sk w40"></h4><div class="sk card h60"></div></div></div></div></div>
+  <div><p class="tagline">A task that's gone (old link, deleted)</p><div class="frame"><div class="stage" style="padding:18px"><div class="empty" style="padding:20px 0"><b style="color:var(--text)">Task #99 isn't here any more</b><br>It may have been deleted, or the link is wrong.<div class="parse" style="justify-content:center;margin-top:12px"><span class="btn small">Back to the board</span><span class="btn small ghost">Search for it</span></div></div></div></div></div>
+  <div><p class="tagline">Offline while working</p><div class="frame"><div class="stage" style="padding:14px"><div class="bn amber"><svg class="i" aria-hidden="true"><use href="#i-wifi-off"/></svg><span>You're offline. Reading works; changes will wait.</span></div><div class="card" style="margin-top:10px;opacity:.75"><div class="row"><span class="chip">Tomorrow</span><span class="chip"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg> Saving…</span></div><div class="t">Collect Form 16s</div></div></div></div></div>
+</div>
+
+<h2 id="plan"><span class="n">16</span>Suggested build order</h2>
+<p>Everything fits the existing stack (Preact and signals, one CSS file, the current JSON API). No new dependencies and no server changes, except the optional "Next one created" toast text, which already exists as an event. Ordered by value per effort:</p>
+<table>
+  <tr><th>#</th><th>Change</th><th>Size</th><th>Why this order</th></tr>
+  <tr><td>1</td><td><span class="tag">S</span> <kbd>?</kbd> sheet, key badges on buttons and hover trays, "(6) Tasks" tab title, icon additions to <code>Icon.tsx</code></td><td>Small</td><td>Fixes the biggest complaint, invisible shortcuts, in a day</td></tr>
+  <tr><td>2</td><td><span class="tag">S</span> Toast with Undo (<kbd>Z</kbd>) for every change, hover lift, press feedback, drag ghost and column highlight</td><td>Small</td><td>Most of the "premium" feel for little code</td></tr>
+  <tr><td>2b</td><td><span class="tag">M</span> Search filter language: a pure query parser plus the prominent search bar, chips and suggestions (client only)</td><td>Medium</td><td>High daily value, no server work, and the sidebar people list and Overview pills reuse it</td></tr>
+  <tr><td>3</td><td><span class="tag">M</span> Sidebar (with its collapsed icon rail) and the three views (Overview, Board, Inbox), people list replacing "Showing"</td><td>Medium</td><td>The structural change; the other pieces then have somewhere to live. The tiles already exist, so Overview is mostly moving them</td></tr>
+  <tr><td>4</td><td><span class="tag">M</span> Command menu <kbd>⌘K</kbd> with fuzzy search and action list, "go to" chords</td><td>Medium</td><td>One entry point for everything; the shortcut teacher</td></tr>
+  <tr><td>5</td><td><span class="tag">M</span> Keyboard selection (arrows) and card keys <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd></td><td>Medium</td><td>Builds on #2 and #4's action list</td></tr>
+  <tr><td>6</td><td><span class="tag">M</span> Task page redesign, Notion-style: large title, property rows and popovers, document body with the <kbd>/</kbd> block menu, activity tabs; as a side panel, a full page and a real link</td><td>Medium</td><td>The screen people spend most time on</td></tr>
+  <tr><td>7</td><td><span class="tag">M</span> Quick add with date and @person parsing (pure function, unit-tested with a fixed clock)</td><td>Medium</td><td>Daily time saver; parser is isolated and easy to test</td></tr>
+  <tr><td>8</td><td><span class="tag l">L</span> Week ahead and By person on Overview, FLIP animation, live-change glow, empty states, first-run card, phone toast and labelled swipe</td><td>Medium</td><td>Final polish layer; both Overview additions are optional</td></tr>
+</table>
+<h3>Deliberately not proposed</h3>
+<p>Images and attachments in notes, a markdown library, saved searches (the address bar already makes any query bookmarkable), email notifications, web fonts (the earlier critique ruled them out; the system font keeps the PC dependency-free, and tabular figures carry the numeric polish), labels, priorities, projects, custom views, a router library, or a redesigned colour identity. The palette stays; the structure and interaction model are what change. These mockups also say nothing about the firm-workspace proposal already in this folder.</p>
+
+<h2 id="sources">Sources</h2>
+<ul class="tight">
+  <li><a href="https://linear.app/now/how-we-redesigned-the-linear-ui">How we redesigned the Linear UI (part II)</a>: trimming chrome, three-variable theming, contrast.</li>
+  <li><a href="https://blog.superhuman.com/how-to-build-a-remarkable-command-palette/">How to build a remarkable command palette (Superhuman)</a>: global shortcut, shortcut hints, aliases, forgiving search.</li>
+  <li><a href="https://www.nngroup.com/articles/response-times-3-important-limits/">Response times: the 3 important limits (Nielsen Norman Group)</a>: 0.1 s, 1 s, 10 s.</li>
+  <li><a href="https://linear.app/features/level-up">Linear: keyboard-first design and the command menu</a> and <a href="https://linear.app/changelog/2021-03-25-keyboard-shortcuts-help">its searchable shortcuts help</a>.</li>
+  <li>Third-party analyses, treated as interpretation rather than Linear's own words: <a href="https://www.buildmvpfast.com/blog/linear-aesthetic-tokens-density-keyboard-first-ux-2026">The Linear Aesthetic, Decoded</a> and <a href="https://blakecrosley.com/guides/design/linear">Blake Crosley's Linear guide</a>. Motion durations above follow the latter's suggestions and my own judgement, not verified Linear values.</li>
+</ul>
+<p class="cap">Search syntax is modelled on GitHub's issue search, and mentions and task references on GitHub's <code>@user</code> and <code>#123</code>; both are from general familiarity rather than a page fetched for this proposal. Research did not turn up a source on empty states or toast timing; those mockups reflect my judgement and the app's existing conventions.</p>
+</div>
+
+<script>
+/* Live demo pieces: the command menu filter, card keyboard selection and the shortcuts sheet toggle. */
+(function(){
+  var items=[
+    {g:"Actions",i:"plus",t:"New task",k:["N"],a:"add create"},
+    {g:"Actions",i:"arrow-right",t:"Move selected to Doing",k:["]"],a:"status progress start"},
+    {g:"Actions",i:"check",t:"Mark selected done",k:["⌘","↵"],a:"finish complete close"},
+    {g:"Actions",i:"user",t:"Assign selected to…",k:["A"],a:"who person owner"},
+    {g:"Actions",i:"calendar",t:"Set due date…",k:["D"],a:"when deadline date"},
+    {g:"Actions",i:"search",t:"Filter tasks…",k:["/"],a:"search find query"},
+    {g:"Actions",i:"at",t:"Mentions of me",k:[],a:"tagged"},
+    {g:"Navigate",i:"overview",t:"Go to Overview",k:["G","O"],a:"home summary"},
+    {g:"Navigate",i:"board",t:"Go to Board",k:["G","B"],a:"columns"},
+    {g:"Navigate",i:"inbox",t:"Go to Inbox",k:["G","I"],a:"notifications bell"},
+    {g:"View",i:"users",t:"Show everyone's tasks",k:["G","M"],a:"all firm"},
+    {g:"View",i:"moon",t:"Switch to dark theme",k:[],a:"night appearance"},
+    {g:"Go to task",i:"hash",t:"GSTR-3B – Patel Traders",s:"8 days late · Asha",k:[]},
+    {g:"Go to task",i:"hash",t:"ITR – R. Sharma",s:"6 days late · Asha",k:[]},
+    {g:"Go to task",i:"hash",t:"Board minutes draft",s:"5 days late",k:[]},
+    {g:"Go to task",i:"hash",t:"TDS return Q2 – Mehta & Co",s:"Tue 16 Feb · Asha, Meera",k:[]},
+    {g:"Help",i:"keyboard",t:"Keyboard shortcuts",k:["?"],a:"keys help"},
+    {g:"Help",i:"bell",t:"Notification settings",k:[],a:"alerts"},
+    {g:"Help",i:"logout",t:"Sign out",k:[],a:"log out"}
+  ];
+  var inp=document.getElementById('palIn'),list=document.getElementById('palList'),sel=0,cur=[];
+  function score(q,s){q=q.toLowerCase();s=s.toLowerCase();if(!q)return 1;var j=0,sc=0,last=-2;for(var i=0;i<s.length&&j<q.length;i++){if(s[i]===q[j]){sc+=(i===last+1)?3:1;if(i===0||s[i-1]===' ')sc+=2;last=i;j++}}return j===q.length?sc:0}
+  function hl(t,q){if(!q)return t;var out='',j=0,ql=q.toLowerCase();for(var i=0;i<t.length;i++){if(j<ql.length&&t[i].toLowerCase()===ql[j]){out+='<mark>'+t[i].replace('&','&amp;')+'</mark>';j++}else out+=t[i].replace('&','&amp;')}return out}
+  function render(){
+    var q=inp.value.trim();
+    cur=items.map(function(it){return{it:it,s:Math.max(score(q,it.t),it.a?score(q,it.a)*.5:0)}}).filter(function(x){return x.s>0}).sort(function(a,b){return q?b.s-a.s:0}).map(function(x){return x.it});
+    if(sel>=cur.length)sel=Math.max(0,cur.length-1);
+    if(!cur.length){list.innerHTML='<div class="empty">No match for “'+q.replace(/</g,'')+'”. <br><small>Try “new”, “move” or a client name.</small></div>';return}
+    var html='',g='';
+    cur.forEach(function(it,n){
+      if(it.g!==g){g=it.g;html+='<div class="grp">'+g+'</div>'}
+      html+='<div class="it'+(n===sel?' on':'')+'" data-n="'+n+'"><span class="ic"><svg class="i"><use href="#i-'+it.i+'"/></svg></span><span>'+hl(it.t,q)+'</span>'+(it.s?'<span class="sub">'+it.s+'</span>':'')+'<span class="k">'+it.k.map(function(k){return'<kbd>'+k+'</kbd>'}).join('')+'</span></div>'
+    });
+    list.innerHTML=html;
+  }
+  inp.addEventListener('input',function(){sel=0;render()});
+  inp.addEventListener('keydown',function(e){if(e.key==='ArrowDown'){sel=Math.min(cur.length-1,sel+1);render();e.preventDefault()}if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render();e.preventDefault()}});
+  list.addEventListener('mousemove',function(e){var el=e.target.closest('.it');if(el&&+el.dataset.n!==sel){sel=+el.dataset.n;render()}});
+  render();
+
+  /* Board keyboard selection */
+  var bd=document.getElementById('bd'),cols=[].slice.call(bd.querySelectorAll('.col')),pos={c:0,r:0};
+  function cards(c){return [].slice.call(cols[c].querySelectorAll('.card'))}
+  function mark(){cols.forEach(function(c){[].forEach.call(c.querySelectorAll('.card'),function(x){x.classList.remove('sel')})});var cs=cards(pos.c);if(cs[pos.r])cs[pos.r].classList.add('sel')}
+  bd.addEventListener('click',function(e){var cd=e.target.closest('.card');if(!cd)return;cols.forEach(function(c,ci){cards(ci).forEach(function(x,ri){if(x===cd){pos={c:ci,r:ri}}})});mark();bd.setAttribute('tabindex','0');bd.focus()});
+  bd.addEventListener('keydown',function(e){
+    var d={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;e.preventDefault();
+    var c=Math.max(0,Math.min(2,pos.c+d[0])),r=Math.max(0,Math.min(cards(c).length-1,pos.r+d[1]));pos={c:c,r:r};mark()});
+  mark();
+
+  var btn=document.getElementById('showSheet'),fr=document.getElementById('sheetFrame');
+  function tog(){fr.style.display=fr.style.display==='none'?'':'none'}
+  btn.addEventListener('click',tog);
+  document.addEventListener('keydown',function(e){if(e.key==='?'&&e.target.tagName!=='INPUT'){tog();fr.scrollIntoView({block:'center',behavior:'smooth'})}});
+})();
+/* OS-aware key labels: kbd text is authored for Mac and rewritten for Windows/Linux. */
+(function(){
+  var mac=/mac|iphone|ipad/i.test((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'');
+  var os=mac?'mac':'win',busy=false;
+  function conv(t){return os==='mac'?t:t.replace(/⌘/g,'Ctrl').replace(/⇧/g,'Shift').replace(/↵/g,'Enter').replace(/⌫/g,'Backspace')}
+  function apply(root){
+    busy=true;
+    (root||document).querySelectorAll('kbd').forEach(function(k){
+      if(k.dataset.orig===undefined)k.dataset.orig=k.textContent;
+      var t=conv(k.dataset.orig);
+      /* "⌘K" in one badge reads better as "Ctrl K" */
+      t=t.replace(/^(Ctrl|Shift)(?=[A-Za-z↵])/,'$1 ');
+      if(k.textContent!==t)k.textContent=t;
+    });
+    document.querySelectorAll('#osSeg span').forEach(function(b){b.classList.toggle('on',b.dataset.os===os)});
+    busy=false;
+  }
+  document.getElementById('osSeg').addEventListener('click',function(e){var b=e.target.closest('span[data-os]');if(b){os=b.dataset.os;apply()}});
+  new MutationObserver(function(){if(!busy)apply()}).observe(document.body,{childList:true,subtree:true});
+  apply();
+})();
+</script>
+</body>
+</html>
