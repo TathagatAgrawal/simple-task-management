@@ -256,7 +256,22 @@
       <li><strong>A person's name</strong>: just their tasks, e.g. to cover for someone on leave. Click more than one name to see several people's tasks together.</li>
     </ul>
     <p>Your choice is remembered on that computer. If your board looks empty, check this first.</p>
-    <p><strong>To find a task by name</strong>, type in the <strong>Search tasks</strong> box at the top (press <kbd>/</kbd> to jump to it, <kbd>Esc</kbd> to clear it). It looks through the tasks in your “Whose tasks” choice, including older finished ones. If you don't see what you expect, try <em>Everyone</em>. An amber line under the choice says when there is overdue work for other people that <em>Mine</em> is hiding, and one click shows it.</p>
+    <p><strong>To find a task by name</strong>, type in the <strong>Search</strong> box at the top (press <kbd>/</kbd> to jump to it, <kbd>Esc</kbd> to clear it). It looks through the titles of the tasks in your “Whose tasks” choice, including older finished ones. If you don't see what you expect, try <em>Everyone</em>. An amber line under the choice says when there is overdue work for other people that <em>Mine</em> is hiding, and one click shows it.</p>
+    <p><strong>To narrow things down</strong>, add filters to the words. They look like <code>status:todo</code>; as you type one, the box offers what can follow it (press <kbd>Tab</kbd> to pick). Each filter turns into a chip under the box that you can click away, and the box says how many tasks are left. Several filters must all be true:</p>
+    <table class="keys">
+      <thead><tr><th>Type</th><th>Shows</th></tr></thead>
+      <tbody>
+        <tr><td><code>status:todo</code> <code>status:doing</code> <code>status:done</code> <code>status:open</code></td><td>Tasks in that column (<code>open</code> is To do and Doing). <code>status:todo,doing</code> means either.</td></tr>
+        <tr><td><code>assignee:@meera</code> <code>assignee:me</code> <code>assignee:none</code></td><td>Tasks given to that person, to you, or to nobody. Using it takes over from the Mine, Everyone and people buttons while it is in the box.</td></tr>
+        <tr><td><code>due:overdue</code> <code>due:today</code> <code>due:soon</code> <code>due:tomorrow</code></td><td>Open tasks that are late, due today, due in the next 3 days, or due tomorrow. The buttons above the board type <code>due:overdue</code>, <code>due:today</code> and <code>due:soon</code> for you.</td></tr>
+        <tr><td><code>due:this-week</code> <code>due:next-week</code> <code>due:2026-12-15</code> <code>due:&gt;2026-12-01</code> <code>due:2026-12-01..2026-12-31</code></td><td>By due date. Weeks run Monday to Sunday.</td></tr>
+        <tr><td><code>repeat:monthly</code> <code>repeat:any</code> <code>repeat:none</code></td><td>By repeat schedule.</td></tr>
+        <tr><td><code>has:comments</code></td><td>Tasks that have a conversation.</td></tr>
+        <tr><td><code>-status:done</code> <code>-gstr</code></td><td>A minus in front leaves those out.</td></tr>
+        <tr><td><code>"patel traders"</code></td><td>Quotes keep words together.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">The same filter twice (<code>assignee:@meera assignee:@ravi</code>) means either person. Anything the box doesn't understand is underlined in red with the reason, and the rest still works. Searching notes, and filtering by who created a task, are not available yet.</p>
     <p>Prefer the keyboard? See <a href="#shortcuts">Keyboard shortcuts</a>.</p>
 
     <!-- ================================================================== -->

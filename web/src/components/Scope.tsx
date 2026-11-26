@@ -1,6 +1,7 @@
 // "Whose tasks": the scope row under the header on a computer, and the sheet behind the header pill on a phone.
 import { MINE, EVERYONE, toggleUnassigned, togglePerson, scopeLabel } from "../scope";
-import { board, modal, people, scope, scopedBoard, setScope, summary } from "../state";
+import { removeKey } from "../query";
+import { board, hasAssigneeFilter, modal, people, scope, scopedBoard, search, setScope, setSearch, summary } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
 import { CloseButton } from "./Modal";
@@ -10,6 +11,18 @@ const firstName = (name: string) => name.split(" ")[0]!;
 
 /** The header's scope choices: Mine or Everyone, a toggle for each person (several at once), and Unassigned. */
 export function ScopeRow() {
+  if (hasAssigneeFilter.value) {
+    return (
+      <div class="scope-row">
+        <p class="scope-hint scope-note">
+          <Icon name="search" size={14} /> The search box is choosing whose tasks to show.
+          <button type="button" class="linkbtn" onClick={() => setSearch(removeKey(search.value, "assignee"))}>
+            Use the buttons instead
+          </button>
+        </p>
+      </div>
+    );
+  }
   const s = scope.value;
   const shown = count(scopedBoard.value);
   const all = count(board.value);
@@ -48,7 +61,7 @@ export function ScopeRow() {
           <Icon name="circle" size={14} /> Unassigned
         </button>
         <span class="scope-end">
-          {s.mode !== "everyone" && (
+          {s.mode !== "everyone" && !search.value.trim() && (
             <span class="scope-count" aria-live="polite">
               Showing {shown} of {all} tasks
             </span>

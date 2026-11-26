@@ -66,6 +66,7 @@ web/                        the client's source (needs Node to build; the app do
   src/alerts.ts             on-page messages, desktop alerts, and turning on push for this device
   src/gestures.ts           phone swipe, press-and-hold, sheet dismissal, keyboard height
   src/components/Sidebar.tsx the computer layout's sidebar: Overview, Board, Inbox, Help, account menu; folds to an icon rail
+  src/query.ts              the search box's filter language: tokenizer, parser, matcher, suggestions
   src/commands.ts           fuzzy matching and ranking for the command menu
   src/keys.ts               shortcut labels for this computer (⌘ on a Mac, Ctrl elsewhere) and the one list of shortcuts
   src/components/*.tsx      one file per area: Board, TaskDrawer, Notifications, Dialogs, Chrome, Auth, Modal
@@ -94,6 +95,10 @@ Pages hold one **Server-Sent Events** connection, `GET /api/events` (`events.py`
 ### Views and the sidebar
 
 The page shows one view at a time: **Overview** (the three deadline cards), **Board** (the columns, with always-visible deadline counts that narrow the board to overdue, due today or the next 3 days when clicked: the `deadline` signal and `deadlineBucket` in `util.ts`) and **Inbox** (the notification list as a page); a phone also has **Me**. The current view is the `tab` signal in `state.ts` (remembered per device; the old names `soon` and `alerts` are mapped by `migrateView`), `document.body.dataset.tab` shows the right section through CSS, and the same four choices are the phone's bottom bar. On a computer the sidebar (`Sidebar.tsx`) switches views; it folds to a 56 px icon rail with the panel button or `Ctrl`/`⌘` + `\` (`sidebarCollapsed`, remembered, folded by default on windows under 1100 px). `g` then `o`, `b` or `i` jumps to a view. "Whose tasks" is a filter, not a view, so it is a row under the top bar (`Scope.tsx`), and a pill that opens a sheet on a phone. The `scope` signal (Mine, Everyone, or a custom pick of people and "unassigned") is remembered per device; the client always loads everyone's tasks (`GET /api/board?who=all`) and scopes them in the browser (`scope.ts`: `inScope`, `deriveSummary`), so any mix of people is one click and the deadline summary is worked out from the same board. `GET /api/summary` is no longer called by the client.
+
+### The search box's filter language
+
+The search box (`Search.tsx`) takes words plus `key:value` filters in the style of GitHub's issue search: `status:`, `assignee:`, `due:`, `repeat:`, `has:comments`, a `-` prefix to exclude, quotes for phrases, commas or a repeated key for "either", and different keys all having to match. `query.ts` is pure (it is given today's date, never reading a clock): `tokenize` and `parseQuery` turn the text into clauses, words and problems; `matchesParsed` tests a card; `suggest` offers what can follow at the caret; `toggleFilter`, `removeToken` and `removeKey` edit the text for the buttons. Unknown keys are ordinary words, a key that isn't built yet (`creator:`, `mentions:`, `ref:`) says so, and a bad value is a problem shown beside the chips while the rest still filters. `state.ts` holds the parsed query (`parsedQuery`), a scope that a typed `assignee:` overrides (`effectiveScope`), the board narrowed by it (`filteredBoard`) and the Overview summary built from the same filter. The board's deadline buttons are just shortcuts that type or remove `due:overdue`, `due:today` or `due:soon`. The query works on the cards already loaded, so there is no endpoint and no SQL; searching notes and `creator:` need those fields added to the board's cards first.
 
 ### The command menu
 

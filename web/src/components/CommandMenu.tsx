@@ -4,10 +4,11 @@ import { Fragment } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Status } from "../api/types";
 import { matchIndices, rankItems, type Searchable } from "../commands";
+import { toggleFilter } from "../query";
 import { EVERYONE, MINE } from "../scope";
 import {
-  board, chooseTheme, confirmDelete, deadline, deleteTask, me, meta, modal, moveTask, openTask, openTaskId, people, scope,
-  setScope, setSearch, setTab, sidebarCollapsed, signOut, task, tab, toggleSidebar, undo, undoLast,
+  board, chooseTheme, confirmDelete, deleteTask, me, meta, modal, moveTask, openTask, openTaskId, people, scope,
+  search, setScope, setSearch, setTab, sidebarCollapsed, signOut, task, tab, toggleSidebar, undo, undoLast,
 } from "../state";
 import { Icon, type IconName } from "./Icon";
 import { Kbd } from "./Kbd";
@@ -100,7 +101,7 @@ function buildCommands(query: string): Command[] {
   add({ id: "unassigned", group: "Show", icon: "circle", title: "Show unassigned tasks", aliases: "nobody", run: () => setScope({ mode: "custom", people: [], unassigned: true }) });
   const onBoard = (group: "overdue" | "today" | "soon") => () => {
     setTab("board");
-    deadline.value = group;
+    setSearch(toggleFilter(search.peek().replace(/\bdue:\S+/gi, "").trim(), "due", group));
   };
   add({ id: "overdue", group: "Show", icon: "alert", title: "Show overdue tasks", aliases: "late deadline", run: onBoard("overdue") });
   add({ id: "today", group: "Show", icon: "clock", title: "Show tasks due today", run: onBoard("today") });
@@ -109,7 +110,6 @@ function buildCommands(query: string): Command[] {
     id: "clear", group: "Show", icon: "close", title: "Clear all filters", aliases: "reset everything",
     run: () => {
       setScope(MINE);
-      deadline.value = null;
       setSearch("");
     },
   });

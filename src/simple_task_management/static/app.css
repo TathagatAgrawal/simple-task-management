@@ -328,6 +328,8 @@ dialog.modal.cmd[open] { animation: cmd-in .15s cubic-bezier(.16, 1, .3, 1); }
   background: var(--amber-soft); color: var(--amber); font-size: 13px;
 }
 .scope-hint .linkbtn { margin-left: auto; color: var(--amber); text-decoration: underline; }
+.scope-note { background: var(--blue-soft); color: var(--blue); }
+.scope-note .linkbtn { color: var(--blue); }
 .scope-pill { display: none; }
 body[data-tab="inbox"] .scope-row, body[data-tab="overview"] .scope-hint { display: none; }
 .scope-opt {
@@ -344,8 +346,29 @@ body[data-tab="inbox"] .scope-row, body[data-tab="overview"] .scope-hint { displ
   padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .topbar .brand { margin-right: 8px; }
-.search-box { position: relative; flex: 0 1 220px; min-width: 130px; display: flex; }
-.search-box .search { flex: 1 1 auto; min-width: 0; padding-right: 34px; }
+.search-box { position: relative; flex: 1 1 380px; max-width: 620px; min-width: 150px; display: flex; align-items: center; }
+.search-box .search { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 36px 0 34px; border: 1.5px solid var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); font-size: 14px; }
+.search-box .search:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); display: inline-flex; pointer-events: none; }
+.suggest {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: 4px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, .18);
+}
+.suggest-label { font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); }
+.suggest-foot { padding: 6px 10px 4px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 4px; }
+.filter-bar { padding: 8px 20px 0; }
+.filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tok {
+  display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px 1px 8px; border-radius: 6px; background: var(--accent-soft);
+  color: var(--accent); font-size: 13px; font-weight: 600;
+}
+.tok i { font-style: normal; font-weight: 500; opacity: .85; }
+.tok button { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 3px; border: 0; border-radius: 4px; background: none; color: inherit; opacity: .7; cursor: pointer; }
+.tok button:hover { opacity: 1; background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.tok.bad { background: var(--red-soft); color: var(--red); text-decoration: underline wavy; text-underline-offset: 3px; }
+.tok.bad button { text-decoration: none; }
+.filter-count { margin-left: 6px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.query-problem { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; font-size: 13px; color: var(--red); }
 .search-key { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; }
 .search-box:focus-within .search-key { display: none; }
 
@@ -579,7 +602,7 @@ dialog.actions { display: none; }
   .topbar.search-open { flex-wrap: wrap; }
   .search-btn { display: inline-grid; place-items: center; width: 36px; height: 40px; }
   .topbar.search-open .search-box { display: block; flex: 1 0 100%; order: 10; }
-  .topbar.search-open .search { width: 100%; height: 40px; border-radius: 20px; padding: 0 14px; }
+  .topbar.search-open .search { width: 100%; height: 40px; border-radius: 20px; padding: 0 14px 0 36px; }
   .search-key { display: none; }
   /* The filter and New task mean nothing on the Alerts and Me pages. */
   body[data-tab="inbox"] .topbar > :not(.brand), body[data-tab="me"] .topbar > :not(.brand) { display: none; }

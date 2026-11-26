@@ -4,19 +4,17 @@ import { useEffect, useRef } from "preact/hooks";
 import { isPhone } from "../gestures";
 import type { Card as CardData, OtherOverdue, Status, SummaryItem } from "../api/types";
 import {
-  deadline, doneDays, focusCardId, meta, moveTask, openTask, openTaskId, search, setDragging, setSeg,
+  doneDays, filteredBoard, focusCardId, meta, parsedQuery, moveTask, openTask, openTaskId, search, setDragging, setSeg,
   scope, scopedBoard, setScope, setTab, showOlder, summary, toggleDeadline,
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
 import { Kbd } from "./Kbd";
 import { EVERYONE } from "../scope";
-import { deadlineBucket, recall, remember } from "../util";
+import { recall, remember } from "../util";
 
 const SUMMARY_LIMIT = 3;
 
-/** True when a title matches what is typed in the search box (always true when it is empty). */
-const matches = (title: string): boolean => title.toLowerCase().includes(search.value.trim().toLowerCase());
 
 /** The icon that backs up a late or due-today chip, so the urgency isn't carried by colour alone. */
 const toneIcon = (tone: string) => (tone === "red" ? "alert" : tone === "amber" ? "clock" : null);
@@ -116,10 +114,9 @@ function SummaryGroup({
 export function Summary() {
   const data = summary.value;
   if (!data) return <section id="summary" />;
-  const keep = (items: SummaryItem[]) => items.filter((t) => matches(t.title));
-  const overdue = keep(data.overdue);
-  const today = keep(data.today);
-  const soon = keep(data.soon);
+  const overdue = data.overdue;
+  const today = data.today;
+  const soon = data.soon;
   const hiddenOverdue = Math.max(0, data.firm_overdue - data.overdue.length);
   const allClear = !data.overdue.length && !data.today.length && !data.soon.length && hiddenOverdue <= 0;
   return (
@@ -343,23 +340,19 @@ function Column({ status, label, cards, total }: { status: Status; label: string
   );
 }
 
-/** True when a card belongs to the deadline group the Board is narrowed to (always true with no filter). */
-const inDeadline = (card: CardData): boolean => {
-  const group = deadline.value;
-  if (!group) return true;
-  return card.status !== "done" && !!meta.value && deadlineBucket(card.due, meta.value.today) === group;
-};
-
 /** On a computer, the three deadline counts at the top of the Board. Each narrows the Board to that group; click again to lift it. */
 function CountPills() {
   const data = summary.value;
   if (!data) return null;
+  // The pressed button is whichever deadline the typed filters name, because the buttons just type that filter.
+  const dues = parsedQuery.value.clauses.filter((c) => c.key === "due" && !c.negate);
+  const activeDeadline = dues.length === 1 && dues[0]!.labels.length === 1 ? dues[0]!.labels[0]!.toLowerCase() : null;
   const pill = (group: "overdue" | "today" | "soon", label: string, count: number, tone = "") => (
     <button
       type="button"
       class={`count-pill${tone && count ? ` ${tone}` : ""}`}
-      aria-pressed={deadline.value === group}
-      title={deadline.value === group ? "Show every task again" : `Show only what is ${label.toLowerCase()}`}
+      aria-pressed={activeDeadline === group}
+      title={activeDeadline === group ? "Show every task again" : `Show only what is ${label.toLowerCase()}`}
       onClick={() => toggleDeadline(group)}
     >
       {label} <b>{count}</b>
@@ -370,21 +363,17 @@ function CountPills() {
       {pill("overdue", "Overdue", data.overdue.length, "red")}
       {pill("today", "Due today", data.today.length, "amber")}
       {pill("soon", "Next 3 days", data.soon.length)}
-      {deadline.value && (
-        <button type="button" class="linkbtn" onClick={() => (deadline.value = null)}>
-          Show every task
-        </button>
-      )}
     </div>
   );
 }
 
 export function BoardView() {
   const data = scopedBoard.value;
+  const found = filteredBoard.value;
   const statuses = meta.value?.statuses ?? [];
-  if (!data) return <section id="board" />;
+  if (!data || !found) return <section id="board" />;
   const everything = data.todo.length + data.doing.length + data.done.length;
-  const shown = (s: Status) => data[s].filter((c) => matches(c.title) && inDeadline(c));
+  const shown = (s: Status) => found[s];
   const total = shown("todo").length + shown("doing").length + shown("done").length;
   const query = search.value.trim();
   return (
@@ -396,14 +385,9 @@ export function BoardView() {
           <strong>+ New task</strong>.
         </p>
       )}
-      {deadline.value && !query && total === 0 && everything > 0 && (
-        <p class="board-hint">
-          Nothing in this list is {deadline.value === "overdue" ? "overdue" : deadline.value === "today" ? "due today" : "due in the next 3 days"}.
-        </p>
-      )}
       {query && total === 0 && everything > 0 && (
         <p class="board-hint">
-          No task title contains “{query}”. Searching covers the tasks in the choice above (Mine, Everyone, or the people you picked): try <strong>Everyone</strong>.
+          No task matches “{query}”. It looks through the tasks in the choice above (Mine, Everyone, or the people you picked): try <strong>Everyone</strong>, or take a filter out.
         </p>
       )}
       <DeadlineLine />

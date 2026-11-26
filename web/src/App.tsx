@@ -9,6 +9,7 @@ import { Modal } from "./components/Modal";
 import { ScopeRow, ScopeSheet } from "./components/Scope";
 import { Sidebar } from "./components/Sidebar";
 import { BellPanel, NotificationSettings, Toasts } from "./components/Notifications";
+import { FilterBar } from "./components/Search";
 import { ShortcutsSheet } from "./components/Shortcuts";
 import { TaskDrawer } from "./components/TaskDrawer";
 import { me, modal, sidebarCollapsed } from "./state";
@@ -26,6 +27,7 @@ export function App() {
           <div class="shell-main">
             <TopBar />
             <ScopeRow />
+            <FilterBar />
             <BellPanel />
             <Toasts />
             <main>

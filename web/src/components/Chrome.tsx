@@ -12,6 +12,7 @@ import { Avatar } from "./bits";
 import { Icon } from "./Icon";
 import { Kbd } from "./Kbd";
 import { ScopePill } from "./Scope";
+import { SearchBox } from "./Search";
 import { AlertsOptin, Bell, CountBadge, NotificationList } from "./Notifications";
 
 const THEMES: Theme[] = ["system", "light", "dark"];
@@ -95,24 +96,7 @@ export function TopBar() {
       <span class="brand">Tasks</span>
       <h1 class="view-title">{VIEW_TITLES[tab.value]}</h1>
       <ScopePill />
-      <div class="search-box">
-        <input
-          id="q"
-          class="search"
-          type="search"
-          placeholder="Search tasks"
-          aria-label="Search tasks by title"
-          aria-keyshortcuts="/"
-          value={search.value}
-          onInput={(e) => setSearch(e.currentTarget.value)}
-          onKeyDown={(e) => e.key === "Escape" && search.value && (e.preventDefault(), setSearch(""))}
-        />
-        {!search.value && (
-          <span class="search-key">
-            <Kbd keys={["/"]} />
-          </span>
-        )}
-      </div>
+      <SearchBox />
       <span class="spacer" />
       <button
         type="button"

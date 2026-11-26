@@ -74,9 +74,10 @@ export const OTHERS_SHOWN = 3;
 
 /**
  * The overdue / due today / next 3 days groups, worked out from the board's open tasks for the chosen scope.
- * ``firm_overdue`` counts every overdue task, so the page can say how many the scope is hiding.
+ * ``firm_overdue`` counts every overdue task, so the page can say how many the scope is hiding. ``keep`` is the
+ * search box's filter, applied to the tasks the scope shows.
  */
-export function deriveSummary(cards: readonly Card[], scope: Scope, meId: number, today: string): Summary {
+export function deriveSummary(cards: readonly Card[], scope: Scope, meId: number, today: string, keep: (card: Card) => boolean = () => true): Summary {
   const open = cards.filter((c) => c.status !== "done").sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.id - b.id));
   const groups: Record<"overdue" | "today" | "soon", SummaryItem[]> = { overdue: [], today: [], soon: [] };
   const hidden: OtherOverdue[] = [];
@@ -86,6 +87,7 @@ export function deriveSummary(cards: readonly Card[], scope: Scope, meId: number
     if (!bucket) continue;
     if (bucket === "overdue") firmOverdue += 1;
     if (inScope(card.assignees.map((a) => a.id), scope, meId)) {
+      if (!keep(card)) continue;
       groups[bucket].push({
         id: card.id, title: card.title, due: card.due, due_label: card.due_label, due_tone: card.due_tone, repeat: card.repeat,
       });

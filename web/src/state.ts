@@ -8,7 +8,8 @@ import type {
   Board, Card, Me, Meta, Mode, Notification, Person, Settings, Status, Summary, Task, TaskIn,
   TaskPatch, Theme, UpdateInfo,
 } from "./api/types";
-import { parseScope, inScope, deriveSummary, scopeLabel, type Scope } from "./scope";
+import { hasAssigneeClause, matchesParsed, parseQuery, toggleFilter, type Ctx as QueryCtx } from "./query";
+import { deriveSummary, EVERYONE, inScope, parseScope, scopeLabel, type Scope } from "./scope";
 import { type Deadline, migrateView, recall, remember, sidebarStartsCollapsed, type View } from "./util";
 
 export type Tab = View;
@@ -33,24 +34,6 @@ export const people = signal<Person[]>([]);
 export const scope = signal<Scope>(parseScope(recall("tb-scope"), recall("tb-who")));
 export const doneDays = signal(14);
 export const board = signal<Board | null>(null);
-/** The deadline groups for the chosen scope, worked out from the board (the same rules as the server's summary). */
-export const summary = computed<Summary | null>(() => {
-  const b = board.value;
-  const user = me.value;
-  const m = meta.value;
-  if (!b || !user || !m) return null;
-  return deriveSummary([...b.todo, ...b.doing, ...b.done], scope.value, user.id, m.today);
-});
-/** The board with only the tasks in the chosen scope. */
-export const scopedBoard = computed<Board | null>(() => {
-  const b = board.value;
-  const user = me.value;
-  if (!b || !user) return null;
-  const s = scope.value;
-  if (s.mode === "everyone") return b;
-  const keep = (c: Card) => inScope(c.assignees.map((a) => a.id), s, user.id);
-  return { todo: b.todo.filter(keep), doing: b.doing.filter(keep), done: b.done.filter(keep) };
-});
 
 export const openTaskId = signal<number | null>(null);
 export const task = signal<Task | null>(null);
@@ -65,12 +48,46 @@ export const settings = signal<Settings | null>(null);
 
 export const banner = signal("");
 export const search = signal("");
-/** The deadline group the Board is narrowed to by a click on its counts (null shows everything). Not remembered. */
-export const deadline = signal<Deadline | null>(null);
+// ---- the search box's filter language, and what it does to the Board and the Overview ----
+/** The typed filters, read against today's date and the people the firm has. */
+export const queryCtx = computed<QueryCtx>(() => ({ meId: me.value?.id ?? 0, today: meta.value?.today ?? "", people: people.value }));
+export const parsedQuery = computed(() => parseQuery(search.value, queryCtx.value));
+/** Whether a card passes what is typed in the search box. */
+export const cardMatches = (card: Card): boolean => matchesParsed(card, parsedQuery.value, queryCtx.value);
+/** True while the search box itself names whose tasks to show. */
+export const hasAssigneeFilter = computed(() => hasAssigneeClause(parsedQuery.value));
+/** The scope in force: a typed assignee: filter takes over from the Mine / Everyone / people buttons. */
+export const effectiveScope = computed<Scope>(() => (hasAssigneeClause(parsedQuery.value) ? EVERYONE : scope.value));
 
-/** Narrow the Board to one deadline group, or lift the filter when that group is already chosen. */
+/** The deadline groups for the chosen scope and search, worked out from the board (the same rules as the server's summary). */
+export const summary = computed<Summary | null>(() => {
+  const b = board.value;
+  const user = me.value;
+  const m = meta.value;
+  if (!b || !user || !m) return null;
+  return deriveSummary([...b.todo, ...b.doing, ...b.done], effectiveScope.value, user.id, m.today, cardMatches);
+});
+/** The board with only the tasks in the chosen scope. */
+export const scopedBoard = computed<Board | null>(() => {
+  const b = board.value;
+  const user = me.value;
+  if (!b || !user) return null;
+  const s = effectiveScope.value;
+  if (s.mode === "everyone") return b;
+  const keep = (c: Card) => inScope(c.assignees.map((a) => a.id), s, user.id);
+  return { todo: b.todo.filter(keep), doing: b.doing.filter(keep), done: b.done.filter(keep) };
+});
+/** The scoped board with only the tasks that also pass the search box. */
+export const filteredBoard = computed<Board | null>(() => {
+  const b = scopedBoard.value;
+  if (!b) return null;
+  if (!search.value.trim()) return b;
+  return { todo: b.todo.filter(cardMatches), doing: b.doing.filter(cardMatches), done: b.done.filter(cardMatches) };
+});
+
+/** Narrow to one deadline group by adding due:<group> to the search box, or lift it by taking the filter out again. */
 export function toggleDeadline(group: Deadline): void {
-  deadline.value = deadline.value === group ? null : group;
+  setSearch(toggleFilter(search.value, "due", group));
 }
 /** What a screen reader should hear after something happens that has no visible message. */
 export const liveMessage = signal("");
@@ -160,7 +177,7 @@ export function setScope(next: Scope): void {
 
 let searchLoadedOlder = false;
 
-/** Filter the board and the strip by title. Searching also loads older Done tasks, so they can be found. */
+/** Set the search box's text (words and key:value filters). A search also loads older Done tasks, so they can be found. */
 export function setSearch(query: string): void {
   search.value = query;
   if (query.trim() && doneDays.value < 1000) {
