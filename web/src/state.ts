@@ -416,10 +416,11 @@ export function confirmDelete(title: string, comments: number): Promise<boolean>
   });
 }
 
-// ---- undoing a move ------------------------------------------------------------------------
-export type Undo = { id: number; text: string; from: Status };
+// ---- undoing the last change ---------------------------------------------------------------
+/** What can be taken back: a move (``from``) or an edit (``revert`` holds the old values). */
+export type Undo = { id: number; text: string; from?: Status; revert?: TaskPatch };
 
-/** The last move, offered for a few seconds so a slip of the hand can be taken back. */
+/** The last change, offered for a few seconds so a slip of the hand can be taken back. */
 export const undo = signal<Undo | null>(null);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
 const UNDO_SECONDS = 6;
@@ -435,12 +436,59 @@ function offerUndo(offer: Undo): void {
   undoTimer = setTimeout(dismissUndo, UNDO_SECONDS * 1000);
 }
 
-/** Put the last moved card back where it was. */
-export async function undoMove(): Promise<void> {
+/** Keep the Undo bar up while the pointer is over it, so it can't vanish under the cursor. */
+export function pauseUndo(): void {
+  clearTimeout(undoTimer);
+}
+
+/** Start the Undo bar's countdown again once the pointer leaves it. */
+export function resumeUndo(): void {
+  if (!undo.value) return;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(dismissUndo, UNDO_SECONDS * 1000);
+}
+
+/** Take back the last change: move the card back, or save the old value again. */
+export async function undoLast(): Promise<void> {
   const offer = undo.value;
   if (!offer) return;
   dismissUndo();
-  await moveTask(offer.id, offer.from, { offerUndo: false });
+  if (offer.from) await moveTask(offer.id, offer.from, { offerUndo: false });
+  else if (offer.revert) await saveTask(offer.id, offer.revert, { offerUndo: false });
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A date such as "2026-12-04" as people write it: "Fri 4 Dec" (the same in every browser language). */
+export function shortDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const day = new Date(y!, m! - 1, d);
+  return `${WEEKDAYS[day.getDay()]} ${d} ${MONTHS[m! - 1]}`;
+}
+
+/**
+ * What to offer Undo for after an edit, or null when nothing should be offered: only a single change
+ * to the title, due date, repeat or assignees is undoable (notes have the browser's own undo).
+ */
+export function describeEdit(before: Task, after: Task, patch: TaskPatch): { text: string; revert: TaskPatch } | null {
+  const keys = Object.keys(patch);
+  if (keys.length !== 1) return null;
+  if (patch.title !== undefined && after.title !== before.title) {
+    return { text: "Title changed", revert: { title: before.title } };
+  }
+  if (patch.due !== undefined && after.due !== before.due) {
+    return { text: `Due date changed to ${shortDate(after.due)}`, revert: { due: before.due } };
+  }
+  if (patch.repeat !== undefined && after.repeat !== before.repeat) {
+    return { text: `Repeat changed to ${after.repeat_label}`, revert: { repeat: before.repeat } };
+  }
+  if (patch.assignee_ids !== undefined) {
+    const was = before.assignees.map((a) => a.id).sort();
+    const now = after.assignees.map((a) => a.id).sort();
+    if (was.join() !== now.join()) return { text: "Assignees changed", revert: { assignee_ids: before.assignees.map((a) => a.id) } };
+  }
+  return null;
 }
 
 /** Move a card to another column: the board updates at once, then the server confirms. */
@@ -494,13 +542,16 @@ const FIELD_OF: Record<string, string> = {
 };
 
 /** Save changes to a task; the drawer shows the server's version, and any problem beside the field. */
-export async function saveTask(id: number, patch: TaskPatch): Promise<void> {
+export async function saveTask(id: number, patch: TaskPatch, options: { offerUndo?: boolean } = {}): Promise<void> {
   const fields = Object.keys(patch).map((k) => FIELD_OF[k] ?? k);
+  const before = openTaskId.value === id && task.value?.id === id ? task.value : null;
   beginSave();
   try {
     const updated = await api.patchTask(id, patch);
     if (openTaskId.value === id) task.value = updated;
     finishSave(fields);
+    const offer = before && options.offerUndo !== false ? describeEdit(before, updated, patch) : null;
+    if (offer) offerUndo({ id, ...offer });
   } catch (error) {
     failSave(fields, error);
     void refreshTask(); // put the fields back to what the server has

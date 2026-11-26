@@ -1,5 +1,5 @@
 // The "coming up" strip and the three columns of cards.
-import { useSignal } from "@preact/signals";
+import { signal, useSignal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
 import { isPhone } from "../gestures";
 import type { Card as CardData, OtherOverdue, Status, SummaryItem } from "../api/types";
@@ -226,13 +226,16 @@ function CardView({ card }: { card: CardData }) {
         onDragStart={(e) => {
           if (isPhone()) return e.preventDefault();
           setDragging(true);
+          dragFrom.value = card.status;
           e.dataTransfer?.setData("text/plain", String(card.id));
           if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
           const el = e.currentTarget as HTMLElement;
+          setDragImage(e, el);
           requestAnimationFrame(() => el.classList.add("dragging"));
         }}
         onDragEnd={(e) => {
           (e.currentTarget as HTMLElement).classList.remove("dragging");
+          dragFrom.value = null;
           setDragging(false);
         }}
       >
@@ -273,6 +276,21 @@ function CardView({ card }: { card: CardData }) {
   );
 }
 
+/** The column a card is being dragged out of, so the other columns can show where it would land. */
+const dragFrom = signal<Status | null>(null);
+
+/** Carry a slightly tilted, lifted copy of the card under the pointer instead of the browser's flat snapshot. */
+function setDragImage(e: DragEvent, el: HTMLElement): void {
+  if (!e.dataTransfer?.setDragImage) return;
+  const rect = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true) as HTMLElement;
+  ghost.classList.add("drag-image");
+  ghost.style.width = `${rect.width}px`;
+  document.body.appendChild(ghost);
+  e.dataTransfer.setDragImage(ghost, e.clientX - rect.left, e.clientY - rect.top);
+  setTimeout(() => ghost.remove(), 0);
+}
+
 function Column({ status, label, cards, total }: { status: Status; label: string; cards: CardData[]; total: number }) {
   const over = useSignal(false);
   const showAll = status === "done" && doneDays.value < 1000;
@@ -305,6 +323,7 @@ function Column({ status, label, cards, total }: { status: Status; label: string
         <span>{cards.length}</span>
       </h3>
       <div class="cards">
+        {over.value && dragFrom.value !== null && dragFrom.value !== status && <div class="drop-slot">Move to {label}</div>}
         {cards.map((c) => (
           <CardView key={c.id} card={c} />
         ))}

@@ -54,7 +54,7 @@ describe("asking before something that can't be undone", () => {
   });
 });
 
-describe("undoing a move", () => {
+describe("undoing the last change", () => {
   beforeEach(() => vi.unstubAllGlobals());
 
   it("offers to put the card back, and does so", async () => {
@@ -64,7 +64,7 @@ describe("undoing a move", () => {
     expect(s.undo.value).toMatchObject({ id: 1, from: "todo" });
     expect(s.undo.value?.text).toContain("File the return");
 
-    await s.undoMove();
+    await s.undoLast();
     expect(s.undo.value).toBeNull();
     const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
     const patches = calls.filter(([, init]) => init?.method === "PATCH").map(([, init]) => JSON.parse(init.body as string));
@@ -80,5 +80,61 @@ describe("undoing a move", () => {
     vi.advanceTimersByTime(6100);
     expect(s.undo.value).toBeNull();
     vi.useRealTimers();
+  });
+});
+
+const task = (over: Record<string, unknown> = {}) => ({
+  id: 1, title: "File the return", notes: "", status: "todo", due: "2026-11-20", due_label: "Fri 20 Nov", due_tone: "", repeat: "none",
+  repeat_label: "Never", done_at: null, created_at: "", updated_at: "", assignees: [{ id: 1, name: "Asha" }], updates: [], series: [], ...over,
+});
+
+describe("describeEdit", () => {
+  it("offers to restore the old due date, written as people say it", async () => {
+    const s = await load();
+    const offer = s.describeEdit(task() as never, task({ due: "2026-12-04" }) as never, { due: "2026-12-04" });
+    expect(offer).toEqual({ text: "Due date changed to Fri 4 Dec", revert: { due: "2026-11-20" } });
+  });
+  it("offers to restore the title, repeat and assignees", async () => {
+    const s = await load();
+    expect(s.describeEdit(task() as never, task({ title: "New" }) as never, { title: "New" })?.revert).toEqual({ title: "File the return" });
+    expect(s.describeEdit(task() as never, task({ repeat: "monthly", repeat_label: "Monthly" }) as never, { repeat: "monthly" })).toEqual({
+      text: "Repeat changed to Monthly",
+      revert: { repeat: "none" },
+    });
+    const two = task({ assignees: [{ id: 1, name: "Asha" }, { id: 2, name: "Meera" }] });
+    expect(s.describeEdit(task() as never, two as never, { assignee_ids: [1, 2] })?.revert).toEqual({ assignee_ids: [1] });
+  });
+  it("offers nothing for notes, several fields at once, or a change that changed nothing", async () => {
+    const s = await load();
+    expect(s.describeEdit(task() as never, task({ notes: "x" }) as never, { notes: "x" })).toBeNull();
+    expect(s.describeEdit(task() as never, task({ title: "A", due: "2026-12-01" }) as never, { title: "A", due: "2026-12-01" })).toBeNull();
+    expect(s.describeEdit(task() as never, task() as never, { due: "2026-11-20" })).toBeNull();
+  });
+});
+
+describe("undoing an edit", () => {
+  beforeEach(() => vi.unstubAllGlobals());
+
+  it("saves the old value again when Undo is used, without offering another undo", async () => {
+    const s = await load();
+    const saved: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit = {}) => {
+        if (init.method === "PATCH") {
+          const patch = JSON.parse(init.body as string);
+          saved.push(patch);
+          return new Response(JSON.stringify(task(patch)), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        return new Response("{}", { status: 200 });
+      }),
+    );
+    s.task.value = task() as never;
+    s.openTaskId.value = 1;
+    await s.saveTask(1, { due: "2026-12-04" });
+    expect(s.undo.value).toMatchObject({ id: 1, text: "Due date changed to Fri 4 Dec", revert: { due: "2026-11-20" } });
+    await s.undoLast();
+    expect(saved).toEqual([{ due: "2026-12-04" }, { due: "2026-11-20" }]);
+    expect(s.undo.value).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { api, setSignedOutHandler } from "./api/client";
 import { App } from "./App";
 import { initGestures } from "./gestures";
 import { startLive, stopLive } from "./live";
-import { endSession, me, modal, openNotification, openTask, startSession } from "./state";
+import { endSession, me, modal, openNotification, openTask, startSession, undo, undoLast } from "./state";
 import { isTyping } from "./util";
 
 setSignedOutHandler(() => {
@@ -29,10 +29,18 @@ navigator.serviceWorker?.addEventListener("message", (event: MessageEvent) => {
   }
 });
 
-// Single-key shortcuts for people who live in the board: n = new task, / = search, ? = the list of shortcuts.
+// Single-key shortcuts for people who live in the board: n = new task, / = search, ? = the list of shortcuts, z = undo the last change.
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || !me.value || me.value.must_change_password) return;
-  if (isTyping(document.activeElement) || document.querySelector("dialog[open]")) return;
+  if (isTyping(document.activeElement)) return;
+  const open = document.querySelector("dialog[open]");
+  // Undo also works with a task open, because that is where most edits are made.
+  if ((e.key === "z" || e.key === "Z") && undo.value && (!open || open.id === "task-dialog")) {
+    e.preventDefault();
+    void undoLast();
+    return;
+  }
+  if (open) return;
   if (e.key === "n") {
     e.preventDefault();
     modal.value = "new-task";

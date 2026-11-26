@@ -80,6 +80,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ["N"], what: "Start a new task" },
       { keys: ["/"], what: "Go to the search box" },
       { keys: ["?"], what: "Show this list of shortcuts" },
+      { keys: ["Z"], what: "Undo the last change", when: "While the Undo bar is showing" },
       { keys: ["Esc"], what: "Close the open task, window or list", when: "Or clear the search box" },
     ],
   },
@@ -89,7 +90,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { keys: ["Tab"], what: "Move to the next card", when: "Shift+Tab goes back" },
       { keys: ["Enter"], what: "Open the task" },
       { keys: ["["], what: "Move it to the previous column" },
-      { keys: ["]"], what: "Move it to the next column", when: "A bar offers Undo for a few seconds" },
+      { keys: ["]"], what: "Move it to the next column", when: "The Undo bar stays for a few seconds" },
     ],
   },
   {

@@ -5,7 +5,7 @@ import type { Theme } from "../api/types";
 import { keysText } from "../keys";
 import {
   banner, board, cardActions, chooseTheme, confirmDelete, deleteTask, dismissBanner, dismissUndo, liveMessage, me, modal,
-  moveTask, openTask, people, search, setSearch, setTab, setWho, signOut, summary, tab, undo, undoMove, unread,
+  moveTask, openTask, pauseUndo, people, resumeUndo, search, setSearch, setTab, setWho, signOut, summary, tab, undo, undoLast, unread,
   updateInfo, who,
 } from "../state";
 import { Avatar } from "./bits";
@@ -302,15 +302,16 @@ export function CardActions() {
   );
 }
 
-/** "Moved to Done · Undo" for a few seconds after a card moves, so a slip of the hand is easy to take back. */
+/** "Moved to Done · Undo" for a few seconds after a change, so a slip of the hand is easy to take back. It waits while the pointer is on it. */
 export function UndoBar() {
   const offer = undo.value;
   if (!offer) return null;
   return (
-    <div class="undo-bar" role="group" aria-label="Last move">
+    <div class="undo-bar" role="group" aria-label="Last change" onMouseEnter={pauseUndo} onMouseLeave={resumeUndo}>
+      <Icon name="check" size={16} />
       <span>{offer.text}</span>
-      <button type="button" class="btn small" onClick={undoMove}>
-        Undo
+      <button type="button" class="btn small" aria-keyshortcuts="z" onClick={undoLast}>
+        Undo <Kbd keys={["Z"]} />
       </button>
       <button type="button" class="iconbtn" aria-label="Dismiss" onClick={dismissUndo}>
         <Icon name="close" size={16} />

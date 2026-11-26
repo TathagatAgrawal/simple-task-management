@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firm Workspace Proposal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky contents rail + one reading column; mockups are scaled device frames inside the column. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --surface-2: #eff1ee; --ink: #121a17; --muted: #5d6963; --line: #e1e5e1;
+  --accent: #1d5c4a; --accent-ink: #ffffff; --accent-soft: #e2efe9;
+  --red: #b3382c; --red-soft: #fbe8e5; --amber: #8f5c08; --amber-soft: #fcf0d9;
+  --blue: #2c5ea3; --blue-soft: #e4ecf8; --vio: #6a4ea4; --vio-soft: #ece7f7;
+  --device: #1a201d; --shadow: 0 1px 2px rgba(18,26,23,.06), 0 12px 32px rgba(18,26,23,.10);
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1311; --surface: #161c19; --surface-2: #1e2623; --ink: #e8eeea; --muted: #97a49d; --line: #28312d;
+    --accent: #6fcaa8; --accent-ink: #07201a; --accent-soft: #1b2f28;
+    --red: #f0948a; --red-soft: #3a1f1c; --amber: #e8b95f; --amber-soft: #37301a;
+    --blue: #8fb4ea; --blue-soft: #1b2a3f; --vio: #b9a3ec; --vio-soft: #2a2340;
+    --device: #3a4540; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1311; --surface: #161c19; --surface-2: #1e2623; --ink: #e8eeea; --muted: #97a49d; --line: #28312d;
+  --accent: #6fcaa8; --accent-ink: #07201a; --accent-soft: #1b2f28;
+  --red: #f0948a; --red-soft: #3a1f1c; --amber: #e8b95f; --amber-soft: #37301a;
+  --blue: #8fb4ea; --blue-soft: #1b2a3f; --vio: #b9a3ec; --vio-soft: #2a2340;
+  --device: #3a4540; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  padding-block: 0 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--accent); }
+h1, h2, h3, h4 { text-wrap: balance; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.shell { max-width: 1340px; margin: 0 auto; display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 56px; }
+@media (max-width: 1020px) { .shell { grid-template-columns: minmax(0, 1fr); gap: 0; } .rail { display: none; } }
+
+/* contents rail */
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 40px 0 24px; font-size: 13.5px; }
+.rail .brand { font-weight: 600; letter-spacing: -.01em; margin-bottom: 4px; }
+.rail .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 22px; }
+.rail h6 { margin: 18px 0 6px; font: 500 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rail a { display: block; padding: 5px 10px; margin-left: -10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.rail a:hover { color: var(--ink); background: var(--surface-2); }
+.rail a.on { color: var(--ink); background: var(--surface-2); font-weight: 500; }
+.theme { margin-top: 22px; display: flex; gap: 4px; }
+.theme button { flex: 1; font: inherit; font-size: 12px; padding: 6px 0; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; }
+.theme button[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); }
+.mnav { display: none; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.mnav summary { padding: 12px 14px; font-weight: 500; cursor: pointer; }
+.mnav div { padding: 0 14px 12px; display: grid; gap: 2px; }
+.mnav a { padding: 6px 0; text-decoration: none; color: var(--muted); font-size: 14px; }
+@media (max-width: 1020px) { .mnav { display: block; } }
+
+main { min-width: 0; padding-top: 48px; }
+.hero { padding-bottom: 8px; }
+.eyebrow { font: 500 12px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.hero h1 { font-size: clamp(34px, 5.4vw, 56px); font-weight: 600; letter-spacing: -.035em; max-width: 18ch; }
+.hero .lede { font-size: 19px; color: var(--muted); margin-top: 18px; max-width: 56ch; line-height: 1.55; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; color: var(--muted); font-size: 13.5px; }
+.meta b { color: var(--ink); font-weight: 500; }
+
+section { padding-top: 80px; }
+.part { font: 500 12px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+section > h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 600; letter-spacing: -.03em; }
+section h3 { font-size: 20px; font-weight: 600; margin: 44px 0 12px; }
+section h4 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.prose { display: grid; gap: 14px; margin-top: 18px; }
+.prose ul, .prose ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 68ch; }
+.short { margin-top: 20px; padding: 16px 18px; background: var(--accent-soft); border-radius: 10px; display: grid; gap: 4px; max-width: 760px; }
+.short .k { font: 500 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.short p { max-width: none; }
+.decide { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--amber); background: var(--amber-soft); border-radius: 10px; max-width: 760px; }
+.decide .k { font: 500 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); display: block; margin-bottom: 8px; }
+.decide p { max-width: none; }
+
+/* summary */
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 28px; }
+.sumgrid > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 6px; align-content: start; }
+.sumgrid .n { font: 500 12px/1 var(--mono); color: var(--accent); }
+.sumgrid p { font-size: 14.5px; color: var(--muted); }
+.qlist { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.qlist li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: baseline; }
+.qlist .q { font: 500 12px/1 var(--mono); color: var(--amber); }
+.qlist span { max-width: 66ch; }
+.qlist em { font-style: normal; color: var(--muted); }
+
+/* generic tables */
+.tw { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; }
+th { text-align: left; font: 500 11.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 500; white-space: nowrap; }
+td.wrap1 { white-space: normal; }
+.ph1, .ph2, .ph3, .ph0 { display: inline-block; font: 500 11px/1 var(--mono); padding: 4px 7px; border-radius: 5px; }
+.ph0 { background: var(--surface-2); color: var(--muted); } .ph1 { background: var(--accent-soft); color: var(--accent); }
+.ph2 { background: var(--blue-soft); color: var(--blue); } .ph3 { background: var(--vio-soft); color: var(--vio); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; font-size: 13.5px; color: var(--muted); }
+.filters button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.fg.empty { display: none; }
+tr.hide { display: none; }
+
+/* concept diagrams */
+.hub { margin-top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; overflow-x: auto; }
+.hub svg { display: block; margin: 0 auto; min-width: 640px; width: 100%; max-width: 860px; height: auto; font-family: var(--sans); }
+.hub text { fill: var(--ink); } .hub .m { fill: var(--muted); }
+.stack { margin-top: 20px; display: grid; gap: 8px; }
+.layer { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; align-items: center; }
+.layer > b { font: 500 11.5px/1.2 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.layer .boxes { display: flex; flex-wrap: wrap; gap: 8px; }
+.bx { padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; font-size: 13.5px; }
+.bx small { display: block; color: var(--muted); font-size: 12px; }
+.bx.new { border-color: var(--accent); background: var(--accent-soft); }
+.bx.keep { background: var(--surface-2); }
+@media (max-width: 600px) { .layer { grid-template-columns: 1fr; gap: 6px; } }
+.tree { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 14px; }
+.tree .lv { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tree .lv > span.l { width: 92px; font: 500 11.5px/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.tree .chip2 { font: 500 13px/1 var(--mono); padding: 7px 10px; border-radius: 7px; background: var(--surface-2); }
+.tree .chip2.k { background: var(--accent-soft); color: var(--accent); }
+
+/* schema cards */
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 14px; }
+.t { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.t h4 { font-family: var(--mono); font-weight: 500; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; letter-spacing: 0; }
+.t p { font-size: 13.5px; color: var(--muted); }
+.t code { font-size: 12px; color: var(--ink); line-height: 1.7; overflow-wrap: anywhere; }
+.tag { font: 500 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 4px 6px; border-radius: 5px; }
+.tag.new { background: var(--accent-soft); color: var(--accent); } .tag.chg { background: var(--amber-soft); color: var(--amber); } .tag.same { background: var(--surface-2); color: var(--muted); }
+pre { margin: 14px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; font: 13px/1.65 var(--mono); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+.cmp > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.cmp > div.pick { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cmp h4 span { font: 500 11px/1 var(--sans); color: var(--accent); letter-spacing: .06em; text-transform: uppercase; margin-left: 6px; }
+.cmp ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); display: grid; gap: 4px; }
+
+/* design system specimen */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.sw { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); font-size: 12.5px; }
+.sw i { display: block; height: 52px; }
+.sw div { padding: 8px 10px; display: grid; } .sw b { font-weight: 500; } .sw span { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.spec { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.spec > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.spec h5 { margin: 0; font: 500 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ts { display: grid; gap: 6px; } .ts div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .ts small { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.before-after { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+.before-after > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.before-after h4 { margin-bottom: 8px; } .before-after ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; color: var(--muted); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+.shot { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.shot b { font-size: 14px; } .shot span { font-size: 13.5px; color: var(--muted); }
+
+/* roadmap */
+.phases { display: grid; gap: 12px; margin-top: 20px; }
+.phase { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 24px; }
+.phase h4 { font-size: 17px; } .phase .sz { color: var(--muted); font: 12.5px var(--mono); margin-top: 6px; display: block; }
+.phase ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14.5px; }
+.phase .exit { grid-column: 2; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+@media (max-width: 700px) { .phase { grid-template-columns: 1fr; } .phase .exit { grid-column: 1; } }
+
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.tot { font-weight: 600; background: var(--surface-2); }
+.srcs { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.srcs a { overflow-wrap: anywhere; }
+.price { font: 600 26px/1.1 var(--sans); letter-spacing: -.03em; }
+.price small { font: 400 13px var(--sans); color: var(--muted); letter-spacing: 0; }
+.cmp.four { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+/* ===================== MOCKUPS ===================== */
+.mockhead { display: grid; gap: 6px; margin-top: 44px; }
+.mockhead h3 { margin: 0; }
+.mockhead p { color: var(--muted); font-size: 15px; }
+.mw { margin-top: 14px; overflow-x: auto; }
+.mfit { width: 1040px; margin: 0 auto; }
+.notes { margin: 14px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px 24px; font-size: 14px; color: var(--muted); }
+.notes li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; }
+.notes li b { font: 500 11px/20px var(--mono); color: var(--accent); }
+.browser { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.bar { height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.bar span { margin-left: 14px; font: 12px var(--mono); color: var(--muted); background: var(--surface); border-radius: 6px; padding: 4px 12px; }
+.app { display: grid; grid-template-columns: 216px minmax(0, 1fr); height: 640px; font-size: 13px; line-height: 1.4; background: var(--surface); position: relative; overflow: hidden; }
+.app svg.i, .ph svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sb { background: var(--bg); border-right: 1px solid var(--line); padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.ws { display: flex; align-items: center; gap: 9px; padding: 6px 8px; margin-bottom: 6px; font-weight: 600; font-size: 13px; }
+.ws .logo { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.ws .chev { margin-left: auto; color: var(--muted); }
+.srch { display: flex; align-items: center; gap: 8px; padding: 7px 9px; margin-bottom: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; color: var(--muted); }
+.srch kbd { margin-left: auto; font: 11px var(--mono); }
+.nv { display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 7px; color: var(--muted); }
+.nv.on { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 0 0 1px var(--line); }
+.nv .ct { margin-left: auto; font: 500 11px var(--mono); }
+.nv .ct.hot { background: var(--accent); color: var(--accent-ink); padding: 2px 6px; border-radius: 99px; }
+.sbh { margin: 14px 9px 4px; font: 500 10.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+.d1 { background: var(--accent); } .d2 { background: var(--blue); } .d3 { background: var(--amber); } .d4 { background: var(--vio); }
+.me { margin-top: auto; display: flex; align-items: center; gap: 9px; padding: 8px; color: var(--ink); font-weight: 500; }
+.mn { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.top { display: flex; align-items: center; gap: 12px; padding: 14px 28px 0; }
+.crumb { color: var(--muted); font-size: 12.5px; }
+.pg { padding: 6px 28px 0; display: flex; align-items: flex-end; gap: 12px; }
+.pg h1, .pgt { font-size: 21px; font-weight: 600; letter-spacing: -.025em; margin: 0; }
+.sp { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font: 500 13px var(--sans); color: var(--ink); }
+.btn.p { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.g { border-color: transparent; background: transparent; color: var(--muted); }
+.tabs { display: flex; gap: 20px; padding: 12px 28px 0; border-bottom: 1px solid var(--line); margin-top: 6px; }
+.tabs a { padding: 6px 0 10px; color: var(--muted); display: flex; gap: 6px; align-items: center; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a.on { color: var(--ink); font-weight: 500; border-color: var(--ink); }
+.tabs a small { font: 11px var(--mono); color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; font: 500 11.5px/1.3 var(--sans); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip.r { background: var(--red-soft); color: var(--red); } .chip.a { background: var(--amber-soft); color: var(--amber); } .chip.g { background: var(--accent-soft); color: var(--accent); }
+.chip.b { background: var(--blue-soft); color: var(--blue); } .chip.v { background: var(--vio-soft); color: var(--vio); }
+.chip .i { width: 12px !important; height: 12px !important; }
+.av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font: 600 9.5px/1 var(--sans); font-style: normal; flex: none; border: 2px solid var(--surface); }
+.a1 { background: var(--blue-soft); color: var(--blue); } .a2 { background: var(--accent-soft); color: var(--accent); } .a3 { background: var(--amber-soft); color: var(--amber); }
+.a4 { background: var(--vio-soft); color: var(--vio); } .a5 { background: var(--red-soft); color: var(--red); }
+.stk { display: inline-flex; } .stk .av + .av { margin-left: -6px; }
+.mut { color: var(--muted); } .mono { font-family: var(--mono); }
+.hl { font-weight: 600; font-size: 12px; letter-spacing: .01em; }
+
+/* home */
+.home { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 28px; padding: 18px 28px; overflow: hidden; flex: 1; }
+.sect { display: flex; align-items: center; gap: 8px; margin: 18px 0 4px; font-weight: 600; font-size: 12.5px; }
+.sect:first-child { margin-top: 0; } .sect small { color: var(--muted); font: 500 11.5px var(--mono); }
+.sect.red { color: var(--red); }
+.tk { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+.tk .cb { width: 16px; height: 16px; border: 1.6px solid var(--muted); border-radius: 50%; flex: none; opacity: .7; }
+.tk .cb.dn { background: var(--accent); border-color: var(--accent); opacity: 1; }
+.tk .tt { min-width: 0; flex: 1; } .tk .tt b { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk .tt span { color: var(--muted); font-size: 12px; }
+.card2 { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+.card2 h6 { margin: 0 0 10px; font: 600 12.5px var(--sans); display: flex; justify-content: space-between; }
+.card2 h6 small { font: 400 11.5px var(--mono); color: var(--muted); }
+.ev { display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 7px 0; }
+.ev time { font: 11.5px var(--mono); color: var(--muted); padding-top: 1px; }
+.ev b { font-weight: 500; display: block; } .ev span { color: var(--muted); font-size: 12px; }
+.wk { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; height: 86px; }
+.wk div { display: grid; gap: 6px; justify-items: center; align-content: end; font: 11px var(--mono); color: var(--muted); height: 100%; }
+.wk i { display: block; width: 100%; border-radius: 4px; background: var(--accent-soft); } .wk div.today i { background: var(--accent); } .wk div.today { color: var(--ink); font-weight: 500; }
+
+/* board */
+.kb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 18px 28px; flex: 1; overflow: hidden; background: var(--bg); margin-top: -1px; }
+.col h6 { margin: 0 0 10px; display: flex; gap: 8px; align-items: center; font: 600 12.5px var(--sans); } .col h6 small { color: var(--muted); font: 500 11.5px var(--mono); }
+.kc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; display: grid; gap: 9px; box-shadow: 0 1px 0 rgba(18,26,23,.03); }
+.kc b { font-weight: 500; font-size: 13px; } .kc .rw { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.prog { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; flex: 1; } .prog i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.kc.add { border-style: dashed; background: transparent; color: var(--muted); box-shadow: none; }
+.ov { display: flex; gap: 22px; padding: 10px 28px 14px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.ov b { color: var(--ink); font-weight: 500; display: block; font-size: 13px; }
+
+/* messages */
+.msgs { display: grid; grid-template-columns: 200px minmax(0, 1fr) 250px; flex: 1; min-height: 0; }
+.msgs > div { min-height: 0; overflow: hidden; }
+.cl { border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 1px; }
+.cl .sbh { margin-top: 12px; } .cl .nv { padding: 5px 9px; } .cl .nv.b { color: var(--ink); font-weight: 600; }
+.th { display: flex; flex-direction: column; }
+.th .hd { padding: 14px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+.th .hd b { font-size: 14px; letter-spacing: -.01em; } .th .feed { flex: 1; padding: 6px 22px; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.mg { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 8px 0; } .mg .av { width: 30px; height: 30px; font-size: 11px; }
+.mg p { font-size: 13px; max-width: none; } .mg .who { font-weight: 600; } .mg .who small { font: 400 11.5px var(--mono); color: var(--muted); margin-left: 6px; }
+.day { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 500 11px var(--mono); margin: 8px 0; } .day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.embed { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; background: var(--bg); max-width: 380px; }
+.embed .cb { width: 16px; height: 16px; border: 1.6px solid var(--muted); border-radius: 50%; }
+.embed b { display: block; font-weight: 500; } .embed small { color: var(--muted); font-size: 12px; }
+.file { display: inline-flex; gap: 10px; align-items: center; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--bg); }
+.file .ic { width: 30px; height: 30px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.file small { display: block; color: var(--muted); font-size: 11.5px; }
+.cmpz { margin: 8px 22px 18px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 10px; color: var(--muted); box-shadow: 0 1px 0 rgba(18,26,23,.03); }
+.cmpz .tb { display: flex; gap: 12px; align-items: center; } .cmpz .tb .btn { margin-left: auto; padding: 5px 10px; }
+.ctx { border-left: 1px solid var(--line); padding: 16px; display: grid; gap: 12px; align-content: start; background: var(--bg); }
+.ctx h6 { margin: 0; font: 500 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ctx .li { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* calendar */
+.cal { display: grid; grid-template-columns: 200px minmax(0, 1fr); flex: 1; min-height: 0; }
+.cal .side { border-right: 1px solid var(--line); padding: 16px; display: grid; gap: 14px; align-content: start; }
+.mini { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font: 11px var(--mono); color: var(--muted); }
+.mini i { font-style: normal; padding: 4px 0; border-radius: 6px; } .mini i.w { background: var(--surface-2); color: var(--ink); } .mini i.t { background: var(--accent); color: var(--accent-ink); }
+.ly { display: flex; align-items: center; gap: 9px; padding: 4px 0; font-size: 12.5px; } .ly small { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
+.ly .ck { width: 14px; height: 14px; border-radius: 4px; }
+.wkv { display: flex; flex-direction: column; min-width: 0; }
+.wkh { display: grid; grid-template-columns: 44px repeat(5, 1fr); border-bottom: 1px solid var(--line); }
+.wkh div { padding: 8px 10px; font-size: 12px; color: var(--muted); border-left: 1px solid var(--line); } .wkh div:first-child { border: 0; }
+.wkh div b { display: block; font-size: 17px; color: var(--ink); font-weight: 500; letter-spacing: -.02em; } .wkh div.t b { color: var(--accent); }
+.allday { display: grid; grid-template-columns: 44px repeat(5, 1fr); border-bottom: 1px solid var(--line); min-height: 30px; }
+.allday div { border-left: 1px solid var(--line); padding: 3px 4px; display: grid; gap: 3px; align-content: start; } .allday div:first-child { border: 0; font: 10px var(--mono); color: var(--muted); padding-top: 8px; }
+.allday .chip { border-radius: 5px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; display: block; }
+.grid { position: relative; flex: 1; display: grid; grid-template-columns: 44px repeat(5, 1fr); grid-template-rows: repeat(8, 48px); overflow: hidden; }
+.grid > .hr { font: 10px var(--mono); color: var(--muted); padding: 2px 6px; text-align: right; grid-column: 1; }
+.grid > .cell { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+.evb { position: absolute; border-radius: 7px; padding: 5px 8px; font-size: 11.5px; line-height: 1.3; overflow: hidden; border-left: 3px solid currentColor; }
+.evb b { display: block; font-weight: 600; } .evb span { opacity: .85; font-size: 11px; }
+.evb.b { background: var(--blue-soft); color: var(--blue); } .evb.v { background: var(--vio-soft); color: var(--vio); } .evb.g { background: var(--accent-soft); color: var(--accent); }
+.now { position: absolute; height: 2px; background: var(--red); } .now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+/* drawer */
+.faded { position: absolute; inset: 0 0 0 216px; background: var(--bg); opacity: .6; }
+.scrim { position: absolute; inset: 0; background: rgba(10,16,13,.28); }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 600px; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -16px 0 40px rgba(10,16,13,.14); display: flex; flex-direction: column; }
+.dh { display: flex; align-items: center; gap: 8px; padding: 14px 24px; color: var(--muted); font-size: 12.5px; } .dh .sp { gap: 4px; }
+.db { padding: 4px 24px 12px; overflow: hidden; flex: 1; display: grid; gap: 16px; align-content: start; }
+.db h1 { font-size: 24px; font-weight: 600; letter-spacing: -.03em; margin: 0; }
+.props { display: grid; grid-template-columns: 96px 1fr 96px 1fr; gap: 6px 12px; align-items: center; font-size: 13px; }
+.props > span { color: var(--muted); } .props > div { display: flex; gap: 6px; align-items: center; min-height: 28px; padding: 0 6px; margin-left: -6px; border-radius: 6px; }
+.props > div:hover { background: var(--surface-2); }
+.blk h6 { margin: 0 0 6px; font: 600 12.5px var(--sans); display: flex; gap: 8px; align-items: center; } .blk h6 small { color: var(--muted); font: 500 11.5px var(--mono); }
+.ci { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; } .ci .cb { width: 15px; height: 15px; border-radius: 4px; border: 1.6px solid var(--muted); flex: none; } .ci .cb.dn { background: var(--accent); border-color: var(--accent); } .ci.dn span { color: var(--muted); text-decoration: line-through; }
+.act { display: grid; gap: 10px; } .act .it { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 13px; } .act .it .av { width: 24px; height: 24px; }
+.act .ev2 { color: var(--muted); font-size: 12.5px; padding-left: 34px; } .act .bub { background: var(--bg); border-radius: 10px; padding: 8px 12px; margin-top: 3px; }
+.df { padding: 12px 24px 18px; border-top: 1px solid var(--line); }
+.df .cmpz { margin: 0; }
+
+/* settings */
+.set { display: grid; grid-template-columns: 190px minmax(0, 1fr); flex: 1; min-height: 0; }
+.set .ss { border-right: 1px solid var(--line); padding: 18px 12px; display: grid; gap: 1px; align-content: start; } .set .ss h6 { margin: 0 9px 8px; font: 600 14px var(--sans); }
+.set .body { padding: 22px 32px; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+.pt { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.pr { display: grid; grid-template-columns: minmax(0, 1.5fr) 110px 1.1fr 90px 28px; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: center; font-size: 13px; }
+.pr.h { border-top: 0; background: var(--bg); color: var(--muted); font: 500 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding-block: 9px; }
+.pr .nm { display: flex; gap: 10px; align-items: center; min-width: 0; } .pr .nm .av { width: 28px; height: 28px; font-size: 10.5px; } .pr .nm b { font-weight: 500; display: block; } .pr .nm small { color: var(--muted); font-size: 12px; }
+.sel { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line); font-size: 12.5px; width: max-content; }
+.hint { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; }
+
+/* phones */
+.phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 28px; margin-top: 18px; }
+.pf { display: grid; gap: 12px; justify-items: center; width: 300px; }
+.pf figcaption { font-size: 13.5px; color: var(--muted); text-align: center; max-width: 280px; } .pf figcaption b { color: var(--ink); display: block; font-weight: 600; }
+.ph { width: 300px; height: 620px; border: 8px solid var(--device); border-radius: 38px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; font-size: 13px; line-height: 1.4; position: relative; box-shadow: var(--shadow); }
+.ph::before { content: ""; position: absolute; top: 8px; left: 50%; width: 72px; height: 18px; margin-left: -36px; border-radius: 99px; background: var(--device); z-index: 3; }
+.st { height: 38px; flex: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 22px 4px; font: 600 12px var(--sans); }
+.pb { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); position: relative; }
+.ph .tab { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); padding: 8px 4px 14px; background: var(--surface); }
+.ph .tab div { display: grid; justify-items: center; gap: 3px; font-size: 10px; color: var(--muted); } .ph .tab div.on { color: var(--accent); font-weight: 600; } .ph .tab svg.i { width: 20px; height: 20px; }
+.ph .hd2 { padding: 8px 18px 10px; display: flex; align-items: center; gap: 10px; background: var(--surface); }
+.ph h1 { font-size: 22px; font-weight: 600; letter-spacing: -.03em; margin: 0; } .ph .gr { padding: 4px 18px 12px; background: var(--surface); }
+.ph .gr small { color: var(--muted); font-size: 12.5px; display: block; margin-top: 2px; }
+.seg { margin: 12px 18px 4px; display: grid; grid-auto-flow: column; background: var(--surface-2); border-radius: 9px; padding: 3px; font-size: 12.5px; text-align: center; color: var(--muted); }
+.seg span { padding: 6px 0; border-radius: 7px; } .seg span.on { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.ph .list { padding: 4px 14px; display: grid; gap: 0; }
+.ph .tk { padding: 11px 4px; } .ph .sect { margin: 14px 4px 2px; }
+.fab { position: absolute; right: 16px; bottom: 14px; width: 46px; height: 46px; border-radius: 15px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 8px 20px rgba(18,26,23,.25); }
+.fab svg.i { width: 20px; height: 20px; }
+.chips { display: flex; gap: 6px; padding: 10px 18px; overflow: hidden; background: var(--surface); border-bottom: 1px solid var(--line); }
+.chips .chip { padding: 6px 11px; font-size: 12px; }
+.chips .chip.on { background: var(--ink); color: var(--bg); }
+.ph .kc { margin: 0 14px 8px; } .ph .cards { padding-top: 12px; }
+.bub2 { max-width: 82%; padding: 8px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; } .bub2.me2 { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bub2 small { display: block; font-size: 11px; opacity: .7; margin-bottom: 1px; font-weight: 600; }
+.chat { padding: 12px 14px; display: grid; gap: 8px; align-content: start; flex: 1; overflow: hidden; }
+.cmp2 { margin: 0 12px 10px; padding: 9px 12px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.cmp2 .send { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; } .cmp2 .send svg.i { width: 14px; height: 14px; }
+.sheet { background: var(--surface); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.sheet .in { padding: 4px 18px 8px; display: grid; gap: 14px; align-content: start; overflow: hidden; flex: 1; }
+.sheet h1 { font-size: 21px; line-height: 1.25; }
+.pl { display: grid; gap: 2px; } .pl > div { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; } .pl > div > span:first-child { color: var(--muted); }
+.mm { padding: 8px 18px 12px; background: var(--surface); display: grid; gap: 6px; } .mm .wd, .mm .dys { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font: 11px var(--mono); color: var(--muted); }
+.mm .dys span { padding: 7px 0; position: relative; font-size: 12.5px; color: var(--ink); } .mm .dys span.t { background: var(--accent); color: var(--accent-ink); border-radius: 50%; width: 30px; height: 30px; margin: 0 auto; display: grid; place-items: center; padding: 0; }
+.mm .dys span.x::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--red); } .mm .dys span.y::after { content: ""; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--blue); }
+.ag { padding: 6px 18px; display: grid; gap: 8px; } .ag .ev { grid-template-columns: 44px 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.nt { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 11px 18px; border-bottom: 1px solid var(--line); background: var(--surface); font-size: 13px; } .nt.un { background: var(--accent-soft); }
+.nt .ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; } .nt small { color: var(--muted); font-size: 11.5px; display: block; }
+.ph .sect.pad { margin: 12px 18px 4px; }
+
+@media (prefers-reduced-motion: no-preference) { .rail a, .filters button { transition: background .12s, color .12s; } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11l-9 9a5 5 0 0 1-7-7l9-9a3 3 0 0 1 4 4l-9 9a1 1 0 0 1-2-2l8-8"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></symbol>
+</svg>
+
+<div class="shell">
+<aside class="rail" aria-label="Contents">
+  <div class="brand">Firm Workspace</div>
+  <div class="sub">Proposal · 22 Nov 2026</div>
+  <h6>Start</h6>
+  <a href="#summary">Summary and decisions</a>
+  <h6>A · Product</h6>
+  <a href="#vision">1 · The idea</a>
+  <a href="#features">2 · Features</a>
+  <a href="#verticals">3 · Firm types</a>
+  <h6>B · Engineering</h6>
+  <a href="#data">4 · Database</a>
+  <a href="#software">5 · Software design</a>
+  <h6>C · Design</h6>
+  <a href="#audit">6 · What feels clunky</a>
+  <a href="#system">7 · Design system</a>
+  <a href="#web">8 · Web mockups</a>
+  <a href="#mobile">9 · Mobile mockups</a>
+  <h6>D · Plan</h6>
+  <a href="#roadmap">10 · Roadmap</a>
+  <a href="#risks">11 · Risks</a>
+  <h6>E · Business</h6>
+  <a href="#hosting">12 · Hosting and cost</a>
+  <a href="#pricing">13 · Pricing</a>
+  <a href="#team">14 · Team and timeline</a>
+  <div class="theme" role="group" aria-label="Theme for mockups">
+    <button type="button" data-t="" aria-pressed="true">Auto</button>
+    <button type="button" data-t="light" aria-pressed="false">Light</button>
+    <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+  </div>
+</aside>
+
+<main>
+<details class="mnav"><summary>Contents</summary><div>
+  <a href="#summary">Summary and decisions</a><a href="#vision">1 · The idea</a><a href="#features">2 · Features</a><a href="#verticals">3 · Firm types</a>
+  <a href="#data">4 · Database</a><a href="#software">5 · Software design</a><a href="#audit">6 · What feels clunky</a><a href="#system">7 · Design system</a>
+  <a href="#web">8 · Web mockups</a><a href="#mobile">9 · Mobile mockups</a><a href="#roadmap">10 · Roadmap</a><a href="#risks">11 · Risks</a><a href="#hosting">12 · Hosting and cost</a><a href="#pricing">13 · Pricing</a><a href="#team">14 · Team and timeline</a>
+</div></details>
+
+<header class="hero">
+  <div class="eyebrow">Proposal · Draft for review</div>
+  <h1>From a task board to a firm workspace</h1>
+  <p class="lede">What it takes to turn Simple Task Management into one office system that CA firms, law firms and architecture practices can sign up for: features, database, software design and a cleaner, more premium interface.</p>
+  <div class="meta"><span><b>Today</b> three-person CA firm, one Windows PC</span><span><b>Target</b> many firms, any browser or phone</span><span><b>Read time</b> about 35 minutes; the summary takes 3</span></div>
+</header>
+
+<!-- ============ SUMMARY ============ -->
+<section id="summary">
+  <div class="part">Start here</div>
+  <h2>Summary and decisions</h2>
+  <div class="short"><span class="k">In short</span><p>Tasks, conversations, dates and files all belong to a client's piece of work. Make that piece of work (a <b>matter</b>) the centre of the product and the rest follows. Moving to a public product means a new database, a multi-firm foundation, and a redesigned interface. It does not mean rewriting what you have.</p></div>
+  <div class="sumgrid">
+    <div><span class="n">01 · PRODUCT</span><h4>One object holds everything</h4><p>Slack, Trello and a calendar each work alone. Firms lose time moving between them. A matter page with a board, a chat channel, a calendar and files in tabs is the product.</p></div>
+    <div><span class="n">02 · FEATURES</span><h4>Four phases, CA firms first</h4><p>Phase 1 is enough to sell to CA firms: clients, matters, custom stages, templates, roles, email invites. Chat, calendar and files follow. Time tracking and a client portal come last.</p></div>
+    <div><span class="n">03 · DATABASE</span><h4>Five tables become about thirty</h4><p>Every row gets a <code>firm_id</code>. People and firm membership are split. Stages replace the fixed three statuses. Chat, events, files and time are new.</p></div>
+    <div><span class="n">04 · SOFTWARE</span><h4>Same shape, stronger foundation</h4><p>Keep the single FastAPI app, plain SQL and the Preact client. Add Postgres, a background worker, email, file storage and proper roles. No microservices.</p></div>
+    <div><span class="n">05 · DESIGN</span><h4>Quieter, more consistent</h4><p>The board and its cards use too many borders, colours and pills. A new design system with one pattern per job fixes the screens past Home.</p></div>
+    <div><span class="n">06 · RISK</span><h4>Scope is the real danger</h4><p>Chat and calendar can each swallow a year. This plan keeps both deliberately small and tied to matters.</p></div>
+  </div>
+  <h3>Decisions I need from you</h3>
+  <div class="decide"><span class="k">Answer these before Phase 0 starts</span>
+    <ul class="qlist">
+      <li><span class="q">D1</span><span><b>One database for all firms, or one per firm?</b> <em>Depends on whether you sell self-hosting. If you do, one instance per firm; if you only host, shared Postgres. Costs are close. See sections 4 and 12.</em></span></li>
+      <li><span class="q">D2</span><span><b>Who do you sell to first?</b> <em>I assume CA firms (you know them), then law, then architecture.</em></span></li>
+      <li><span class="q">D3</span><span><b>Is built-in chat in scope, or do firms keep WhatsApp and Slack?</b> <em>I recommend matter-scoped chat only, in Phase 2.</em></span></li>
+      <li><span class="q">D4</span><span><b>Do clients log in?</b> <em>A simple "upload documents" link in Phase 2, a full portal in Phase 3.</em></span></li>
+      <li><span class="q">D5</span><span><b>Where will it be hosted, and do you need India-only data?</b> <em>I assume a Mumbai region.</em></span></li>
+      <li><span class="q">D6</span><span><b>Price per user per month, or per firm?</b> <em>I suggest per user, with a free tier and two paid tiers. See section 13.</em></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ VISION ============ -->
+<section id="vision">
+  <div class="part">Part A · Product</div>
+  <h2>1 · The idea</h2>
+  <div class="short"><span class="k">In short</span><p>Professional firms organise their day around clients and their ongoing work, not around loose tasks. The product should do the same.</p></div>
+  <div class="prose">
+    <p>Today a task stands alone: title, notes, date, people. That works for three colleagues. A firm with fifteen people asks different questions: what is outstanding for Patel Traders? Who last spoke to them? Which hearing is next week? Where is the signed engagement letter?</p>
+    <p>Each of those questions starts with a client or a case. So the central object becomes the <b>matter</b>: one piece of work for one client, such as "GST compliance FY 2026-27", "Sale deed review" or "Villa project, Phase 2". Every firm type uses a different word for it, so the word is a setting.</p>
+  </div>
+  <div class="hub" role="img" aria-label="Diagram: a matter at the centre connected to tasks, chat, calendar, files, time and people">
+    <svg viewBox="0 0 860 400">
+      <g stroke="var(--line)" stroke-width="1.5" fill="none">
+        <path d="M430 200 L150 70"/><path d="M430 200 L430 48"/><path d="M430 200 L710 70"/>
+        <path d="M430 200 L150 330"/><path d="M430 200 L430 352"/><path d="M430 200 L710 330"/>
+      </g>
+      <rect x="320" y="160" width="220" height="80" rx="16" fill="var(--accent)"/>
+      <text x="430" y="194" text-anchor="middle" font-size="12" letter-spacing="1.2" style="fill:var(--accent-ink)" opacity=".8">MATTER</text>
+      <text x="430" y="218" text-anchor="middle" font-size="17" font-weight="600" style="fill:var(--accent-ink)">GST compliance FY26-27</text>
+      <g font-size="14" font-weight="600">
+        <rect x="40" y="40" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="60" y="66">Tasks and boards</text><text x="60" y="87" class="m" font-size="12.5" font-weight="400">stages, checklists, review</text>
+        <rect x="320" y="10" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="340" y="36">Chat channel</text><text x="340" y="57" class="m" font-size="12.5" font-weight="400">threads, files, make a task</text>
+        <rect x="600" y="40" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="620" y="66">Calendar</text><text x="620" y="87" class="m" font-size="12.5" font-weight="400">deadlines, hearings, calls</text>
+        <rect x="40" y="298" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="60" y="324">Files and requests</text><text x="60" y="345" class="m" font-size="12.5" font-weight="400">versions, client uploads</text>
+        <rect x="320" y="328" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="340" y="354">Time and billing</text><text x="340" y="375" class="m" font-size="12.5" font-weight="400">timers, rates, hours by client</text>
+        <rect x="600" y="298" width="220" height="62" rx="12" fill="var(--surface)" stroke="var(--line)"/><text x="620" y="324">People and access</text><text x="620" y="345" class="m" font-size="12.5" font-weight="400">team, private matters, client</text>
+      </g>
+    </svg>
+  </div>
+  <div class="prose">
+    <h3 style="margin-top:28px">Why this beats three separate tools</h3>
+    <ul>
+      <li><b>A message becomes work in one click.</b> "Can someone reconcile ITC before 3?" turns into a task on the right matter, with the chat attached.</li>
+      <li><b>The calendar needs no data entry.</b> Task due dates and hearings appear on it automatically. It is a view, not another list to keep up to date.</li>
+      <li><b>History stays whole.</b> Your rule that every change is logged carries over. For a firm that handles compliance, "who changed this and when" is a selling point.</li>
+      <li><b>Nobody leaves for another app.</b> A person opens one tab and sees what is due, what was said and what was uploaded.</li>
+    </ul>
+    <h3 style="margin-top:28px">Where you fit among existing tools</h3>
+    <p>General tools (Slack, Asana, Trello, Google Calendar) do each part well but know nothing about clients or deadlines. Practice-management tools exist for accountants and for lawyers, and they tend to be heavy and priced for larger firms. The gap you can fill is a small, calm, all-in-one tool for firms of 3 to 30 people, with sensible defaults for each profession. Check current competitor pricing before settling yours; I have not verified it.</p>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features">
+  <div class="part">Part A · Product</div>
+  <h2>2 · Features to add</h2>
+  <div class="short"><span class="k">In short</span><p>About 60 features in 11 groups. Each has a phase. Phase 1 makes the product sellable; later phases make it hard to leave.</p></div>
+  <div class="filters" role="group" aria-label="Filter features by phase">
+    <span>Show</span>
+    <button type="button" data-f="all" aria-pressed="true">All phases</button>
+    <button type="button" data-f="1" aria-pressed="false">Phase 1 · Sellable</button>
+    <button type="button" data-f="2" aria-pressed="false">Phase 2 · Office hub</button>
+    <button type="button" data-f="3" aria-pressed="false">Phase 3 · Beyond</button>
+    <button type="button" data-f="0" aria-pressed="false">Already built</button>
+  </div>
+
+  <div class="fg"><h3>Workspace and access</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="1"><td>Firm sign-up</td><td class="wrap1">A firm creates its own workspace, picks a firm type, and gets starter stages and templates.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Email invites and login</td><td class="wrap1">Invite by email link. People sign in with email and password, with password reset by email. Replaces usernames and shared temporary passwords.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Roles</td><td class="wrap1">Owner, Admin, Member, Limited member, Guest. Replaces the single <code>is_admin</code> flag.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="2"><td>Teams</td><td class="wrap1">Groups such as Audit, Tax or Litigation. Assign to a team, filter by team, give a team access to a matter.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Private matters</td><td class="wrap1">A matter only named people can see, with an access list. Needed for law firms' conflict walls and for sensitive CA work.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Google and Microsoft sign-in, two-step login</td><td class="wrap1">One-click sign-in and an authenticator app for owners and admins.</td><td><span class="ph3">P3</span></td></tr>
+    <tr data-p="0"><td>Light and dark theme, 30-day sessions</td><td class="wrap1">Already in the app.</td><td><span class="ph0">Built</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Clients and matters</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="1"><td>Client directory</td><td class="wrap1">One record per client with contacts, notes and custom fields (PAN, GSTIN, case number, plot number).</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Matters under a client</td><td class="wrap1">Each client has several matters: a year of GST, an audit, a notice reply. Each has an owner, status and dates.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Matter templates</td><td class="wrap1">Pick "Monthly GST" and the matter arrives with its stages, tasks and due dates already set.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Client overview page</td><td class="wrap1">Everything open for a client on one screen: matters, next dates, recent activity.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="2"><td>Custom fields</td><td class="wrap1">Firms add their own fields to clients and matters without a developer.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Conflict check</td><td class="wrap1">Before opening a matter, search existing clients and opposing parties. Law firms expect this.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Tasks and boards</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="0"><td>Assignees, due dates, repeats, history</td><td class="wrap1">Multiple assignees, weekly to yearly repeats, and a full change log. Keep all of it.</td><td><span class="ph0">Built</span></td></tr>
+    <tr data-p="1"><td>Custom stages</td><td class="wrap1">Each board defines its own columns (Collect, Prepare, Review, File) instead of To do, Doing, Done. One stage is marked as "done".</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Subtasks and checklists</td><td class="wrap1">Break a return into steps. Progress shows on the card.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Reviewer step</td><td class="wrap1">A task can name a reviewer. The preparer hands it over and the reviewer approves or sends it back. This maker-and-checker habit is common in all three professions.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>List and table views</td><td class="wrap1">Same tasks as a sortable list, with saved filters such as "mine, this week".</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Priority and labels</td><td class="wrap1">Simple, optional, never required.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="2"><td>Bulk actions</td><td class="wrap1">Select twenty tasks, reassign or reschedule at once. Used heavily when a deadline moves for everyone.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Richer repeats</td><td class="wrap1">"20th of every month", "15 Jun, Sep, Dec, Mar", "every second Friday".</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Timeline view and dependencies</td><td class="wrap1">Gantt-style planning for architecture projects and long audits.</td><td><span class="ph3">P3</span></td></tr>
+    <tr data-p="3"><td>Create a task from email</td><td class="wrap1">Forward an email to a matter address and it becomes a task with attachments.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Messaging</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="2"><td>Matter channels</td><td class="wrap1">Every matter gets a channel automatically. Tasks and chat sit in the same place.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Team channels and direct messages</td><td class="wrap1">General, team rooms and one-to-one messages.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Threads and mentions</td><td class="wrap1">Replies stay grouped. @name sends an alert.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Make a task from a message</td><td class="wrap1">The signature move. A message becomes a task with a link back to the conversation.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Files, reactions, unread markers</td><td class="wrap1">Share a file in chat and it is also saved to the matter's files.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="0"><td>Task comments and live updates</td><td class="wrap1">Comments on a task and the live-refresh connection already exist.</td><td><span class="ph0">Built</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Calendar</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="2"><td>Unified calendar</td><td class="wrap1">Day, week, month and agenda. Task due dates, meetings, hearings and leave in one place, filtered by layer, person or matter.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Events</td><td class="wrap1">Meetings, hearings, site visits and calls, with attendees, place and reminders. A hearing carries court and case number.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Drag to reschedule</td><td class="wrap1">Drag a task or event to a new day.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Calendar feed (ICS)</td><td class="wrap1">A private link each person adds to Google or Apple Calendar. Cheap to build and covers most needs.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Leave and availability</td><td class="wrap1">See who is out before assigning work.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Two-way Google and Outlook sync</td><td class="wrap1">Edits on either side update the other. Real work to keep reliable, so it comes later.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Documents</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="2"><td>Files on matters and tasks</td><td class="wrap1">Upload, preview PDFs and images, folders, and versions when a file is replaced.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Document requests</td><td class="wrap1">Send a client a checklist ("bank statement, purchase register, Form 26AS") with an upload link. No client login needed. High value for CA firms.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Retention rules and sign-off</td><td class="wrap1">Keep or delete files after N years. Mark a document as approved.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Notifications, search and reports</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="0"><td>In-app inbox, desktop alerts, Web Push</td><td class="wrap1">Already built.</td><td><span class="ph0">Built</span></td></tr>
+    <tr data-p="1"><td>Email notifications and daily digest</td><td class="wrap1">A morning email with what is due. Many staff live in email, so this matters.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="2"><td>Per-matter mute, quiet hours</td><td class="wrap1">Control the noise as firms grow.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Global search and command bar</td><td class="wrap1">Press ⌘K to find a client, task, message or file, or to jump anywhere.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="2"><td>Workload and overdue reports</td><td class="wrap1">Open tasks per person, overdue by client, average days to file.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>WhatsApp reminders</td><td class="wrap1">Deadline reminders to staff or clients on WhatsApp. Useful in India, but needs a WhatsApp Business provider and per-message fees.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Time, billing and client portal</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="3"><td>Timers and time entries</td><td class="wrap1">Start a timer on a task or log hours by hand. Mark billable or not.</td><td><span class="ph3">P3</span></td></tr>
+    <tr data-p="3"><td>Timesheets and rates</td><td class="wrap1">Weekly view per person, hourly rates, hours by client and matter.</td><td><span class="ph3">P3</span></td></tr>
+    <tr data-p="3"><td>Invoice export</td><td class="wrap1">Export billable hours to the firm's accounting tool. A full invoicing system is out of scope.</td><td><span class="ph3">P3</span></td></tr>
+    <tr data-p="3"><td>Client portal</td><td class="wrap1">A guest sees only the tasks and files shared with them, can upload, and can approve.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+
+  <div class="fg"><h3>Platform and business</h3><div class="tw"><table><thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead><tbody>
+    <tr data-p="1"><td>Import from CSV</td><td class="wrap1">Bring in clients and tasks from a spreadsheet. A new firm will not start from nothing.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Plans, seats and payments</td><td class="wrap1">Free trial, paid plans, card or UPI through Razorpay or Stripe.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="1"><td>Export and delete my data</td><td class="wrap1">An owner can download everything and close the workspace. Builds trust and supports privacy law.</td><td><span class="ph1">P1</span></td></tr>
+    <tr data-p="0"><td>JSON API</td><td class="wrap1">Exists. It gets API tokens and versioning in Phase 2.</td><td><span class="ph0">Built</span></td></tr>
+    <tr data-p="2"><td>Audit log for admins</td><td class="wrap1">Sign-ins, role changes, exports, deletions.</td><td><span class="ph2">P2</span></td></tr>
+    <tr data-p="3"><td>Webhooks and integrations</td><td class="wrap1">Notify other tools when something changes. Zapier-style connections.</td><td><span class="ph3">P3</span></td></tr>
+  </tbody></table></div></div>
+</section>
+
+<!-- ============ VERTICALS ============ -->
+<section id="verticals">
+  <div class="part">Part A · Product</div>
+  <h2>3 · One product, three kinds of firm</h2>
+  <div class="short"><span class="k">In short</span><p>Do not build three products. Build one engine and ship each profession as a starter pack of words, stages, templates and fields. Choosing a firm type at sign-up loads the pack.</p></div>
+  <div class="tw"><table><thead><tr><th>Concept</th><th>CA firm</th><th>Law firm</th><th>Architecture practice</th></tr></thead><tbody>
+    <tr><td>Client</td><td class="wrap1">Company or individual, with PAN and GSTIN</td><td class="wrap1">Person or company, with conflict check</td><td class="wrap1">Owner or developer</td></tr>
+    <tr><td>Matter is called</td><td class="wrap1">Engagement</td><td class="wrap1">Matter or case</td><td class="wrap1">Project</td></tr>
+    <tr><td>Typical stages</td><td class="wrap1">Collect data, Prepare, Review, File</td><td class="wrap1">Intake, Draft, Partner review, Client approval, Filed</td><td class="wrap1">Concept, Schematic, Design development, Tender, Construction</td></tr>
+    <tr><td>Special dates</td><td class="wrap1">GST, TDS, advance tax and ITR due dates</td><td class="wrap1">Hearings, limitation dates, filing deadlines</td><td class="wrap1">Site visits, authority submissions, milestone payments</td></tr>
+    <tr><td>Recurring work</td><td class="wrap1">Monthly, quarterly and yearly compliance for every client</td><td class="wrap1">Rare. Mostly one-off matters</td><td class="wrap1">Rare. Phase-based</td></tr>
+    <tr><td>Extra fields</td><td class="wrap1">PAN, GSTIN, financial year</td><td class="wrap1">Court, case number, opposing party</td><td class="wrap1">Plot number, authority, drawing revision</td></tr>
+    <tr><td>Biggest need</td><td class="wrap1">Never miss a deadline; chase client documents</td><td class="wrap1">Confidentiality walls; billable time</td><td class="wrap1">Drawing and RFI tracking; share with consultants</td></tr>
+    <tr><td>Guests</td><td class="wrap1">Clients upload documents</td><td class="wrap1">Clients and counsel</td><td class="wrap1">Consultants, contractors, owners</td></tr>
+  </tbody></table></div>
+  <div class="prose">
+    <h3 style="margin-top:28px">How the packs work</h3>
+    <ul>
+      <li><b>Vocabulary.</b> A setting on the firm renames "matter" to "engagement", "case" or "project" everywhere, including the sidebar and emails.</li>
+      <li><b>Templates.</b> A pack is data: stages, tasks with due dates relative to the matter, repeat rules and custom fields. Adding a profession means writing data, not code.</li>
+      <li><b>Statutory dates.</b> Ship compliance dates as editable templates and say plainly that the firm must confirm them each year. Do not promise they are current. A wrong date in a compliance tool is a liability you do not want.</li>
+      <li><b>Order.</b> CA first, because the app already fits. Law adds private matters, hearings and time tracking, so it comes after Phase 2 and 3. Architecture adds drawing registers and guest consultants and comes last.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section id="data">
+  <div class="part">Part B · Engineering</div>
+  <h2>4 · Database design</h2>
+  <div class="short"><span class="k">In short</span><p>Add a firm to every row, separate a person from their membership of a firm, replace fixed statuses with stages, and add tables for clients, matters, chat, events, files and time. Keep the habit that every change writes a history row in the same transaction.</p></div>
+
+  <h3>The shape</h3>
+  <div class="tree">
+    <div class="lv"><span class="l">Tenant</span><span class="chip2 k">firms</span><span class="mut">→</span><span class="chip2">memberships</span><span class="chip2">teams</span><span class="chip2">invitations</span></div>
+    <div class="lv"><span class="l">Who for</span><span class="chip2 k">clients</span><span class="mut">→</span><span class="chip2 k">matters</span><span class="mut">→ everything below</span></div>
+    <div class="lv"><span class="l">Work</span><span class="chip2">boards</span><span class="chip2">stages</span><span class="chip2">tasks</span><span class="chip2">checklist_items</span><span class="chip2">labels</span></div>
+    <div class="lv"><span class="l">Talk</span><span class="chip2">channels</span><span class="chip2">messages</span><span class="chip2">comments</span><span class="chip2">reactions</span></div>
+    <div class="lv"><span class="l">Dates</span><span class="chip2">events</span><span class="chip2">event_attendees</span><span class="mut">(task due dates appear automatically)</span></div>
+    <div class="lv"><span class="l">Files</span><span class="chip2">files</span><span class="chip2">file_requests</span><span class="l" style="margin-left:12px">Time</span><span class="chip2">time_entries</span></div>
+    <div class="lv"><span class="l">Cross-cutting</span><span class="chip2">activity</span><span class="chip2">notifications</span><span class="chip2">audit_log</span><span class="chip2">jobs</span><span class="chip2">subscriptions</span></div>
+  </div>
+
+  <h3>Six rules the schema follows</h3>
+  <div class="prose"><ol>
+    <li><b>Every table has <code>firm_id</code>, and every query filters on it.</b> The store layer takes a context object (firm, user, role) so a function cannot run without one. Postgres row-level security backs this up in case a query forgets.</li>
+    <li><b>A person is not a membership.</b> <code>users</code> is a global identity keyed by email. <code>memberships</code> says "this person is an Admin at this firm". An outside consultant or a freelancer can belong to several firms with one login.</li>
+    <li><b>Status becomes a stage, with a meaning.</b> Each stage has a kind (<code>open</code>, <code>active</code>, <code>done</code>). Your repeat logic and "done in the last 14 days" still work, because they look at the kind, not the name.</li>
+    <li><b>The calendar adds no copy of task dates.</b> It reads tasks and events together. A date is stored once.</li>
+    <li><b>History stays one list.</b> <code>updates</code> becomes <code>activity</code>, a single log keyed by entity, written in the same transaction as the change.</li>
+    <li><b>Nothing is hard-deleted.</b> People, clients and matters are archived. Files and messages are soft-deleted. The firm's timezone replaces the fixed IST.</li>
+  </ol></div>
+
+  <h3>Tables, by area</h3>
+  <p class="mut" style="margin-top:6px"><span class="tag new">new</span> does not exist today. <span class="tag chg">changed</span> exists and gains or loses columns. <span class="tag same">same</span> carries over. The list shows the important columns, not every one.</p>
+
+  <h4 style="margin-top:26px">Firms and people</h4>
+  <div class="tgrid">
+    <div class="t"><h4>firms <span class="tag new">new</span></h4><p>One row per customer. Holds the settings that make each profession feel native.</p><code>id, name, slug, firm_type, timezone, vocabulary_json, plan, trial_ends_at, created_at</code></div>
+    <div class="t"><h4>users <span class="tag chg">changed</span></h4><p>A global login. Username becomes email. <code>is_admin</code> moves to memberships.</p><code>id, email, name, password_hash, google_id, totp_secret, theme, created_at</code></div>
+    <div class="t"><h4>memberships <span class="tag new">new</span></h4><p>A person's place in a firm, with their role and status.</p><code>firm_id, user_id, role (owner|admin|member|limited|guest), status (active|invited|removed), title, joined_at</code></div>
+    <div class="t"><h4>teams, team_members <span class="tag new">new</span></h4><p>Groups used for assignment and access.</p><code>teams(id, firm_id, name) · team_members(team_id, user_id)</code></div>
+    <div class="t"><h4>invitations <span class="tag new">new</span></h4><p>Replaces temporary passwords.</p><code>id, firm_id, email, role, token_hash, invited_by, expires_at, accepted_at</code></div>
+    <div class="t"><h4>sessions <span class="tag chg">changed</span></h4><p>Adds the firm a person is currently working in.</p><code>token, user_id, active_firm_id, csrf_token, expires_at</code></div>
+  </div>
+
+  <h4 style="margin-top:26px">Clients and matters</h4>
+  <div class="tgrid">
+    <div class="t"><h4>clients <span class="tag new">new</span></h4><p>The customer of the firm. Custom fields hold PAN, GSTIN and similar.</p><code>id, firm_id, name, kind, email, phone, notes, custom_fields (jsonb), archived_at</code></div>
+    <div class="t"><h4>contacts <span class="tag new">new</span></h4><p>People at the client. One can later become a portal guest.</p><code>id, client_id, name, email, phone, user_id (nullable)</code></div>
+    <div class="t"><h4>matters <span class="tag new">new</span></h4><p>The centre of the product. Visibility controls who may see it.</p><code>id, firm_id, client_id, name, template_id, owner_id, status, visibility (firm|team|private), starts_on, ends_on, custom_fields</code></div>
+    <div class="t"><h4>matter_members <span class="tag new">new</span></h4><p>The access list for private matters and the team that works on any matter.</p><code>matter_id, user_id, role (lead|member|viewer)</code></div>
+    <div class="t"><h4>matter_templates <span class="tag new">new</span></h4><p>A starter pack: stages, tasks with relative due dates, repeat rules.</p><code>id, firm_id (null = built-in), name, firm_type, definition (jsonb)</code></div>
+    <div class="t"><h4>custom_field_defs <span class="tag new">new</span></h4><p>Lets a firm add fields to clients and matters.</p><code>id, firm_id, entity, key, label, type, options</code></div>
+  </div>
+
+  <h4 style="margin-top:26px">Work</h4>
+  <div class="tgrid">
+    <div class="t"><h4>boards <span class="tag new">new</span></h4><p>A matter has a board. A firm can also have personal or team boards.</p><code>id, firm_id, matter_id (nullable), name</code></div>
+    <div class="t"><h4>stages <span class="tag new">new</span></h4><p>Columns. <code>kind</code> keeps repeat and completion logic working.</p><code>id, board_id, name, position, kind (open|active|done)</code></div>
+    <div class="t"><h4>tasks <span class="tag chg">changed</span></h4><p>Gains a firm, a matter, a stage in place of the status text, subtasks, priority, a reviewer and richer dates.</p><code>+ firm_id, matter_id, board_id, stage_id, parent_task_id, priority, start_date, due_time, estimate_min, reviewer_id, completed_by · − status</code></div>
+    <div class="t"><h4>task_assignees <span class="tag same">same</span></h4><p>Unchanged apart from carrying firm_id for isolation.</p><code>task_id, user_id, added_at</code></div>
+    <div class="t"><h4>checklist_items <span class="tag new">new</span></h4><p>Simple steps inside a task.</p><code>id, task_id, text, done_by, done_at, position</code></div>
+    <div class="t"><h4>labels, task_labels <span class="tag new">new</span></h4><p>Optional tags.</p><code>labels(id, firm_id, name, colour) · task_labels(task_id, label_id)</code></div>
+    <div class="t"><h4>recurrence <span class="tag chg">changed</span></h4><p>The <code>repeat</code> enum becomes a rule so "20th of every month" and "15 Jun, Sep, Dec, Mar" work.</p><code>freq, interval, by_month_day, by_month_list, series_id, prev_task_id</code></div>
+  </div>
+
+  <h4 style="margin-top:26px">Talk, dates, files, time</h4>
+  <div class="tgrid">
+    <div class="t"><h4>channels <span class="tag new">new</span></h4><p>One per matter, plus team, group and direct-message channels.</p><code>id, firm_id, kind (matter|team|group|dm), matter_id, name, is_private</code></div>
+    <div class="t"><h4>channel_members <span class="tag new">new</span></h4><p>Who is in a channel and what they have read.</p><code>channel_id, user_id, last_read_message_id, muted</code></div>
+    <div class="t"><h4>messages <span class="tag new">new</span></h4><p>Chat. A message can start a thread and can become a task.</p><code>id, channel_id, parent_id, author_id, body, task_id (nullable), edited_at, deleted_at, created_at</code></div>
+    <div class="t"><h4>comments <span class="tag chg">changed</span></h4><p>Task comments, split out of <code>updates</code> so history and conversation are separate.</p><code>id, task_id, author_id, body, created_at, edited_at</code></div>
+    <div class="t"><h4>mentions, reactions <span class="tag new">new</span></h4><p>Drive alerts and quick replies.</p><code>mentions(source_type, source_id, user_id) · reactions(message_id, user_id, emoji)</code></div>
+    <div class="t"><h4>events <span class="tag new">new</span></h4><p>Meetings, hearings, site visits, leave. A hearing adds court and case number in its fields.</p><code>id, firm_id, matter_id, kind, title, starts_at, ends_at, all_day, location, rrule, fields (jsonb), external_id</code></div>
+    <div class="t"><h4>event_attendees <span class="tag new">new</span></h4><p>People, or contacts, invited to an event.</p><code>event_id, user_id | contact_id, rsvp</code></div>
+    <div class="t"><h4>files <span class="tag new">new</span></h4><p>Metadata only. The bytes live in object storage.</p><code>id, firm_id, matter_id, task_id, folder_id, name, mime, size, storage_key, sha256, version, replaces_id, uploaded_by, deleted_at</code></div>
+    <div class="t"><h4>file_requests <span class="tag new">new</span></h4><p>A checklist sent to a client with an upload link.</p><code>id, matter_id, contact_id, token_hash, items (jsonb), due_on, status</code></div>
+    <div class="t"><h4>time_entries <span class="tag new">new</span></h4><p>Hours against a matter or task.</p><code>id, firm_id, user_id, matter_id, task_id, started_at, minutes, billable, rate, note, invoiced_at</code></div>
+  </div>
+
+  <h4 style="margin-top:26px">Cross-cutting</h4>
+  <div class="tgrid">
+    <div class="t"><h4>activity <span class="tag chg">changed</span></h4><p>The old <code>updates</code> event rows, generalised to any entity. Still written in the same transaction as the change.</p><code>id, firm_id, actor_id, entity_type, entity_id, matter_id, verb, data (jsonb), created_at</code></div>
+    <div class="t"><h4>notifications, push_subscriptions <span class="tag chg">changed</span></h4><p>Exist today. Add an email channel, digest settings and per-matter mute.</p><code>+ channel, digest_at, quiet_from, quiet_to</code></div>
+    <div class="t"><h4>audit_log <span class="tag new">new</span></h4><p>Security events only: sign-ins, role changes, exports. Kept apart from activity.</p><code>id, firm_id, actor_id, action, ip, detail, created_at</code></div>
+    <div class="t"><h4>jobs <span class="tag new">new</span></h4><p>The work queue for emails, reminders and repeats. A Postgres table, so no extra service.</p><code>id, kind, payload, run_at, attempts, locked_at, done_at</code></div>
+    <div class="t"><h4>subscriptions <span class="tag new">new</span></h4><p>What a firm pays for.</p><code>firm_id, provider, customer_id, plan, seats, status, renews_on</code></div>
+    <div class="t"><h4>api_tokens, webhooks <span class="tag new">new</span></h4><p>For integrations, later.</p><code>api_tokens(id, firm_id, user_id, hash, scope) · webhooks(id, firm_id, url, events)</code></div>
+  </div>
+
+  <h3>What a task looks like after the change</h3>
+<pre>CREATE TABLE tasks (
+    id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    firm_id       BIGINT NOT NULL REFERENCES firms (id),
+    matter_id     BIGINT REFERENCES matters (id),
+    board_id      BIGINT REFERENCES boards (id),
+    stage_id      BIGINT NOT NULL REFERENCES stages (id),
+    parent_id     BIGINT REFERENCES tasks (id) ON DELETE CASCADE,   -- subtasks
+    title         TEXT   NOT NULL,
+    notes         TEXT   NOT NULL DEFAULT '',
+    priority      SMALLINT NOT NULL DEFAULT 0,
+    start_date    DATE,
+    due_date      DATE   NOT NULL,
+    due_time      TIME,                                             -- optional
+    reviewer_id   BIGINT REFERENCES users (id),
+    estimate_min  INTEGER,
+    series_id     BIGINT, prev_task_id BIGINT UNIQUE REFERENCES tasks (id),
+    created_by    BIGINT REFERENCES users (id),
+    created_at    TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL, done_at TIMESTAMPTZ
+);
+CREATE INDEX tasks_firm_due   ON tasks (firm_id, due_date) WHERE done_at IS NULL;
+CREATE INDEX tasks_matter     ON tasks (matter_id, stage_id);
+
+-- Belt and braces: the database refuses cross-firm reads even if a query forgets the filter.
+ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
+CREATE POLICY firm_isolation ON tasks
+    USING (firm_id = current_setting('app.firm_id')::bigint);</pre>
+
+  <h3>Moving your own firm's data across</h3>
+  <p class="prose" style="margin-top:8px">Your current database becomes the first workspace. A one-off script creates a firm, turns each user into a user plus membership (the admin becomes Owner), turns the three statuses into three default stages, and copies tasks, comments and history across. Because this is the only existing data, the move is a single run that you can rehearse against a copy.</p>
+
+  <div class="decide"><span class="k">Decision D1 · One database or one per firm</span>
+    <div class="cmp">
+      <div class="pick"><h4>Shared Postgres <span>If you only host</span></h4><ul><li>One schema to migrate, one backup to run.</li><li>Search, live updates and row-level security come built in.</li><li>Needs the firm filter everywhere, enforced by tests and by Postgres.</li><li>Moves you off SQLite, which is the one real break from today.</li></ul></div>
+      <div class="pick"><h4>One instance per firm <span>If you sell self-hosting</span></h4><ul><li>Closest to today. Strong isolation and trivial export, delete and restore.</li><li>The hosted and self-hosted editions are the same program.</li><li>Every migration runs once per firm, so you need a control plane to roll them out.</li><li>About 15 to 20 percent dearer to run at 1,000 firms. Section 12 has the numbers.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOFTWARE ============ -->
+<section id="software">
+  <div class="part">Part B · Engineering</div>
+  <h2>5 · Software design</h2>
+  <div class="short"><span class="k">In short</span><p>Your current rules still hold: one app, plain SQL in one file, one JSON API, the server owns the rules. What changes is who runs it. Until now that was the firm's PC. Now it is you, for many firms, so the foundation needs to be sturdier.</p></div>
+
+  <h3>The architecture</h3>
+  <div class="stack">
+    <div class="layer"><b>People</b><div class="boxes"><div class="bx">Web app<small>Preact, one responsive client</small></div><div class="bx">Phone<small>same app as a PWA, native shell later</small></div><div class="bx new">Client upload links<small>no login</small></div></div></div>
+    <div class="layer"><b>Edge</b><div class="boxes"><div class="bx new">CDN and TLS<small>static files, DDoS shield</small></div></div></div>
+    <div class="layer"><b>App</b><div class="boxes"><div class="bx keep">FastAPI web process<small>pages, JSON API, live updates</small></div><div class="bx new">Worker process<small>same code, runs the jobs table</small></div></div></div>
+    <div class="layer"><b>Data</b><div class="boxes"><div class="bx new">Postgres<small>all tables, search, queue, live-update signal</small></div><div class="bx new">Object storage<small>files, via signed upload</small></div></div></div>
+    <div class="layer"><b>Outside</b><div class="boxes"><div class="bx new">Email provider</div><div class="bx keep">Web Push</div><div class="bx new">Payments</div><div class="bx new">Error tracking</div><div class="bx new">Calendar sync (P3)</div></div></div>
+  </div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">Green is new. Grey is unchanged. Two processes from one codebase, one database, one bucket. There is no Redis, Kubernetes or message broker.</p>
+
+  <h3>What stays, what changes</h3>
+  <div class="tw"><table><thead><tr><th>Area</th><th>Today</th><th>Proposed</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Database</td><td class="wrap1">SQLite file on the firm's PC</td><td class="wrap1">Managed Postgres with point-in-time backups</td><td class="wrap1">Many firms writing at once, full-text search, row-level security, a built-in signal for live updates.</td></tr>
+    <tr><td>Tenancy</td><td class="wrap1">None. One firm</td><td class="wrap1">A <code>Ctx</code> (firm, user, role) passed to every <code>store</code> function</td><td class="wrap1">A function that cannot run without a firm cannot leak across firms.</td></tr>
+    <tr><td>Permissions</td><td class="wrap1"><code>is_admin</code> flag</td><td class="wrap1">One <code>can(ctx, action, matter)</code> function</td><td class="wrap1">One place to read and test every rule. See the matrix below.</td></tr>
+    <tr><td>Sign-in</td><td class="wrap1">Username and password</td><td class="wrap1">Email and password, reset by email, Google, authenticator app for admins, magic link for guests</td><td class="wrap1">Outside firms cannot manage shared passwords.</td></tr>
+    <tr><td>Live updates</td><td class="wrap1">In-process Server-Sent Events hub</td><td class="wrap1">Same SSE to the browser, fed by Postgres <code>LISTEN/NOTIFY</code> and scoped to a firm</td><td class="wrap1">Works across more than one web process. Keeps your "one connection says something changed" design.</td></tr>
+    <tr><td>Background work</td><td class="wrap1">A nightly backup loop</td><td class="wrap1">A worker reading a <code>jobs</code> table with <code>SKIP LOCKED</code></td><td class="wrap1">Emails, digests, reminders, repeat creation, calendar sync. No extra queue to run.</td></tr>
+    <tr><td>Email</td><td class="wrap1">None</td><td class="wrap1">A transactional email service</td><td class="wrap1">Invites, resets, digests. Required for any public product.</td></tr>
+    <tr><td>Files</td><td class="wrap1">None</td><td class="wrap1">S3-compatible storage, direct signed uploads, virus scan, size limits</td><td class="wrap1">Large files never pass through the app.</td></tr>
+    <tr><td>Search</td><td class="wrap1">Title match</td><td class="wrap1">Postgres full-text search, trigram matching for names</td><td class="wrap1">Good enough up to a very large firm. No search server.</td></tr>
+    <tr><td>Client code</td><td class="wrap1">One Preact bundle</td><td class="wrap1">Still Preact, split by area (Home, Matter, Messages, Calendar, Settings) on a shared component kit</td><td class="wrap1">Keeps first load fast and the UI consistent.</td></tr>
+    <tr><td>Dates</td><td class="wrap1">"Today" fixed to IST from an injected clock</td><td class="wrap1">Same injected clock, timezone read from the firm</td><td class="wrap1">Keeps your best testing habit. Removes the hard-coded zone.</td></tr>
+    <tr><td>Hosting</td><td class="wrap1">One Windows PC, Tailscale</td><td class="wrap1">Containers on a managed host in a Mumbai region; web, worker, Postgres, bucket</td><td class="wrap1">Public access, uptime, and data held in India (decision D5).</td></tr>
+    <tr><td>Operations</td><td class="wrap1">Logs and manual updates</td><td class="wrap1">Error tracking, uptime checks, automated deploys, per-firm rate limits</td><td class="wrap1">You can no longer walk over to the PC.</td></tr>
+    <tr><td>Tests</td><td class="wrap1">pytest with a fixed clock</td><td class="wrap1">Same, plus a test that calls every endpoint as a user from another firm and expects nothing back</td><td class="wrap1">The worst bug a multi-firm product can have is a leak.</td></tr>
+    <tr><td>SQL and rules</td><td class="wrap1">SQL only in <code>store.py</code>, routes call it</td><td class="wrap1">Unchanged. <code>store.py</code> splits into one module per area</td><td class="wrap1">It is your best decision. Keep it.</td></tr>
+  </tbody></table></div>
+
+  <h3>Roles and what each can do</h3>
+  <div class="tw"><table><thead><tr><th>Capability</th><th>Owner</th><th>Admin</th><th>Member</th><th>Limited</th><th>Guest</th></tr></thead><tbody>
+    <tr><td>Billing and delete workspace</td><td>Yes</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+    <tr><td>Invite people, change roles</td><td>Yes</td><td>Yes</td><td>–</td><td>–</td><td>–</td></tr>
+    <tr><td>Create clients and matters</td><td>Yes</td><td>Yes</td><td>Yes</td><td>–</td><td>–</td></tr>
+    <tr><td>See all firm matters</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Only theirs</td><td>Only shared</td></tr>
+    <tr><td>See private matters</td><td>If on list</td><td>If on list</td><td>If on list</td><td>If on list</td><td>–</td></tr>
+    <tr><td>Create and edit tasks</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Assigned to them</td><td>Shared tasks</td></tr>
+    <tr><td>Chat and files</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Their matters</td><td>Shared files only</td></tr>
+    <tr><td>Reports and time rates</td><td>Yes</td><td>Yes</td><td>Own time</td><td>Own time</td><td>–</td></tr>
+  </tbody></table></div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">Your current rule is "anyone can edit any task". That stays true for Members on firm-visible matters. Private matters and Limited members are the only places the rule tightens.</p>
+
+  <h3>API and code organisation</h3>
+  <div class="prose"><ul>
+    <li><b>Version the API</b> as <code>/api/v1</code>, use cursor pagination on lists, and accept an idempotency key on creates so a flaky phone connection cannot make duplicates.</li>
+    <li><b>Keep the rule</b> that HTML and JSON go through the same <code>store</code> functions. A new rule is written once.</li>
+    <li><b>Split <code>store.py</code></b> into <code>store/tasks.py</code>, <code>store/matters.py</code>, <code>store/chat.py</code> and so on, each with a docstring and each taking a <code>Ctx</code>. SQL still lives only here.</li>
+    <li><b>Mutations still return 204</b> with a change signal. For chat the signal also carries the new message so the screen updates without a second request.</li>
+  </ul></div>
+
+  <h3>Security and privacy</h3>
+  <div class="prose"><ul>
+    <li><b>Confidentiality is the product.</b> Law and CA firms hold privileged and tax data. Encrypt in transit and at rest, back up daily with a tested restore, and make firm isolation a headline test.</li>
+    <li><b>Privacy law.</b> India's Digital Personal Data Protection Act applies once you hold personal data for customers. Take advice from a lawyer on your role as processor, breach notice, and where data is stored. I am not giving legal advice here.</li>
+    <li><b>Customer controls.</b> Export everything, delete everything, and an admin-visible audit log. These are cheap now and expensive to add later.</li>
+    <li><b>Hardening.</b> Login throttling (exists), two-step login for admins, signed download links that expire, upload type checks, and rate limits per firm.</li>
+  </ul></div>
+  <div class="decide"><span class="k">Update your philosophy doc</span><p>"Keep it clean and simple" still applies. "The firm has no IT person" becomes "I am the IT person for every firm". Add a line to <code>docs/philosophy.md</code> that new services need a reason a customer would feel, which already guards against sprawl. The Windows PC deploy scripts become an optional self-hosted edition or are retired.</p></div>
+</section>
+
+<!-- ============ AUDIT ============ -->
+<section id="audit">
+  <div class="part">Part C · Design</div>
+  <h2>6 · Why it feels clunky today</h2>
+  <div class="short"><span class="k">In short</span><p>Home works because it was designed as a whole. The other screens were assembled from the same default controls, so they look like forms. The fix is a small set of patterns used everywhere, not more polish on each screen.</p></div>
+  <div class="before-after">
+    <div><h4>Board and cards</h4><ul>
+      <li>Every task appears twice: once in the Overdue, Today or Next 3 days strip and again in its column.</li>
+      <li>Four cards are filled amber because they are due today. When most cards are highlighted, none stands out.</li>
+      <li>Cards stack a date chip, a repeat chip, initials and a comment count. That is a lot of small coloured pills.</li>
+      <li>Columns stretch to the bottom of the screen with empty space.</li>
+    </ul></div>
+    <div><h4>Task drawer</h4><ul>
+      <li>The right side is a stack of full-width form controls with borders: a segmented button, a native date picker, a dropdown. It reads as a form, not a document.</li>
+      <li>Notes sit in a bordered text box. History lines are small grey text that blends into comments.</li>
+      <li>"Delete task" is a loose red link and the task number floats away from the title.</li>
+      <li>Half the panel is empty.</li>
+    </ul></div>
+    <div><h4>People dialog</h4><ul>
+      <li>Each person has a row of three outlined buttons. Three people means nine buttons.</li>
+      <li>A temporary password appears in a banner that disappears.</li>
+      <li>The Done button sits alone under the form.</li>
+      <li>Settings are in a modal when they deserve a page.</li>
+    </ul></div>
+    <div><h4>Phone</h4><ul>
+      <li>The "Me" screen repeats the title twice and boxes every group in an outlined card.</li>
+      <li>System fonts and 14px text with little size contrast between levels.</li>
+      <li>Strong outlines on every control make it look like a prototype, not a product.</li>
+    </ul></div>
+  </div>
+  <h3>The common causes</h3>
+  <div class="shots">
+    <div class="shot"><b>Borders everywhere</b><span>Inputs, cards, buttons and chips all have the same outline. Spacing and soft tints should separate things instead.</span></div>
+    <div class="shot"><b>Colour without meaning</b><span>Green, beige, amber, red and blue all appear at similar strength. Only overdue and the single accent should be loud.</span></div>
+    <div class="shot"><b>No type scale</b><span>One system font, one weight for headings. Uppercase tracked labels are used for too many things.</span></div>
+    <div class="shot"><b>Mixed shapes</b><span>Radii of 6, 12, 14 and full pill appear together without a rule.</span></div>
+    <div class="shot"><b>Modals for pages</b><span>Anything with more than a few fields should be a page or a drawer, not a centred dialog.</span></div>
+    <div class="shot"><b>One screen only</b><span>The app has one real page. A workspace needs a consistent frame for many.</span></div>
+  </div>
+</section>
+
+<!-- ============ SYSTEM ============ -->
+<section id="system">
+  <div class="part">Part C · Design</div>
+  <h2>7 · A cleaner, more premium design system</h2>
+  <div class="short"><span class="k">In short</span><p>Quiet surfaces, one accent, a real type scale, soft separation instead of outlines, and four repeating patterns. Premium comes from restraint and consistency, not from decoration.</p></div>
+  <div class="prose"><ol>
+    <li><b>Quiet by default.</b> Neutrals do most of the work. The accent marks the one primary action per screen. Red appears only for overdue and errors.</li>
+    <li><b>Content before chrome.</b> Replace outlines with spacing and a faint tint. Rows have a hairline, not a box.</li>
+    <li><b>Four patterns for everything.</b> A list row, a matter page with tabs, a side drawer for detail, and a settings page. New features reuse them.</li>
+    <li><b>Edit in place.</b> Click a date or a name to change it. No separate edit forms.</li>
+    <li><b>Keyboard first.</b> ⌘K to jump, <code>C</code> to create, <code>E</code> to edit. Fast users feel the difference and slow users never notice.</li>
+    <li><b>Calm motion.</b> 120 to 180 ms fades and slides only, none at all if the person asked the system for reduced motion.</li>
+  </ol></div>
+
+  <h3>Colour</h3>
+  <p class="mut">The green you already use stays as the brand, made a little deeper. Neutrals lean slightly green so nothing looks grey and flat. Both themes are designed, not inverted. The swatches below follow the theme toggle on the left.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--bg)"></i><div><b>Canvas</b><span>app background</span></div></div>
+    <div class="sw"><i style="background:var(--surface)"></i><div><b>Surface</b><span>cards, panels</span></div></div>
+    <div class="sw"><i style="background:var(--surface-2)"></i><div><b>Tint</b><span>hover, chips</span></div></div>
+    <div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span>text</span></div></div>
+    <div class="sw"><i style="background:var(--accent)"></i><div><b>Accent</b><span>primary actions</span></div></div>
+    <div class="sw"><i style="background:var(--red)"></i><div><b>Overdue</b><span>only for lateness</span></div></div>
+    <div class="sw"><i style="background:var(--amber)"></i><div><b>Soon</b><span>due today</span></div></div>
+    <div class="sw"><i style="background:var(--blue)"></i><div><b>Info</b><span>meetings</span></div></div>
+    <div class="sw"><i style="background:var(--vio)"></i><div><b>Court</b><span>hearings</span></div></div>
+  </div>
+
+  <h3>Type, shape and components</h3>
+  <div class="spec">
+    <div><h5>Type · Geist, with Geist Mono for dates and figures</h5><div class="ts">
+      <div style="font-size:28px;font-weight:600;letter-spacing:-.03em">Page title<small>28 / semibold</small></div>
+      <div style="font-size:20px;font-weight:600;letter-spacing:-.02em">Section heading<small>20 / semibold</small></div>
+      <div style="font-size:15px;font-weight:500">Row title and body<small>15 / medium</small></div>
+      <div style="font-size:13px;color:var(--muted)">Secondary text, client names<small>13 / regular</small></div>
+      <div style="font-size:12px;font-family:var(--mono);color:var(--muted)">Mon 23 Nov · 10:30<small>12 / mono</small></div>
+    </div></div>
+    <div><h5>Shape and depth</h5><div class="ts">
+      <div>Radius 6 for chips and inputs<small>6</small></div><div>Radius 10 for cards and menus<small>10</small></div>
+      <div>Radius 14 for panels and frames<small>14</small></div><div>Spacing on a 4 px grid<small>4 · 8 · 12 · 16 · 24 · 32</small></div>
+      <div>Two shadows only: card edge and floating<small>0 1 / 0 12</small></div>
+    </div></div>
+    <div><h5>Buttons and chips</h5>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="app-spec">
+        <span class="btn p" style="display:inline-flex;padding:8px 14px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:500;font-size:13px">New matter</span>
+        <span class="btn" style="display:inline-flex;padding:8px 14px;border-radius:8px;border:1px solid var(--line);font-weight:500;font-size:13px;background:var(--surface)">Invite</span>
+        <span class="btn g" style="display:inline-flex;padding:8px 14px;font-weight:500;font-size:13px;color:var(--muted)">Cancel</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="chip r">3d late</span><span class="chip a">Today</span><span class="chip">Fri 27 Nov</span><span class="chip g">Filed</span><span class="chip b">Meeting</span><span class="chip v">Hearing</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--muted)">One primary button per screen. Date chips are plain until a date is late or due today. Only those two get colour.</p>
+    </div>
+    <div><h5>Due dates, in short</h5><div class="ts">
+      <div><span class="chip r">2d late</span><small>red text on a pale red tint</small></div>
+      <div><span class="chip a">Today</span><small>amber, tint only. No filled cards</small></div>
+      <div><span class="chip">Fri 27 Nov</span><small>everything else stays neutral</small></div>
+    </div><p style="font-size:13.5px;color:var(--muted)">Today's board paints whole cards amber. The new rule colours a small chip, so a late task is the only loud thing on screen.</p></div>
+  </div>
+
+  <h3>The four patterns</h3>
+  <div class="tw"><table><thead><tr><th>Pattern</th><th>Used for</th><th>Replaces</th></tr></thead><tbody>
+    <tr><td>List row</td><td class="wrap1">Tasks, clients, people, files, notifications. Hairline between rows, hover tint, inline chips</td><td class="wrap1">Bordered cards, button rows</td></tr>
+    <tr><td>Page with tabs</td><td class="wrap1">A matter or client: Overview, Board, Chat, Calendar, Files, Time</td><td class="wrap1">One crowded board for everything</td></tr>
+    <tr><td>Side drawer</td><td class="wrap1">Task detail, event detail, file preview. Opens over the page, keeps context</td><td class="wrap1">The form-like task panel</td></tr>
+    <tr><td>Settings page</td><td class="wrap1">People, teams, roles, billing, security</td><td class="wrap1">The People modal</td></tr>
+  </tbody></table></div>
+  <div class="prose"><p style="margin-top:14px">The mockups in the next two sections use this system as written. They follow your theme, so use the Auto, Light and Dark switch on the left to review both.</p></div>
+</section>
+
+<!-- ============ WEB MOCKUPS ============ -->
+<section id="web">
+  <div class="part">Part C · Design</div>
+  <h2>8 · Web mockups</h2>
+  <div class="short"><span class="k">In short</span><p>Six screens at laptop size: Home, a matter board, messages, the calendar, a task drawer and the people settings. Names and figures are examples. On a small screen the frames shrink; scroll sideways inside one if the text is too small.</p></div>
+
+  <!-- W1 HOME -->
+  <div class="mockhead"><h3>Home · what needs me today</h3><p>Replaces the three strips and the board as the landing screen. One list in priority order, with the day's schedule beside it.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv on"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="ct hot">6</span></div>
+      <div class="nv"><svg class="i"><use href="#i-check"/></svg>My tasks<span class="ct">9</span></div>
+      <div class="nv"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv"><svg class="i"><use href="#i-chat"/></svg>Messages<span class="ct hot">2</span></div>
+      <div class="nv"><svg class="i"><use href="#i-brief"/></svg>Clients</div>
+      <div class="nv"><svg class="i"><use href="#i-chart"/></svg>Reports</div>
+      <div class="sbh">Pinned</div>
+      <div class="nv"><span class="dot d1"></span>Patel Traders</div>
+      <div class="nv"><span class="dot d2"></span>Mehta &amp; Co</div>
+      <div class="nv"><span class="dot d3"></span>Shah &amp; Sons</div>
+      <div class="sbh">Channels</div>
+      <div class="nv"><svg class="i"><use href="#i-hash"/></svg>general</div>
+      <div class="nv"><svg class="i"><use href="#i-hash"/></svg>tax-team</div>
+      <div class="me"><i class="av a1" style="border:0">AI</i>Asha Iyer</div>
+    </nav>
+    <div class="mn">
+      <div class="top"><span class="crumb">Monday, 23 November</span><div class="sp"><span class="btn g"><svg class="i"><use href="#i-bell"/></svg></span><span class="btn p"><svg class="i"><use href="#i-plus"/></svg>New</span></div></div>
+      <div class="pg"><h1>Good morning, Asha</h1></div>
+      <div class="ov"><span><b>1 overdue</b>needs attention</span><span><b>4 due today</b>2 are repeats</span><span><b>3 meetings</b>next at 10:30</span><span><b>2 mentions</b>in Messages</span></div>
+      <div class="home">
+        <div>
+          <div class="sect red">Overdue <small>1</small></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>TDS return Q2</b><span>Mehta &amp; Co · Form 24Q</span></div><span class="chip r">2d late</span><span class="stk"><i class="av a1">AI</i><i class="av a2">MS</i></span></div>
+          <div class="sect">Today <small>4</small></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>GSTR-3B · Oct</b><span>Patel Traders · Preparing</span></div><span class="chip a">Today</span><i class="av a1">AI</i></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>File GSTR-1</b><span>Khan Traders · Partner review</span></div><span class="chip a">Today</span><i class="av a1">AI</i></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>Reply to GST notice</b><span>Shah &amp; Sons · Drafting</span></div><span class="chip a">Today</span><i class="av a1">AI</i></div>
+          <div class="tk"><span class="cb dn"></span><div class="tt"><b style="text-decoration:line-through;color:var(--muted)">TDS challan</b><span>Patel Traders · Done</span></div><span class="chip g">Done 9:40</span><i class="av a1">AI</i></div>
+          <div class="sect">Coming up <small>this week</small></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>ITR · R. Sharma</b><span>Sharma family · Collect data</span></div><span class="chip">Fri 27 Nov</span><i class="av a1">AI</i></div>
+          <div class="tk"><span class="cb"></span><div class="tt"><b>Board minutes draft</b><span>Mehta &amp; Co · Drafting</span></div><span class="chip">Sat 28 Nov</span><span class="stk"><i class="av a1">AI</i><i class="av a3">RK</i></span></div>
+        </div>
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="card2"><h6>Schedule<small>Mon 23</small></h6>
+            <div class="ev"><time>10:30</time><div><b>Client call</b><span>Patel Traders · GST notice</span></div></div>
+            <div class="ev"><time>12:00</time><div><b>Lunch and learn</b><span>Office</span></div></div>
+            <div class="ev"><time>15:30</time><div><b>Q2 review</b><span>Partners · 3 attending</span></div></div></div>
+          <div class="card2"><h6>Due this week<small>12 tasks</small></h6>
+            <div class="wk"><div class="today"><i style="height:100%"></i>Mon</div><div><i style="height:40%"></i>Tue</div><div><i style="height:60%"></i>Wed</div><div><i style="height:20%"></i>Thu</div><div><i style="height:55%"></i>Fri</div></div></div>
+          <div class="card2"><h6>Team today</h6>
+            <div class="ev" style="padding:4px 0;grid-template-columns:28px 1fr"><i class="av a2">MS</i><div><b>Meera Shah</b><span>In office</span></div></div>
+            <div class="ev" style="padding:4px 0;grid-template-columns:28px 1fr"><i class="av a3">RK</i><div><b>Ravi Kumar</b><span>On leave until Thu</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>One ordered list replaces the strips. Overdue first in red, then today, then the week.</li>
+    <li><b>2</b>Only late and due-today items carry colour. The rest stay neutral.</li>
+    <li><b>3</b>A sentence of counts at the top answers "how bad is today" before reading the list.</li>
+    <li><b>4</b>The matter name sits under each task, so the client is never a guess.</li>
+    <li><b>5</b>Schedule and team availability sit in a quiet right column.</li>
+    <li><b>6</b>The sidebar holds every area, pinned clients and channels, and the ⌘K search.</li>
+  </ol>
+
+  <!-- W2 MATTER BOARD -->
+  <div class="mockhead"><h3>Matter · board tab</h3><p>The heart of the product. Everything for one client's work, with the board, chat, calendar and files one tab away.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app/clients/patel-traders/gst-2026-27</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="ct hot">6</span></div>
+      <div class="nv"><svg class="i"><use href="#i-check"/></svg>My tasks<span class="ct">9</span></div>
+      <div class="nv"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv"><svg class="i"><use href="#i-chat"/></svg>Messages<span class="ct hot">2</span></div>
+      <div class="nv"><svg class="i"><use href="#i-brief"/></svg>Clients</div>
+      <div class="nv"><svg class="i"><use href="#i-chart"/></svg>Reports</div>
+      <div class="sbh">Pinned</div>
+      <div class="nv on"><span class="dot d1"></span>Patel Traders</div>
+      <div class="nv"><span class="dot d2"></span>Mehta &amp; Co</div>
+      <div class="nv"><span class="dot d3"></span>Shah &amp; Sons</div>
+      <div class="me"><i class="av a1" style="border:0">AI</i>Asha Iyer</div>
+    </nav>
+    <div class="mn">
+      <div class="top"><span class="crumb">Clients / Patel Traders</span><div class="sp"><span class="stk"><i class="av a2">MS</i><i class="av a1">AI</i><i class="av a3">RK</i></span><span class="btn">Share</span><span class="btn p"><svg class="i"><use href="#i-plus"/></svg>Task</span></div></div>
+      <div class="pg"><h1>GST compliance FY 2026-27</h1><span class="chip g" style="margin-bottom:3px">On track</span></div>
+      <div class="ov"><span><b>Meera Shah</b>Owner</span><span><b class="mono">27ABCDE1234F1Z5</b>GSTIN</span><span><b>Monthly</b>Frequency</span><span><b>Mon 14 Dec</b>Next deadline</span></div>
+      <div class="tabs"><a><svg class="i"><use href="#i-home"/></svg>Overview</a><a class="on"><svg class="i"><use href="#i-board"/></svg>Board</a><a><svg class="i"><use href="#i-check"/></svg>List</a><a><svg class="i"><use href="#i-cal"/></svg>Calendar</a><a><svg class="i"><use href="#i-chat"/></svg>Chat <small>3</small></a><a><svg class="i"><use href="#i-folder"/></svg>Files <small>12</small></a><a><svg class="i"><use href="#i-clock"/></svg>Time</a></div>
+      <div class="kb">
+        <div class="col"><h6><span class="dot" style="background:var(--muted)"></span>Collect data <small>2</small></h6>
+          <div class="kc"><b>GSTR-1 · Nov</b><div class="rw"><div class="prog"><i style="width:20%"></i></div><span class="mono">1/5</span></div><div class="rw"><span class="chip">Fri 11 Dec</span><span style="margin-left:auto" class="stk"><i class="av a2">MS</i></span></div></div>
+          <div class="kc"><b>TDS challan · Nov</b><div class="rw"><span class="chip">Mon 7 Dec</span><i class="av a3" style="margin-left:auto">RK</i></div></div>
+          <div class="kc add">+ Add task</div></div>
+        <div class="col"><h6><span class="dot d2"></span>Preparing <small>2</small></h6>
+          <div class="kc"><b>Reconcile ITC · Oct</b><div class="rw"><div class="prog"><i style="width:66%"></i></div><span class="mono">2/3</span></div><div class="rw"><span class="chip a">Today</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-chat"/></svg> 3</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-clip"/></svg> 2</span><span style="margin-left:auto" class="stk"><i class="av a1">AI</i></span></div></div>
+          <div class="kc"><b>Prepare GSTR-3B · Oct</b><div class="rw"><span class="chip r">3d late</span><span class="chip"><svg class="i"><use href="#i-repeat"/></svg>Monthly</span><i class="av a1" style="margin-left:auto">AI</i></div></div></div>
+        <div class="col"><h6><span class="dot d3"></span>Partner review <small>1</small></h6>
+          <div class="kc"><b>Review Q2 ITC claim</b><div class="rw"><span class="chip">Wed 25 Nov</span><span class="chip b">Reviewer: Meera</span></div><div class="rw"><span class="stk"><i class="av a1">AI</i></span><span>Sent for review 9:10</span></div></div></div>
+        <div class="col"><h6><span class="dot d1"></span>Filed <small>4</small></h6>
+          <div class="kc" style="opacity:.8"><b>GSTR-3B · Sep</b><div class="rw"><span class="chip g">Filed 20 Oct</span><i class="av a1" style="margin-left:auto">AI</i></div></div>
+          <div class="kc" style="opacity:.8"><b>GSTR-1 · Sep</b><div class="rw"><span class="chip g">Filed 11 Oct</span><i class="av a2" style="margin-left:auto">MS</i></div></div>
+          <div class="rw mut" style="padding:4px 2px">Show 2 older</div></div>
+      </div>
+    </div>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>The page names the client, the work and its owner. Key facts sit in one line, using a field the firm chose (GSTIN).</li>
+    <li><b>2</b>Tabs carry the whole matter. Counts show activity without opening it.</li>
+    <li><b>3</b>Columns are this firm's own stages, with the last one meaning "done".</li>
+    <li><b>4</b>Cards show progress, a due chip, and only what exists: no empty icons.</li>
+    <li><b>5</b>A reviewer is a visible step, so "waiting on Meera" is clear at a glance.</li>
+    <li><b>6</b>Filed cards fade back so the live work leads.</li>
+  </ol>
+
+  <!-- W3 MESSAGES -->
+  <div class="mockhead"><h3>Messages · matter channel</h3><p>Chat for the work in hand. A message can become a task, and the matter's key dates and files sit beside the conversation.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app/messages/patel-traders-gst</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="ct hot">6</span></div>
+      <div class="nv"><svg class="i"><use href="#i-check"/></svg>My tasks<span class="ct">9</span></div>
+      <div class="nv"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv on"><svg class="i"><use href="#i-chat"/></svg>Messages<span class="ct hot">2</span></div>
+      <div class="nv"><svg class="i"><use href="#i-brief"/></svg>Clients</div>
+      <div class="nv"><svg class="i"><use href="#i-chart"/></svg>Reports</div>
+      <div class="me"><i class="av a1" style="border:0">AI</i>Asha Iyer</div>
+    </nav>
+    <div class="msgs">
+      <div class="cl">
+        <div class="sbh" style="margin-top:2px">Matters</div>
+        <div class="nv on"><span class="dot d1"></span>patel-traders-gst</div>
+        <div class="nv b"><span class="dot d2"></span>mehta-tds<span class="ct hot">2</span></div>
+        <div class="nv"><span class="dot d3"></span>shah-notice</div>
+        <div class="sbh">Team</div>
+        <div class="nv"><svg class="i"><use href="#i-hash"/></svg>general</div>
+        <div class="nv"><svg class="i"><use href="#i-hash"/></svg>tax-team</div>
+        <div class="sbh">Direct</div>
+        <div class="nv"><i class="av a2" style="width:18px;height:18px;border:0;font-size:8px">MS</i>Meera Shah</div>
+        <div class="nv"><i class="av a3" style="width:18px;height:18px;border:0;font-size:8px">RK</i>Ravi Kumar</div>
+      </div>
+      <div class="th">
+        <div class="hd"><span class="dot d1"></span><b>patel-traders-gst</b><span class="mut">4 members</span><div class="sp"><span class="btn g"><svg class="i"><use href="#i-search"/></svg></span><span class="btn g"><svg class="i"><use href="#i-users"/></svg></span></div></div>
+        <div class="feed">
+          <div class="day">Yesterday</div>
+          <div class="mg"><i class="av a2">MS</i><div><div class="who">Meera Shah<small>5:42 pm</small></div><p>Patel has sent the October purchase register. Uploading here.</p><div class="file"><span class="ic"><svg class="i"><use href="#i-file"/></svg></span><div>Purchase_Register_Oct.xlsx<small>214 KB · saved to Files</small></div></div></div></div>
+          <div class="day">Today</div>
+          <div class="mg"><i class="av a2">MS</i><div><div class="who">Meera Shah<small>9:12 am</small></div><p>Can someone reconcile ITC for October before 3? <b style="color:var(--blue)">@Asha</b> you have the 2B file.</p>
+            <div class="embed"><span class="cb"></span><div><b>Reconcile ITC · Oct</b><small>Task from this message · due today · Asha Iyer</small></div><span class="chip a" style="margin-left:auto">Today</span></div></div></div>
+          <div class="mg"><i class="av a1">AI</i><div><div class="who">Asha Iyer<small>9:20 am</small></div><p>On it. Two invoices don't match, I'll ask Patel.</p></div></div>
+          <div class="mg"><i class="av a3">RK</i><div><div class="who">Ravi Kumar<small>9:31 am</small></div><p>They usually reply by phone, try after 11.</p></div></div>
+        </div>
+        <div class="cmpz"><span>Message #patel-traders-gst</span><div class="tb"><svg class="i"><use href="#i-plus"/></svg><svg class="i"><use href="#i-clip"/></svg><svg class="i"><use href="#i-at"/></svg><svg class="i"><use href="#i-check"/></svg><span class="btn p" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)"><svg class="i"><use href="#i-send"/></svg>Send</span></div></div>
+      </div>
+      <div class="ctx">
+        <div><h6>Matter</h6><div style="font-weight:600;margin-top:6px">GST compliance FY 2026-27</div><div class="mut">Patel Traders</div></div>
+        <div><h6>Open tasks</h6>
+          <div class="li"><span>Reconcile ITC · Oct</span><span class="chip a">Today</span></div>
+          <div class="li"><span>Prepare GSTR-3B · Oct</span><span class="chip r">3d late</span></div>
+          <div class="li"><span>GSTR-1 · Nov</span><span class="chip">11 Dec</span></div></div>
+        <div><h6>Upcoming</h6><div class="li"><span>Client call</span><span class="mono mut">10:30 today</span></div></div>
+        <div><h6>Pinned files</h6><div class="li"><span>Engagement letter.pdf</span><span class="mut">v2</span></div></div>
+      </div>
+    </div>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>Each matter has its own channel, listed with the client's colour dot.</li>
+    <li><b>2</b>The composer has a "make task" button. The embedded card shows the task that came from the message.</li>
+    <li><b>3</b>Files shared in chat are saved to the matter automatically.</li>
+    <li><b>4</b>The right panel answers "what is this about" without leaving the conversation.</li>
+    <li><b>5</b>Day dividers, plain message rows and no bubbles keep it calm and quick to scan.</li>
+  </ol>
+
+  <!-- W4 CALENDAR -->
+  <div class="mockhead"><h3>Calendar · week</h3><p>Task deadlines, meetings, hearings and leave in one view. Layers can be switched on and off. Task due dates are read from tasks, not copied.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app/calendar</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="ct hot">6</span></div>
+      <div class="nv"><svg class="i"><use href="#i-check"/></svg>My tasks<span class="ct">9</span></div>
+      <div class="nv on"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv"><svg class="i"><use href="#i-chat"/></svg>Messages<span class="ct hot">2</span></div>
+      <div class="nv"><svg class="i"><use href="#i-brief"/></svg>Clients</div>
+      <div class="nv"><svg class="i"><use href="#i-chart"/></svg>Reports</div>
+      <div class="me"><i class="av a1" style="border:0">AI</i>Asha Iyer</div>
+    </nav>
+    <div class="mn">
+      <div class="top"><span class="crumb">November 2026</span><div class="sp"><span class="btn g"><svg class="i"><use href="#i-left"/></svg></span><span class="btn">Today</span><span class="btn g"><svg class="i"><use href="#i-right"/></svg></span><span class="sel">Week<svg class="i" style="width:12px;height:12px"><use href="#i-down"/></svg></span><span class="btn p"><svg class="i"><use href="#i-plus"/></svg>Event</span></div></div>
+      <div class="pg"><h1>23 – 27 Nov</h1></div>
+      <div class="cal" style="margin-top:10px;border-top:1px solid var(--line)">
+        <div class="side">
+          <div class="mini"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w">16</i><i class="w">17</i><i class="w">18</i><i class="w">19</i><i class="w">20</i><i>21</i><i>22</i><i class="t">23</i><i class="w">24</i><i class="w">25</i><i class="w">26</i><i class="w">27</i><i>28</i><i>29</i></div>
+          <div><h6 style="margin:0 0 6px;font:500 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Layers</h6>
+            <div class="ly"><span class="ck" style="background:var(--red)"></span>Deadlines<small>12</small></div>
+            <div class="ly"><span class="ck" style="background:var(--blue)"></span>Meetings<small>4</small></div>
+            <div class="ly"><span class="ck" style="background:var(--vio)"></span>Hearings<small>1</small></div>
+            <div class="ly"><span class="ck" style="background:var(--muted)"></span>Leave<small>1</small></div></div>
+          <div><h6 style="margin:0 0 6px;font:500 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">People</h6>
+            <div class="ly"><i class="av a1" style="width:18px;height:18px;border:0;font-size:8px">AI</i>Asha Iyer</div>
+            <div class="ly"><i class="av a2" style="width:18px;height:18px;border:0;font-size:8px">MS</i>Meera Shah</div>
+            <div class="ly"><i class="av a3" style="width:18px;height:18px;border:0;font-size:8px">RK</i>Ravi Kumar</div></div>
+        </div>
+        <div class="wkv">
+          <div class="wkh"><div></div><div class="t">Mon<b>23</b></div><div>Tue<b>24</b></div><div>Wed<b>25</b></div><div>Thu<b>26</b></div><div>Fri<b>27</b></div></div>
+          <div class="allday"><div>all day</div>
+            <div><span class="chip r">TDS Q2 · Mehta</span></div>
+            <div><span class="chip r">Advance tax review</span></div>
+            <div></div>
+            <div><span class="chip">Ravi on leave</span></div>
+            <div><span class="chip r">ITR · R. Sharma</span></div></div>
+          <div class="grid" id="calgrid">
+            <span class="hr" style="grid-row:1">9</span><span class="hr" style="grid-row:2">10</span><span class="hr" style="grid-row:3">11</span><span class="hr" style="grid-row:4">12</span><span class="hr" style="grid-row:5">1 pm</span><span class="hr" style="grid-row:6">2</span><span class="hr" style="grid-row:7">3</span><span class="hr" style="grid-row:8">4</span>
+            <span class="cell" style="grid-column:2/3;grid-row:1/9"></span><span class="cell" style="grid-column:3/4;grid-row:1/9"></span><span class="cell" style="grid-column:4/5;grid-row:1/9"></span><span class="cell" style="grid-column:5/6;grid-row:1/9"></span><span class="cell" style="grid-column:6/7;grid-row:1/9"></span>
+            <div class="evb b" style="left:calc(44px + (100% - 44px)*0 + 3px);width:calc((100% - 44px)/5 - 6px);top:60px;height:44px"><b>Client call</b><span>Patel Traders</span></div>
+            <div class="evb b" style="left:calc(44px + 3px);width:calc((100% - 44px)/5 - 6px);top:228px;height:60px"><b>Q2 review</b><span>Partners</span></div>
+            <div class="evb v" style="left:calc(44px + (100% - 44px)/5 + 3px);width:calc((100% - 44px)/5 - 6px);top:108px;height:60px"><b>GST notice hearing</b><span>Dept. office · Shah &amp; Sons</span></div>
+            <div class="evb b" style="left:calc(44px + (100% - 44px)*2/5 + 3px);width:calc((100% - 44px)/5 - 6px);top:24px;height:48px"><b>Audit kickoff</b><span>Mehta &amp; Co</span></div>
+            <div class="evb g" style="left:calc(44px + (100% - 44px)*2/5 + 3px);width:calc((100% - 44px)/5 - 6px);top:264px;height:44px"><b>Onboarding</b><span>New client</span></div>
+            <div class="evb g" style="left:calc(44px + (100% - 44px)*4/5 + 3px);width:calc((100% - 44px)/5 - 6px);top:60px;height:92px"><b>Drafting block</b><span>Board minutes · Mehta</span></div>
+            <div class="now" style="left:44px;width:calc((100% - 44px)/5);top:92px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>The all-day row holds deadlines, which come straight from tasks.</li>
+    <li><b>2</b>Colour tells the type: red for deadlines, blue for meetings, violet for hearings, green for focus blocks.</li>
+    <li><b>3</b>Layers and people toggle in the left column. A partner can see the whole firm or only their own week.</li>
+    <li><b>4</b>Leave shows as a plain chip so nobody assigns work to someone who is out.</li>
+    <li><b>5</b>A line marks the current time. Click any empty slot to add an event.</li>
+  </ol>
+
+  <!-- W5 DRAWER -->
+  <div class="mockhead"><h3>Task detail · side drawer</h3><p>The redesign of the screen that feels most like a form today. Properties are edited in place, the checklist and files are first-class, and history and comments share one timeline.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app/clients/patel-traders/gst-2026-27/tasks/482</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="ct hot">6</span></div>
+      <div class="nv"><svg class="i"><use href="#i-check"/></svg>My tasks<span class="ct">9</span></div>
+      <div class="nv"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv"><svg class="i"><use href="#i-chat"/></svg>Messages</div>
+      <div class="sbh">Pinned</div>
+      <div class="nv on"><span class="dot d1"></span>Patel Traders</div>
+    </nav>
+    <div class="mn faded-host">
+      <div class="top"><span class="crumb">Clients / Patel Traders</span></div>
+      <div class="pg"><h1>GST compliance FY 2026-27</h1></div>
+      <div class="tabs"><a>Overview</a><a class="on">Board</a><a>List</a><a>Calendar</a><a>Chat</a><a>Files</a></div>
+      <div class="kb" style="grid-template-columns:repeat(2,1fr)"><div class="col"><h6>Preparing <small>2</small></h6><div class="kc"><b>Reconcile ITC · Oct</b></div><div class="kc"><b>Prepare GSTR-3B · Oct</b></div></div><div class="col"><h6>Partner review <small>1</small></h6><div class="kc"><b>Review Q2 ITC claim</b></div></div></div>
+    </div>
+    <div class="scrim"></div>
+    <aside class="drawer">
+      <div class="dh"><span>Patel Traders / GST compliance</span><span class="mono">#482</span><div class="sp"><span class="btn g"><svg class="i"><use href="#i-link"/></svg></span><span class="btn g"><svg class="i"><use href="#i-more"/></svg></span><span class="btn g"><svg class="i"><use href="#i-x"/></svg></span></div></div>
+      <div class="db">
+        <h1>Reconcile ITC · Oct</h1>
+        <div class="props">
+          <span>Stage</span><div><span class="chip b">Preparing</span></div>
+          <span>Due</span><div><span class="chip a">Today · 5:00 pm</span></div>
+          <span>Assignee</span><div><i class="av a1">AI</i>Asha Iyer</div>
+          <span>Repeats</span><div><svg class="i" style="width:14px;height:14px"><use href="#i-repeat"/></svg>Monthly on the 20th</div>
+          <span>Reviewer</span><div><i class="av a2">MS</i>Meera Shah</div>
+          <span>Estimate</span><div class="mono">2h · 1h 20m logged</div>
+        </div>
+        <div class="blk"><h6>Notes</h6><div class="mut" style="font-size:13px">Match 2B against the purchase register. Query anything over ₹10,000 with the client.</div></div>
+        <div class="blk"><h6>Checklist <small>2 of 4</small></h6>
+          <div class="ci dn"><span class="cb dn"></span><span>Download GSTR-2B</span></div>
+          <div class="ci dn"><span class="cb dn"></span><span>Import purchase register</span></div>
+          <div class="ci"><span class="cb"></span><span>Resolve two mismatched invoices</span></div>
+          <div class="ci"><span class="cb"></span><span>Send summary to Meera</span></div></div>
+        <div class="blk"><h6>Files <small>2</small></h6><span class="file" style="margin-top:0"><span class="ic"><svg class="i"><use href="#i-file"/></svg></span><div>Purchase_Register_Oct.xlsx<small>214 KB</small></div></span> <span class="file" style="margin-top:0"><span class="ic"><svg class="i"><use href="#i-file"/></svg></span><div>GSTR-2B_Oct.pdf<small>1.2 MB</small></div></span></div>
+        <div class="blk"><h6>Activity <small>Comments · History</small></h6>
+          <div class="act">
+            <div class="it"><i class="av a1">AI</i><div><b>Asha Iyer</b> <span class="mut mono" style="font-size:11.5px">9:20 am</span><div class="bub">Two invoices don't match. I'll ask Patel after 11.</div></div></div>
+            <div class="ev2">Meera Shah moved this to Preparing · 9:12 am</div>
+          </div></div>
+      </div>
+      <div class="df"><div class="cmpz"><span>Write a comment, use @ to mention</span><div class="tb"><svg class="i"><use href="#i-clip"/></svg><svg class="i"><use href="#i-at"/></svg><span class="btn p" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">Comment</span></div></div></div>
+    </aside>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>Properties are a quiet two-column list. Click any value to edit it. No borders, no form controls.</li>
+    <li><b>2</b>The title is large and editable. The task number sits beside the breadcrumb.</li>
+    <li><b>3</b>A checklist and files are part of the task, with progress shown on its board card.</li>
+    <li><b>4</b>Comments and system history share one timeline. Comments are bubbles, history is a grey line.</li>
+    <li><b>5</b>The drawer opens over the board, so the person keeps their place.</li>
+    <li><b>6</b>Delete lives in the more menu, not on the page.</li>
+  </ol>
+
+  <!-- W6 SETTINGS -->
+  <div class="mockhead"><h3>Settings · people and roles</h3><p>The People dialog becomes a page. Roles are a menu per person, invitations go by email, and nothing needs a temporary password.</p></div>
+  <div class="mw"><div class="mfit"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>iyer-associates.app/settings/people</span></div>
+  <div class="app">
+    <nav class="sb">
+      <div class="ws"><span class="logo">IA</span>Iyer &amp; Associates<svg class="i chev"><use href="#i-down"/></svg></div>
+      <div class="srch"><svg class="i"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></div>
+      <div class="nv"><svg class="i"><use href="#i-home"/></svg>Home</div>
+      <div class="nv"><svg class="i"><use href="#i-inbox"/></svg>Inbox</div>
+      <div class="nv"><svg class="i"><use href="#i-cal"/></svg>Calendar</div>
+      <div class="nv"><svg class="i"><use href="#i-chat"/></svg>Messages</div>
+      <div class="nv"><svg class="i"><use href="#i-brief"/></svg>Clients</div>
+      <div class="me"><i class="av a1" style="border:0">AI</i>Asha Iyer</div>
+    </nav>
+    <div class="set">
+      <div class="ss"><h6>Settings</h6>
+        <div class="nv">Workspace</div><div class="nv on">People</div><div class="nv">Teams</div><div class="nv">Roles and access</div><div class="nv">Templates</div><div class="nv">Notifications</div><div class="nv">Billing</div><div class="nv">Security</div><div class="nv">Import and export</div></div>
+      <div class="body">
+        <div style="display:flex;align-items:flex-end;gap:12px"><div><div class="pgt">People</div><div class="mut" style="margin-top:2px">8 of 10 seats used on the Team plan</div></div><div class="sp"><span class="btn">Import</span><span class="btn p"><svg class="i"><use href="#i-plus"/></svg>Invite people</span></div></div>
+        <div class="tabs" style="padding:0;margin:0"><a class="on">Active <small>8</small></a><a>Invited <small>2</small></a><a>Guests <small>5</small></a><a>Removed</a></div>
+        <div class="pt">
+          <div class="pr h"><span>Name</span><span>Role</span><span>Teams</span><span>Last active</span><span></span></div>
+          <div class="pr"><div class="nm"><i class="av a1">AI</i><div><b>Asha Iyer</b><small>asha@iyerassociates.example</small></div></div><span class="sel">Owner</span><span><span class="chip">Tax</span> <span class="chip">Audit</span></span><span class="mut">Now</span><svg class="i mut"><use href="#i-more"/></svg></div>
+          <div class="pr"><div class="nm"><i class="av a2">MS</i><div><b>Meera Shah</b><small>meera@iyerassociates.example</small></div></div><span class="sel">Admin<svg class="i" style="width:12px;height:12px"><use href="#i-down"/></svg></span><span><span class="chip">Tax</span></span><span class="mut">12 min ago</span><svg class="i mut"><use href="#i-more"/></svg></div>
+          <div class="pr"><div class="nm"><i class="av a3">RK</i><div><b>Ravi Kumar</b><small>ravi@iyerassociates.example</small></div></div><span class="sel">Member<svg class="i" style="width:12px;height:12px"><use href="#i-down"/></svg></span><span><span class="chip">Audit</span></span><span class="mut">Yesterday</span><svg class="i mut"><use href="#i-more"/></svg></div>
+          <div class="pr"><div class="nm"><i class="av a4">NR</i><div><b>Neha Rao</b><small>neha@iyerassociates.example</small></div></div><span class="sel">Limited<svg class="i" style="width:12px;height:12px"><use href="#i-down"/></svg></span><span><span class="chip">Audit</span></span><span class="mut">2 days ago</span><svg class="i mut"><use href="#i-more"/></svg></div>
+          <div class="pr"><div class="nm"><i class="av a5">DP</i><div><b>Dev Patil</b><small>dev@iyerassociates.example</small></div></div><span class="sel">Member<svg class="i" style="width:12px;height:12px"><use href="#i-down"/></svg></span><span><span class="chip">Tax</span></span><span class="mut">Today</span><svg class="i mut"><use href="#i-more"/></svg></div>
+        </div>
+        <div class="hint"><svg class="i"><use href="#i-link"/></svg>Share an invite link so people join as Member without a separate email. Turn it off any time.<span class="btn" style="margin-left:auto;padding:4px 10px">Copy link</span></div>
+      </div>
+    </div>
+  </div></div></div></div>
+  <ol class="notes">
+    <li><b>1</b>One row per person, with one role menu and one overflow menu. Nine buttons become three controls.</li>
+    <li><b>2</b>Settings have their own page and sub-navigation. They are no longer a dialog.</li>
+    <li><b>3</b>Seats used and the plan appear next to the invite button, where they matter.</li>
+    <li><b>4</b>Tabs separate active people, pending invites and outside guests.</li>
+  </ol>
+</section>
+
+<!-- ============ MOBILE ============ -->
+<section id="mobile">
+  <div class="part">Part C · Design</div>
+  <h2>9 · Mobile mockups</h2>
+  <div class="short"><span class="k">In short</span><p>Five tabs along the bottom, one clear job per screen, large touch targets, and swipe actions. The same installable web app on a phone, not a separate build.</p></div>
+  <div class="prose"><ul>
+    <li><b>Bottom tabs.</b> Home, Work, Chat, Calendar and More. The inbox is the bell on Home.</li>
+    <li><b>One column.</b> A board becomes a stage selector above a list, so there is no sideways scrolling.</li>
+    <li><b>Thumb reach.</b> The main action is a floating button at bottom right. Rows are at least 44 px tall.</li>
+    <li><b>Swipe.</b> Swipe a task right to complete, left to move stage or snooze.</li>
+  </ul></div>
+  <div class="phones">
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><div style="flex:1"><h1>Today</h1></div><i class="av a1" style="border:0">AI</i><svg class="i"><use href="#i-bell"/></svg></div>
+      <div class="gr" style="padding-top:0"><small>Mon 23 Nov · 1 overdue, 4 due today</small></div>
+      <div class="seg"><span class="on">Today</span><span>Upcoming</span><span>Done</span></div>
+      <div class="list">
+        <div class="sect red">Overdue <small>1</small></div>
+        <div class="tk"><span class="cb"></span><div class="tt"><b>TDS return Q2</b><span>Mehta &amp; Co</span></div><span class="chip r">2d late</span></div>
+        <div class="sect">Today <small>4</small></div>
+        <div class="tk"><span class="cb"></span><div class="tt"><b>GSTR-3B · Oct</b><span>Patel Traders</span></div><span class="chip a">Today</span></div>
+        <div class="tk"><span class="cb"></span><div class="tt"><b>File GSTR-1</b><span>Khan Traders</span></div><span class="chip a">Today</span></div>
+        <div class="tk"><span class="cb"></span><div class="tt"><b>Reply to GST notice</b><span>Shah &amp; Sons</span></div><span class="chip a">Today</span></div>
+        <div class="tk"><span class="cb dn"></span><div class="tt"><b style="color:var(--muted);text-decoration:line-through">TDS challan</b><span>Patel Traders</span></div></div>
+      </div>
+      <span class="fab"><svg class="i"><use href="#i-plus"/></svg></span>
+    </div><div class="tab"><div class="on"><svg class="i"><use href="#i-home"/></svg>Home</div><div><svg class="i"><use href="#i-brief"/></svg>Work</div><div><svg class="i"><use href="#i-chat"/></svg>Chat</div><div><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Home</b>What needs me, in order. Matches the web Home.</figcaption></figure>
+
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><svg class="i"><use href="#i-left"/></svg><div style="flex:1"><div class="mut" style="font-size:11.5px">Patel Traders</div><b style="font-size:15px;letter-spacing:-.01em">GST compliance FY 26-27</b></div><svg class="i"><use href="#i-more"/></svg></div>
+      <div class="chips"><span class="chip">Collect 2</span><span class="chip on">Preparing 2</span><span class="chip">Review 1</span><span class="chip">Filed 4</span></div>
+      <div class="cards">
+        <div class="kc"><b>Reconcile ITC · Oct</b><div class="rw"><div class="prog"><i style="width:66%"></i></div><span class="mono">2/3</span></div><div class="rw"><span class="chip a">Today</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-chat"/></svg> 3</span><span><svg class="i" style="width:13px;height:13px"><use href="#i-clip"/></svg> 2</span><i class="av a1" style="margin-left:auto">AI</i></div></div>
+        <div class="kc"><b>Prepare GSTR-3B · Oct</b><div class="rw"><span class="chip r">3d late</span><span class="chip"><svg class="i"><use href="#i-repeat"/></svg>Monthly</span><i class="av a1" style="margin-left:auto">AI</i></div></div>
+        <div class="mut" style="text-align:center;font-size:12px;padding:8px">Swipe a card to move it to another stage</div>
+      </div>
+      <div class="chips" style="border-top:1px solid var(--line);border-bottom:0;margin-top:auto;justify-content:space-around;padding:10px 18px"><span class="chip">Board</span><span class="chip on">List</span><span class="chip">Chat 3</span><span class="chip">Files</span></div>
+    </div><div class="tab"><div><svg class="i"><use href="#i-home"/></svg>Home</div><div class="on"><svg class="i"><use href="#i-brief"/></svg>Work</div><div><svg class="i"><use href="#i-chat"/></svg>Chat</div><div><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Matter</b>Stages become chips above a list, so the board needs no sideways scroll.</figcaption></figure>
+
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><svg class="i"><use href="#i-left"/></svg><span class="dot d1"></span><div style="flex:1"><b style="font-size:15px">patel-traders-gst</b><div class="mut" style="font-size:11.5px">4 members</div></div><svg class="i"><use href="#i-users"/></svg></div>
+      <div class="chat" style="border-top:1px solid var(--line)">
+        <div class="day">Today</div>
+        <div class="bub2"><small>Meera</small>Can someone reconcile ITC for October before 3?</div>
+        <div class="embed" style="max-width:88%"><span class="cb"></span><div><b>Reconcile ITC · Oct</b><small>Task · due today</small></div></div>
+        <div class="bub2 me2">On it. Two invoices don't match, I'll ask Patel.</div>
+        <div class="bub2"><small>Ravi</small>They usually reply by phone, try after 11.</div>
+      </div>
+      <div class="cmp2"><svg class="i"><use href="#i-plus"/></svg><span>Message</span><svg class="i"><use href="#i-check"/></svg><span class="send"><svg class="i"><use href="#i-send"/></svg></span></div>
+    </div><div class="tab"><div><svg class="i"><use href="#i-home"/></svg>Home</div><div><svg class="i"><use href="#i-brief"/></svg>Work</div><div class="on"><svg class="i"><use href="#i-chat"/></svg>Chat</div><div><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Chat</b>The matter channel. The check icon turns a message into a task.</figcaption></figure>
+
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><svg class="i"><use href="#i-left"/></svg><div style="flex:1" class="mut">Patel Traders · #482</div><svg class="i"><use href="#i-more"/></svg></div>
+      <div class="sheet"><div class="in">
+        <h1>Reconcile ITC · Oct</h1>
+        <div class="pl">
+          <div><span>Stage</span><span class="chip b">Preparing</span></div>
+          <div><span>Due</span><span class="chip a">Today · 5 pm</span></div>
+          <div><span>Assignee</span><span style="display:flex;gap:6px;align-items:center"><i class="av a1">AI</i>Asha</span></div>
+          <div><span>Reviewer</span><span style="display:flex;gap:6px;align-items:center"><i class="av a2">MS</i>Meera</span></div>
+        </div>
+        <div class="blk"><h6>Checklist <small>2 of 4</small></h6>
+          <div class="ci dn"><span class="cb dn"></span><span>Download GSTR-2B</span></div>
+          <div class="ci dn"><span class="cb dn"></span><span>Import purchase register</span></div>
+          <div class="ci"><span class="cb"></span><span>Resolve two mismatches</span></div>
+          <div class="ci"><span class="cb"></span><span>Send summary to Meera</span></div></div>
+        <div class="blk"><h6>Activity</h6><div class="act"><div class="it"><i class="av a1">AI</i><div class="bub" style="margin:0">Two invoices don't match. I'll ask Patel after 11.</div></div></div></div>
+      </div>
+      <div class="cmp2"><span>Comment</span><span class="send"><svg class="i"><use href="#i-send"/></svg></span></div></div>
+    </div><div class="tab"><div><svg class="i"><use href="#i-home"/></svg>Home</div><div class="on"><svg class="i"><use href="#i-brief"/></svg>Work</div><div><svg class="i"><use href="#i-chat"/></svg>Chat</div><div><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Task</b>The drawer becomes a full screen with the same properties, tap to edit.</figcaption></figure>
+
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><div style="flex:1"><h1>November</h1></div><span class="chip">Week</span><svg class="i"><use href="#i-plus"/></svg></div>
+      <div class="mm"><div class="wd"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="dys"><span>16</span><span>17</span><span>18</span><span>19</span><span class="x">20</span><span>21</span><span>22</span><span class="t">23</span><span class="y">24</span><span>25</span><span>26</span><span class="x">27</span><span>28</span><span>29</span></div></div>
+      <div class="sect pad">Today</div>
+      <div class="ag">
+        <div class="ev"><time>10:30</time><div><b>Client call</b><span>Patel Traders</span></div></div>
+        <div class="ev"><time>15:30</time><div><b>Q2 review</b><span>Partners · 3 attending</span></div></div>
+        <div class="ev"><time>Due</time><div><b>4 tasks due</b><span>GSTR-3B, GSTR-1 and 2 more</span></div></div>
+      </div>
+      <div class="sect pad">Tomorrow</div>
+      <div class="ag"><div class="ev"><time>11:00</time><div><b style="color:var(--vio)">GST notice hearing</b><span>Dept. office · Shah &amp; Sons</span></div></div></div>
+    </div><div class="tab"><div><svg class="i"><use href="#i-home"/></svg>Home</div><div><svg class="i"><use href="#i-brief"/></svg>Work</div><div><svg class="i"><use href="#i-chat"/></svg>Chat</div><div class="on"><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Calendar</b>A month strip with dots, and an agenda below. Red dots mark days with deadlines.</figcaption></figure>
+
+    <figure class="pf" style="margin:0"><div class="ph"><div class="st"><span>9:41</span><span>●●● 5G</span></div><div class="pb">
+      <div class="hd2"><svg class="i"><use href="#i-left"/></svg><div style="flex:1"><h1>Inbox</h1></div><span class="mut" style="font-size:12.5px">Mark all read</span></div>
+      <div class="sect pad">Today</div>
+      <div class="nt un"><span class="ico" style="background:var(--blue-soft);color:var(--blue)"><svg class="i"><use href="#i-at"/></svg></span><div><b>Meera mentioned you</b> in patel-traders-gst<small>9:12 am</small></div></div>
+      <div class="nt un"><span class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg class="i"><use href="#i-check"/></svg></span><div><b>Assigned to you:</b> Reconcile ITC · Oct<small>9:12 am</small></div></div>
+      <div class="nt"><span class="ico" style="background:var(--red-soft);color:var(--red)"><svg class="i"><use href="#i-clock"/></svg></span><div><b>Overdue:</b> TDS return Q2, Mehta &amp; Co<small>8:00 am</small></div></div>
+      <div class="sect pad">Earlier</div>
+      <div class="nt"><span class="ico" style="background:var(--surface-2);color:var(--muted)"><svg class="i"><use href="#i-file"/></svg></span><div><b>Patel Traders</b> uploaded 3 documents<small>Sat</small></div></div>
+      <div class="nt"><span class="ico" style="background:var(--accent-soft);color:var(--accent)"><svg class="i"><use href="#i-check"/></svg></span><div><b>Ravi</b> completed GSTR-1 · Sep<small>Fri</small></div></div>
+    </div><div class="tab"><div class="on"><svg class="i"><use href="#i-home"/></svg>Home</div><div><svg class="i"><use href="#i-brief"/></svg>Work</div><div><svg class="i"><use href="#i-chat"/></svg>Chat</div><div><svg class="i"><use href="#i-cal"/></svg>Calendar</div><div><svg class="i"><use href="#i-more"/></svg>More</div></div></div>
+    <figcaption><b>Inbox</b>Grouped by day, one icon per kind, unread rows tinted.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section id="roadmap">
+  <div class="part">Part D · Plan</div>
+  <h2>10 · Roadmap</h2>
+  <div class="short"><span class="k">In short</span><p>Lay the foundation first, then ship what a CA firm needs to pay for the product, then add the office hub. Test each phase with a few real firms before the next one starts. I have sized phases relatively because the time depends on whether you build alone.</p></div>
+  <div class="phases">
+    <div class="phase"><div><h4>Phase 0 · Foundation</h4><span class="sz">Large · no new features</span></div>
+      <ul><li>New design system, shared component kit, and the redesigned board, drawer and settings.</li><li>Move to Postgres; add firms, memberships and the <code>Ctx</code> through <code>store</code>.</li><li>Email sign-in, invites and password reset. Move your own firm across.</li><li>Worker process and jobs table; hosting, backups, error tracking.</li></ul>
+      <div class="exit">Done when: your firm runs on the new foundation, looks better, and a cross-firm leak test passes on every endpoint.</div></div>
+    <div class="phase"><div><h4>Phase 1 · Sellable to CA firms</h4><span class="sz">Large</span></div>
+      <ul><li>Clients, matters, templates and the compliance starter pack.</li><li>Custom stages, subtasks, checklists, reviewer step, list view and saved filters.</li><li>Roles, email notifications and daily digest.</li><li>CSV import, plans and payments, export and delete.</li></ul>
+      <div class="exit">Done when: 3 to 5 friendly CA firms use it daily for real compliance work and one pays.</div></div>
+    <div class="phase"><div><h4>Phase 2 · Office hub</h4><span class="sz">Extra large</span></div>
+      <ul><li>Calendar with events, layers and an ICS feed.</li><li>Matter channels, direct messages, threads and make-a-task.</li><li>Files, versions and client document requests.</li><li>Teams, private matters, global search, reports and the audit log.</li></ul>
+      <div class="exit">Done when: a firm can drop its separate chat and calendar tools for daily work.</div></div>
+    <div class="phase"><div><h4>Phase 3 · Beyond</h4><span class="sz">Large · pick by demand</span></div>
+      <ul><li>Time tracking, rates and invoice export (needed for law firms).</li><li>Client portal, two-way calendar sync, WhatsApp reminders.</li><li>Sign-in with Google or Microsoft, two-step login, webhooks.</li><li>Law and architecture starter packs; a native phone shell if needed.</li></ul>
+      <div class="exit">Done when: law and architecture pilots stay for a full quarter.</div></div>
+  </div>
+  <h3>If you need to ship sooner</h3>
+  <div class="prose"><ul>
+    <li>Do Phase 0 and Phase 1 first and sell to CA firms only. That alone is a real product.</li>
+    <li>Use the ICS calendar feed and skip the calendar view in Phase 1.</li>
+    <li>Delay chat. Matter comments already give a thread per task, and many firms keep using WhatsApp anyway.</li>
+  </ul></div>
+</section>
+
+<!-- ============ RISKS ============ -->
+<section id="risks">
+  <div class="part">Part D · Plan</div>
+  <h2>11 · Risks and open questions</h2>
+  <div class="tw"><table><thead><tr><th>Risk</th><th>Why it matters</th><th>What reduces it</th></tr></thead><tbody>
+    <tr><td>Scope</td><td class="wrap1">Chat and calendar are each a large product. Trying to match Slack or Google Calendar will not finish.</td><td class="wrap1">Keep both tied to matters and cut features that a firm of 10 would not miss.</td></tr>
+    <tr><td>Data leak between firms</td><td class="wrap1">One bug can end trust, especially with law firms.</td><td class="wrap1">The <code>Ctx</code> design, row-level security and an every-endpoint leak test in CI.</td></tr>
+    <tr><td>Support load</td><td class="wrap1">No IT person at the customer means you answer the questions.</td><td class="wrap1">Good onboarding, templates, import, and the in-app manual you already have.</td></tr>
+    <tr><td>Wrong statutory dates</td><td class="wrap1">A missed deadline blamed on the tool is serious.</td><td class="wrap1">Ship dates as editable templates, state that firms must confirm them, and show the template's last update.</td></tr>
+    <tr><td>Legal and privacy</td><td class="wrap1">You will hold clients' confidential and personal data.</td><td class="wrap1">Take legal advice on terms, privacy and data location before launch.</td></tr>
+    <tr><td>Competition</td><td class="wrap1">Established practice-management tools exist for each profession.</td><td class="wrap1">Win on calm design, speed, all-in-one scope and fair price for small firms.</td></tr>
+    <tr><td>Price pressure</td><td class="wrap1">ICAI lists a practice tool that is free up to 5 users and ₹100 per user above that. Other Indian tools list at ₹100 to ₹480 per user.</td><td class="wrap1">Price at ₹299 or above only with chat, calendar and document requests included, and sell on time saved. See section 13.</td></tr>
+    <tr><td>Solo capacity</td><td class="wrap1">Building, selling and supporting is a lot for one person.</td><td class="wrap1">Limit pilots, automate deploys, and pick one profession at a time.</td></tr>
+  </tbody></table></div>
+  <h3>Questions I could not answer from the code</h3>
+  <div class="prose"><ul>
+    <li>How many people does your typical target firm have, and do they already pay for Slack or similar?</li>
+    <li>Will you sell directly, or through a few firms you know first?</li>
+    <li>Do you want to keep a self-hosted edition for firms that refuse the cloud?</li>
+    <li>What should the product be called? I used "Firm Workspace" as a placeholder.</li>
+  </ul></div>
+  <div class="decide"><span class="k">Suggested next step</span><p>Answer D1 to D6 above, then start Phase 0 with the design system and the redesigned board, drawer and People page. That is the part you can see and show to prospective firms while the foundation work goes on underneath.</p></div>
+</section>
+
+<!-- ============ HOSTING AND COST ============ -->
+<section id="hosting">
+  <div class="part">Part E · Business</div>
+  <h2>12 · Hosting model, requirements and cost</h2>
+  <div class="short"><span class="k">In short</span><p>At 1,000 firms and 30,000 users, a shared Postgres costs roughly $4,650 a month and one instance per firm roughly $5,500, which is about ₹4.2 and ₹5.0 lakh. That is ₹14 to ₹17 per user per month either way, and file storage is the largest line in both. Infrastructure will not decide this. Engineering effort, operational risk and whether you sell self-hosting will.</p></div>
+
+  <h3>What I assumed</h3>
+  <div class="tw"><table><thead><tr><th>Assumption</th><th>Value</th></tr></thead><tbody>
+    <tr><td>Scale</td><td class="wrap1">1,000 firms, 30 users each, 30,000 users in total</td></tr>
+    <tr><td>Peak load</td><td class="wrap1">25 percent of users connected at once (7,500 live connections), about 500 requests per second</td></tr>
+    <tr><td>Database growth</td><td class="wrap1">About 0.5 GB per firm per year from chat, history and tasks, so about 1.5 TB across all firms after 3 years</td></tr>
+    <tr><td>Files</td><td class="wrap1">40 GB per firm on average by year 3, so 40 TB in total. Client documents are the heaviest data you will hold.</td></tr>
+    <tr><td>Region and prices</td><td class="wrap1">AWS Mumbai, on-demand list prices, ₹90 to the US dollar</td></tr>
+    <tr><td>How far to trust it</td><td class="wrap1">Plus or minus 40 percent. Only two figures come from a lookup: EC2 t4g.small at about $8 a month and RDS db.t4g.small at about $31, both from third-party listings. The rest are my estimates from list prices. Check them in the AWS pricing calculator before you budget.</td></tr>
+  </tbody></table></div>
+
+  <h3>The two models</h3>
+  <div class="cmp">
+    <div><h4>A · Shared Postgres</h4><ul>
+      <li>One database and one pool of identical web servers. Every request carries a firm.</li>
+      <li>Managed Postgres with a standby and one read replica, about 6 small web and worker servers behind a load balancer, one file bucket.</li>
+      <li>Needs the firm column, row-level security and leak tests, as described in sections 4 and 5.</li></ul></div>
+    <div><h4>B · One instance per firm</h4><ul>
+      <li>Each firm has its own app process and its own SQLite file. A small control plane creates, routes, updates and backs them up.</li>
+      <li>About 11 servers of 32 GB each hold roughly 90 firms apiece, plus a router and continuous backup of each file to object storage.</li>
+      <li>The same program runs when a firm hosts it themselves.</li></ul></div>
+  </div>
+
+  <h3>Side by side</h3>
+  <div class="tw"><table><thead><tr><th>Question</th><th>A · Shared Postgres</th><th>B · Instance per firm</th></tr></thead><tbody>
+    <tr><td>Cost per firm</td><td class="wrap1">Shares a pool, no fixed cost per firm</td><td class="wrap1">About 250 MB of memory and 0.5 GB of disk per firm per year</td></tr>
+    <tr><td>Isolation</td><td class="wrap1">A firm column and row-level security. One bug could cross firms.</td><td class="wrap1">Physical. A bug cannot reach another firm's file.</td></tr>
+    <tr><td>If something fails</td><td class="wrap1">A database outage stops every firm</td><td class="wrap1">One firm, or one server of about 90 firms</td></tr>
+    <tr><td>Schema change</td><td class="wrap1">One run at one moment</td><td class="wrap1">1,000 runs, rolled out in waves with a canary. Firms briefly run different versions.</td></tr>
+    <tr><td>Restore one firm to yesterday</td><td class="wrap1">Hard. You extract that firm's rows from every table.</td><td class="wrap1">Easy. Restore one file.</td></tr>
+    <tr><td>Export or delete a firm</td><td class="wrap1">A query across every table</td><td class="wrap1">Copy or delete one file</td></tr>
+    <tr><td>Live updates</td><td class="wrap1">Postgres LISTEN/NOTIFY between servers</td><td class="wrap1">The in-process hub you already have</td></tr>
+    <tr><td>Search</td><td class="wrap1">Postgres full-text search</td><td class="wrap1">SQLite FTS5, adequate for one firm</td></tr>
+    <tr><td>Your own analytics</td><td class="wrap1">Easy, one database</td><td class="wrap1">Needs usage events sent to a central store</td></tr>
+    <tr><td>Self-hosted edition</td><td class="wrap1">A second edition to build and test</td><td class="wrap1">The same program, no second edition</td></tr>
+    <tr><td>A consultant in several firms</td><td class="wrap1">One login, built in</td><td class="wrap1">A separate account per firm unless you add a small central directory</td></tr>
+    <tr><td>What you must build</td><td class="wrap1">Firm column everywhere, row-level security, leak tests</td><td class="wrap1">Provisioner, router, migration runner, backup, release channel</td></tr>
+    <tr><td>Skills needed</td><td class="wrap1">Postgres operations</td><td class="wrap1">Containers and fleet tooling</td></tr>
+  </tbody></table></div>
+
+  <h3>Monthly infrastructure cost at 1,000 firms</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th class="n">A · Shared Postgres</th><th class="n">B · Instance per firm</th><th>How I got it</th></tr></thead><tbody>
+    <tr><td>Web and worker servers</td><td class="n">$350</td><td class="n">$3,000</td><td class="wrap1">A: 4 web nodes, 2 workers, load balancer. B: 11 servers of 32 GB plus 2 routers.</td></tr>
+    <tr><td>Database</td><td class="n">$2,300</td><td class="n">$150</td><td class="wrap1">A: 8 vCPU and 32 GB with a standby and a replica, 1.5 TB. B: disks for the SQLite files.</td></tr>
+    <tr><td>File storage, 40 TB</td><td class="n">$1,000</td><td class="n">$1,000</td><td class="wrap1">Same in both. Object storage at about $0.025 per GB.</td></tr>
+    <tr><td>Downloads and CDN</td><td class="n">$400</td><td class="n">$400</td><td class="wrap1">About 3 TB a month out</td></tr>
+    <tr><td>Email</td><td class="n">$100</td><td class="n">$100</td><td class="wrap1">About 1 million messages a month: digests, invites, alerts</td></tr>
+    <tr><td>Backups and second-region copy</td><td class="n">$200</td><td class="n">$350</td><td class="wrap1">B copies every firm's file continuously</td></tr>
+    <tr><td>Monitoring and error tracking</td><td class="n">$300</td><td class="n">$500</td><td class="wrap1">B has more things to watch</td></tr>
+    <tr><td class="tot">Total per month</td><td class="n tot">$4,650</td><td class="n tot">$5,500</td><td class="wrap1 tot">About ₹4.2 lakh and ₹5.0 lakh</td></tr>
+    <tr><td>Per user per month</td><td class="n">₹14</td><td class="n">₹16.50</td><td class="wrap1">Divided by 30,000 users</td></tr>
+  </tbody></table></div>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>Storage is the biggest line in both.</b> It depends on how much firms upload, not on the model you pick. Give each plan a storage allowance and charge for extra.</li>
+    <li><b>Committing for a year</b> usually cuts server and database prices by about a third. Check the current discount.</li>
+    <li><b>In B, idle instances can sleep.</b> Many firms are quiet at night and at weekends, so hibernating them could cut server cost by up to half. It adds complexity, so leave it until the bill matters.</li>
+    <li><b>Costs outside this table:</b> payment gateway fees (typically around 2 percent, check current rates), WhatsApp message fees if you add reminders, and above all people. Support, sales and engineering will cost far more than servers.</li>
+  </ul></div>
+
+  <h3>How the cost grows</h3>
+  <div class="tw"><table><thead><tr><th>Firms</th><th class="n">A · Shared Postgres</th><th class="n">B · Instance per firm</th><th>What to expect</th></tr></thead><tbody>
+    <tr><td>10</td><td class="n">about $100</td><td class="n">about $50</td><td class="wrap1">B is cheaper: one small server runs all ten. A pays for a database even when nearly empty.</td></tr>
+    <tr><td>100</td><td class="n">about $600</td><td class="n">about $700</td><td class="wrap1">Roughly level. B needs two servers for safety.</td></tr>
+    <tr><td>1,000</td><td class="n">about $4,650</td><td class="n">about $5,500</td><td class="wrap1">A pulls ahead by about 15 percent. The gap is small against revenue.</td></tr>
+  </tbody></table></div>
+
+  <h3>What a self-hosting firm needs</h3>
+  <p class="mut" style="margin-top:6px">For a firm of about 30 people running its own copy.</p>
+  <div class="tw"><table><thead><tr><th>Requirement</th><th>Detail</th></tr></thead><tbody>
+    <tr><td>Server</td><td class="wrap1">2 vCPU, 4 GB of memory, 100 GB of SSD to start. Files grow it, so allow a bucket or a larger disk.</td></tr>
+    <tr><td>Operating system</td><td class="wrap1">A Linux virtual machine, or the Windows route you use now. One container image covers both.</td></tr>
+    <tr><td>Reachability</td><td class="wrap1">A public name with HTTPS if clients upload documents or staff get phone alerts. Tailscale alone works for staff only, but then there are no client links.</td></tr>
+    <tr><td>Email</td><td class="wrap1">Credentials for an email service, so invites and digests are sent</td></tr>
+    <tr><td>Backups</td><td class="wrap1">Nightly copy to a second place, with a tested restore. The app already makes online backups, so this means adding an offsite target.</td></tr>
+    <tr><td>Updates</td><td class="wrap1">Signed releases with automatic update and rollback in a set window</td></tr>
+    <tr><td>Their running cost</td><td class="wrap1">About ₹1,500 to ₹3,000 a month for a cloud virtual machine, or a small office server bought once. This is my estimate.</td></tr>
+    <tr><td>Features that need extra setup</td><td class="wrap1">Google and Outlook sync (the firm registers its own app), WhatsApp reminders (their own provider account). Web Push works with the firm's own keys.</td></tr>
+  </tbody></table></div>
+
+  <div class="decide"><span class="k">What I would do</span>
+    <p>If self-hosting is part of how you sell, build one instance per firm. It costs about 15 to 20 percent more to run, but you build and test one program, hosted and self-hosted are identical, isolation is physical, and restoring one firm takes minutes. The price is a control plane to build. If you will only ever host, shared Postgres is simpler to run at 1,000 firms. Do not build both.</p></div>
+
+  <h3>If you choose one instance per firm</h3>
+  <p class="mut" style="margin-top:6px">Sections 4 and 5 describe the shared model. This is what changes.</p>
+  <div class="prose"><ul>
+    <li><b>Database.</b> Drop <code>firm_id</code> from every table, the row-level security and the <code>firms</code> table. A firm's settings become one row in a <code>workspace</code> table. <code>memberships</code> folds back into <code>users</code> as a role column.</li>
+    <li><b>Engine.</b> SQLite in WAL mode with continuous replication of each file to object storage. One writer is enough for 30 people. The jobs table, search and the live-update hub all stay inside the one process.</li>
+    <li><b>Code.</b> <code>Ctx</code> still carries the user and role, but not the firm. The leak test becomes a smaller one: no request may reach another instance's file.</li>
+    <li><b>New control plane.</b> A small central service that creates a firm, assigns it a server and a name such as <code>iyer.example.app</code>, runs migrations in waves, watches health, and holds billing and licences. It is the one new thing to build, and self-hosters use only its signed-release feed.</li>
+    <li><b>Identity.</b> Each firm has its own accounts. A consultant working for two firms signs in twice, unless you later add a central directory.</li>
+  </ul></div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing">
+  <div class="part">Part E · Business</div>
+  <h2>13 · Selling point and pricing</h2>
+  <div class="short"><span class="k">In short</span><p>Indian practice and project tools list at ₹100 to ₹500 per user per month. Global tools charge 10 to 20 times that and are priced for US firms. A mid-level Indian firm will compare you to the Indian group, so ₹300 to ₹500 per user is plausible if you replace more than one tool, and a free tier for up to 5 users is needed to meet ICAI's free offer. I cannot know what firms will pay. The next section shows what they pay for others, and the last one shows how to find out.</p></div>
+
+  <h3>What you are selling</h3>
+  <div class="prose"><ul>
+    <li><b>Lead with the outcome.</b> A calm office system for Indian professional firms, with your compliance calendar ready on day one.</li>
+    <li><b>Ready in a day.</b> Pick the firm type and get templates, stages and a compliance calendar. Other tools ask for a week of setup.</li>
+    <li><b>One price for chat, board and calendar.</b> It replaces three subscriptions.</li>
+    <li><b>Never miss a deadline.</b> Repeating work, a morning digest, a reviewer step and a full history of who changed what.</li>
+    <li><b>Clients upload without a login.</b> Chasing documents is a large time sink for CA firms.</li>
+    <li><b>Your data stays yours.</b> Hosted in India, full export at any time, and self-hosting for firms that want it. This is the trust promise, delivered in three tiers: hosted by you, hosted in the firm's own cloud account, or on their own server.</li>
+  </ul></div>
+
+  <h3>What firms pay for similar tools today</h3>
+  <div class="tw"><table><thead><tr><th>Product</th><th>Listed price</th><th class="n">For 30 users, per month</th><th>Note</th></tr></thead><tbody>
+    <tr><td>ICAI practice management</td><td class="wrap1">Free up to 5 users, ₹100 per user above</td><td class="n">up to ₹3,000</td><td class="wrap1">CA firms only. A low anchor.</td></tr>
+    <tr><td>Turia</td><td class="wrap1">₹100 per user</td><td class="n">₹3,000</td><td class="wrap1">Aimed at solo CAs</td></tr>
+    <tr><td>ERPCA</td><td class="wrap1">₹200 per user</td><td class="n">₹6,000</td><td class="wrap1">Directory listing</td></tr>
+    <tr><td>Smartledger AI</td><td class="wrap1">₹7,999 per firm per year</td><td class="n">about ₹670</td><td class="wrap1">Per firm, not per user</td></tr>
+    <tr><td>Zoho Practice</td><td class="wrap1">₹400 per user billed annually, ₹480 monthly</td><td class="n">₹12,000 to ₹14,400</td><td class="wrap1">The closest Indian peer</td></tr>
+    <tr><td>Zoho Projects</td><td class="wrap1">₹280 to ₹700 per user</td><td class="n">₹8,400 to ₹21,000</td><td class="wrap1">Reseller figures that disagree</td></tr>
+    <tr><td>Asana</td><td class="wrap1">₹1,249 to ₹2,044 per user</td><td class="n">₹37,500 to ₹61,300</td><td class="wrap1">Older listings, possibly out of date</td></tr>
+    <tr><td>Karbon</td><td class="wrap1">$59 to $89 per user, billed annually</td><td class="n">₹1.6 to ₹2.4 lakh</td><td class="wrap1">US accounting firms</td></tr>
+    <tr><td>TaxDome</td><td class="wrap1">$800 to $1,200 per user per year (older seat pricing)</td><td class="n">₹1.8 to ₹2.7 lakh</td><td class="wrap1">One report says new customers moved to per-client pricing in November 2026. I could not confirm it.</td></tr>
+  </tbody></table></div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">Most of these are vendor or directory listings and may be out of date or exclude GST. Get current quotes before you set a price.</p>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>The low anchor is hard.</b> At 30 people, ICAI's listed price is at most ₹3,000 a month and others are close. To charge three times as much you must replace more than one tool and save visible time.</li>
+    <li><b>Zoho Practice is the benchmark.</b> At ₹400 per user it does practice management but not chat. A firm that also pays for a chat tool and a calendar gets your bundle for a similar total.</li>
+    <li><b>The global tools show the ceiling is not low everywhere.</b> Firms with international or larger clients do pay for premium software, so a higher tier is not unreasonable.</li>
+  </ul></div>
+
+  <h3>Proposed tiers</h3>
+  <div class="cmp four">
+    <div><h4>Free</h4><div class="price">₹0 <small>for up to 5 users</small></div><ul><li>25 clients, 5 GB in total</li><li>Tasks, boards, calendar, email digest</li><li>Meets ICAI's free offer and seeds word of mouth</li></ul></div>
+    <div class="pick"><h4>Practice <span>Main plan</span></h4><div class="price">₹299 <small>per user per month, billed annually (₹349 monthly)</small></div><ul><li>Unlimited clients, matters and templates</li><li>Chat, calendar, files at 5 GB per user pooled</li><li>Client document requests, email digests</li><li>A 30-person firm pays ₹8,970 a month</li></ul></div>
+    <div><h4>Practice Plus</h4><div class="price">₹499 <small>per user per month, billed annually (₹579 monthly)</small></div><ul><li>Everything in Practice</li><li>Private matters, time and billing, client portal</li><li>Two-step login and single sign-on, audit log, reports</li><li>15 GB per user, priority support</li><li>A 30-person firm pays ₹14,970 a month</li></ul></div>
+    <div><h4>Self-hosted</h4><div class="price">₹2 lakh <small>per year for up to 30 users</small></div><ul><li>About ₹6,000 per extra user per year</li><li>One-time setup of about ₹25,000</li><li>Updates and support included</li><li>Priced like Practice Plus, since it carries more support</li></ul></div>
+  </div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">All prices exclude GST. Firms will want a GST invoice and UPI or bank transfer, so plan for both. Offer about 15 percent off from 50 users up.</p>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>₹299 sits below Zoho Practice</b> and above the cheapest tools, and it includes chat and calendar that those do not.</li>
+    <li><b>₹499 is for law and architecture.</b> They need private matters, time tracking and a portal, and they are less used to low prices than small CA firms.</li>
+    <li><b>Charge per user, not per client.</b> A per-user price is easy to explain and grows as the firm grows. Watch whether the market moves to per-client pricing, as one report says TaxDome did.</li>
+  </ul></div>
+
+  <h3>What it adds up to at 1,000 firms</h3>
+  <p class="mut" style="margin-top:6px">30,000 users, every user paying the average shown. Real averages will be lower because of free firms and discounts.</p>
+  <div class="tw"><table><thead><tr><th>Average per user per month</th><th class="n">Revenue per month</th><th class="n">Revenue per year</th><th class="n">Infrastructure share, A</th><th class="n">Infrastructure share, B</th></tr></thead><tbody>
+    <tr><td>₹200</td><td class="n">₹60 lakh</td><td class="n">₹7.2 crore</td><td class="n">7.0%</td><td class="n">8.3%</td></tr>
+    <tr><td>₹300</td><td class="n">₹90 lakh</td><td class="n">₹10.8 crore</td><td class="n">4.7%</td><td class="n">5.5%</td></tr>
+    <tr><td>₹400</td><td class="n">₹1.2 crore</td><td class="n">₹14.4 crore</td><td class="n">3.5%</td><td class="n">4.1%</td></tr>
+    <tr><td>₹500</td><td class="n">₹1.5 crore</td><td class="n">₹18 crore</td><td class="n">2.8%</td><td class="n">3.3%</td></tr>
+  </tbody></table></div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">Infrastructure is a small share at any price. The real costs are support, sales and engineering, and getting to 1,000 firms is a long climb. Most of your first two years will be tens of firms, not a thousand.</p>
+
+  <h3>How to find what firms will actually pay</h3>
+  <div class="prose"><ol>
+    <li><b>Show the mockups to 10 to 15 firms</b> of 10 to 30 people, including a few law firms. Ask four questions: at what price is this so cheap you doubt it, a bargain, getting expensive, and too expensive.</li>
+    <li><b>Find who decides.</b> It is usually a partner, and the budget is small against payroll. Ask what they pay today for chat, project tools and practice software, and add it up.</li>
+    <li><b>Ask for a paid pilot</b> at the Practice price before you build Phase 2. A signed pilot tells you more than any survey.</li>
+    <li><b>Test annual against monthly,</b> and whether a per-firm flat price (for example ₹8,999 a month up to 30 users) is easier to sell than per user.</li>
+    <li><b>Test self-hosting as a paid option.</b> Ask directly whether they would pay the self-hosted price, and who would run the server.</li>
+  </ol></div>
+
+  <h3>Sources for the price and cost figures</h3>
+  <ul class="srcs">
+    <li><a href="https://bs.icai.org/?p=1630" target="_blank" rel="noopener">ICAI practice management listing</a></li>
+    <li><a href="https://www.zoho.com/practice/pricing" target="_blank" rel="noopener">Zoho Practice pricing</a></li>
+    <li><a href="https://www.techjockey.com/detail/erpca-solution" target="_blank" rel="noopener">ERPCA on TechJockey</a></li>
+    <li><a href="https://profitbooks.net/best-accounting-software-for-ca-firms-in-india/" target="_blank" rel="noopener">ProfitBooks list, for Turia</a></li>
+    <li><a href="https://www.capterra.com/p/10271924/Smartledger-AI/" target="_blank" rel="noopener">Smartledger AI on Capterra</a></li>
+    <li><a href="https://itforsme.in/pricing/zoho-projects-india" target="_blank" rel="noopener">Zoho Projects India reseller</a></li>
+    <li><a href="https://www.g2.com/articles/best-project-management-software-in-india" target="_blank" rel="noopener">G2 India project management guide, for Asana</a></li>
+    <li><a href="https://www.capterra.com/p/156181/Karbon/pricing/" target="_blank" rel="noopener">Karbon on Capterra</a></li>
+    <li><a href="https://www.capterra.com/p/186749/TaxDome/pricing/" target="_blank" rel="noopener">TaxDome on Capterra</a> and <a href="https://www.cpapracticeadvisor.com/2026/11/12/taxdomes-switch-to-per-client-pricing-what-to-work-out-before-your-2027-renewal/193753/" target="_blank" rel="noopener">CPA Practice Advisor on TaxDome's per-client pricing</a></li>
+    <li><a href="https://www.bytebase.com/dbcost/rds/instance/db.t4g.small/" target="_blank" rel="noopener">RDS db.t4g.small prices</a> and <a href="https://cloudprice.net/aws/ec2/instances/t4g.small" target="_blank" rel="noopener">EC2 t4g.small prices</a></li>
+  </ul>
+</section>
+
+<!-- ============ TEAM AND TIMELINE ============ -->
+<section id="team">
+  <div class="part">Part E · Business</div>
+  <h2>14 · Team, budget and timeline</h2>
+  <div class="short"><span class="k">In short</span><p>Two engineers working from home cost about ₹1.7 to ₹3.3 lakh a month all in, with ₹2.6 lakh a good planning figure. Launching to your first 10 CA firms (Phases 0 and 1) takes about 8 to 10 months from today. Every CA feature through Phase 2 takes about 13 to 16 months. Marketing can stay under ₹3 lakh in year one because your family network covers the first firms. Plan for about ₹43 to ₹49 lakh of cash before the full launch.</p></div>
+  <p class="mut" style="margin-top:12px;font-size:13.5px">Rupee figures use ₹90 to the dollar. Salary and ad prices come from aggregator and agency sites that disagree with each other. The effort and timeline figures are my estimates. Use them to plan, then replace them with quotes and your own tracking.</p>
+
+  <h3>Monthly team cost</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th class="n">Lean · 2 junior</th><th class="n">Balanced · 1 junior, 1 mid</th><th class="n">Stronger · 2 mid</th></tr></thead><tbody>
+    <tr><td>Annual cost to company</td><td class="n">₹6 + ₹6 LPA</td><td class="n">₹7 + ₹14 LPA</td><td class="n">₹14 + ₹14 LPA</td></tr>
+    <tr><td>Monthly salary, plus about 10% for employer PF, gratuity and bonus</td><td class="n">₹1.10 lakh</td><td class="n">₹1.93 lakh</td><td class="n">₹2.57 lakh</td></tr>
+    <tr><td>Claude Pro, 3 seats at $20</td><td class="n">₹5,400</td><td class="n">₹5,400</td><td class="n">₹5,400</td></tr>
+    <tr><td>Home internet allowance</td><td class="n">₹5,000</td><td class="n">₹5,000</td><td class="n">₹5,000</td></tr>
+    <tr><td>Tools: GitHub, error tracking, Figma, Workspace</td><td class="n">₹15,000</td><td class="n">₹15,000</td><td class="n">₹15,000</td></tr>
+    <tr><td>Cloud for staging and the first 10 firms</td><td class="n">₹15,000</td><td class="n">₹15,000</td><td class="n">₹15,000</td></tr>
+    <tr><td>Payroll and compliance</td><td class="n">₹5,000</td><td class="n">₹5,000</td><td class="n">₹5,000</td></tr>
+    <tr><td class="tot">Monthly total with 10% contingency</td><td class="n tot">about ₹1.7 lakh</td><td class="n tot">about ₹2.6 lakh</td><td class="n tot">about ₹3.3 lakh</td></tr>
+  </tbody></table></div>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>Salary ranges are wide.</b> Early-career Bengaluru pay averages about ₹6 to ₹7.5 LPA. Three to five years of experience runs about ₹12 to ₹25 LPA at product companies. One crowd-sourced site reports far lower numbers. I found no remote-specific data.</li>
+    <li><b>CTC conventions differ.</b> Some offer letters include employer PF and gratuity inside CTC and some add them on top. Check yours before comparing.</li>
+    <li><b>Claude limits.</b> Heavy daily coding can reach the usage limits of a $20 plan. Check the current limits and the higher plans before you commit.</li>
+    <li><b>Not included:</b> your own salary.</li>
+  </ul></div>
+
+  <h3>One-time costs</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th class="n">Estimate</th></tr></thead><tbody>
+    <tr><td>Two laptops</td><td class="n">₹1.5 lakh</td></tr>
+    <tr><td>Design contractor for the design system (optional)</td><td class="n">₹1.5 lakh</td></tr>
+    <tr><td>Legal: terms, privacy policy, data processing terms</td><td class="n">₹1 lakh</td></tr>
+    <tr><td>Security test before launch</td><td class="n">₹1.5 lakh</td></tr>
+    <tr><td>Recruiting, for two hires</td><td class="n">₹0.6 lakh</td></tr>
+    <tr><td class="tot">Total</td><td class="n tot">about ₹6 lakh</td></tr>
+  </tbody></table></div>
+
+  <h3>Marketing</h3>
+  <div class="short"><span class="k">In short</span><p>Your first 10 firms will come through your father's and brother's networks at almost no cash cost. The real costs are the founding-firm discount and your time. Friendly firms forgive a lot, so also test with a few firms you do not know.</p></div>
+  <div class="tw"><table><thead><tr><th></th><th>Founder-led (suggested)</th><th>With paid ads</th></tr></thead><tbody>
+    <tr><td>One-time: site, demo video, brand kit</td><td class="wrap1">₹70,000</td><td class="wrap1">₹1.2 lakh</td></tr>
+    <tr><td>Per month</td><td class="wrap1">₹15,000: local travel and tools</td><td class="wrap1">₹75,000: ads ₹40,000, content ₹20,000, travel ₹10,000, tools ₹5,000</td></tr>
+    <tr><td>First year</td><td class="wrap1">about ₹2.5 lakh</td><td class="wrap1">about ₹8 to ₹9 lakh</td></tr>
+    <tr><td>Founding-firm discount</td><td class="wrap1" colspan="2">50% off year one for 10 firms of 30 users costs about ₹45,000 a month in revenue you do not collect</td></tr>
+  </tbody></table></div>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>Channels that cost nothing:</b> referrals from your family's circles, CA groups on WhatsApp and LinkedIn, a free GST and TDS due-date calendar as a lead magnet, and talks at local CA study circles.</li>
+    <li><b>Google search ads</b> list at about ₹100 to ₹400 per click for Indian B2B software. At ₹40,000 a month that buys about 160 clicks. With my guessed sign-up and conversion rates, that is about one paying firm a month, or about ₹40,000 per firm. A firm at ₹299 per user pays ₹1.08 lakh a year, so that pays back in about 5 months. Start ads only after the pilot works.</li>
+    <li><b>LinkedIn ads</b> list at about ₹150 to ₹650 per click. Skip them early.</li>
+    <li><b>ICAI national events</b> are costly. A stall at the World Forum of Accountants lists at ₹3 to ₹5 lakh plus 18% GST, and sponsorship packages run about ₹1 to ₹11 lakh across events. Not for year one.</li>
+  </ul></div>
+
+  <h3>How long it takes</h3>
+  <p class="mut" style="margin-top:6px">Effort per phase, in engineer-weeks: Phase 0 about 24 to 32, Phase 1 about 32 to 40, Phase 2 about 44 to 56, Phase 3 about 40 to 50. I assumed output equal to 2.5 people (two juniors using Claude, plus about half of your time), about 6 weeks to hire, and a 25% buffer for bugs and for support during the pilot.</p>
+  <div class="tw"><table><thead><tr><th>Milestone</th><th>Scope</th><th class="n">From today</th><th>Calendar</th></tr></thead><tbody>
+    <tr><td>Foundation</td><td class="wrap1">New design, tenancy or instance model, email login, worker, hosting (Phase 0)</td><td class="n">4.5 to 5.5 months</td><td>Apr to May 2027</td></tr>
+    <tr><td class="tot">Launch to your 10 firms</td><td class="wrap1 tot">Phases 0 and 1: clients, matters, templates, stages, roles, email, import, billing</td><td class="n tot">8 to 10 months</td><td class="tot">Jul to Sep 2027</td></tr>
+    <tr><td class="tot">All CA features</td><td class="wrap1 tot">Phases 0 to 2, adding calendar, chat, files, document requests, teams, search, reports</td><td class="n tot">13 to 16 months</td><td class="tot">Dec 2027 to Mar 2028</td></tr>
+    <tr><td>Beyond</td><td class="wrap1">Phase 3: time tracking, client portal, calendar sync, WhatsApp</td><td class="n">17 to 22 months</td><td>Mid to late 2028</td></tr>
+  </tbody></table></div>
+  <div class="prose" style="margin-top:12px"><ul>
+    <li><b>Launch the 10 firms at Phases 0 and 1.</b> Building more than 100 engineer-weeks before any customer uses it is the slowest and riskiest route. Ship calendar, chat and files in three drops over the following five months, driven by what the pilot firms ask for.</li>
+    <li><b>Leaving out chat</b> saves about 1.4 months. Matter comments already give a thread per task, and many firms keep using WhatsApp.</li>
+    <li><b>One mid-level hire instead of two juniors</b> may be faster. You review the code, so your time limits juniors' output.</li>
+  </ul></div>
+
+  <h3>Cash needed and break-even</h3>
+  <div class="tw"><table><thead><tr><th>Item</th><th class="n">Amount</th></tr></thead><tbody>
+    <tr><td>Running cost to the full CA launch (about 13 months at ₹2.6 lakh)</td><td class="n">about ₹34 lakh</td></tr>
+    <tr><td>One-time costs</td><td class="n">about ₹6 lakh</td></tr>
+    <tr><td>Marketing in that period</td><td class="n">₹2.5 to ₹8.6 lakh</td></tr>
+    <tr><td class="tot">Total cash needed</td><td class="n tot">₹43 to ₹49 lakh</td></tr>
+    <tr><td>Pilot revenue, 10 firms at the 50% founding price</td><td class="n">about ₹45,000 a month</td></tr>
+    <tr><td>Break-even at full price (₹299 per user, 30 users a firm)</td><td class="n">about 35 to 40 firms</td></tr>
+  </tbody></table></div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">The pilot pays for 15 to 20 percent of the monthly cost. The product has to reach roughly 35 to 40 paying firms before it covers a team of two engineers.</p>
+
+  <h3>Sources for the salary, ad and event figures</h3>
+  <ul class="srcs">
+    <li><a href="https://www.upgrad.com/blog/software-engineer-salary-in-bangalore/" target="_blank" rel="noopener">upGrad on Bengaluru salaries</a>, <a href="https://www.recrew.ai/salary-guides/software-engineer-in-india" target="_blank" rel="noopener">Recrew salary guide</a>, <a href="https://www.payscale.com/research/IN/Job=Software_Engineer_%2F_Developer_%2F_Programmer/Salary/82a24548/Early-Career-Bangalore" target="_blank" rel="noopener">Payscale early-career</a> and <a href="https://resources.instahyre.com/blog/software-engineer-salary-in-india/" target="_blank" rel="noopener">Instahyre</a></li>
+    <li><a href="https://www.startupgrantsindia.com/calculators/payroll/total-employment-cost" target="_blank" rel="noopener">Employment cost calculator</a> and <a href="https://www.keka.com/glossary/ctc" target="_blank" rel="noopener">Keka on CTC</a></li>
+    <li><a href="https://upgrowth.in/google-ads-pricing-india-2026/" target="_blank" rel="noopener">Google Ads cost in India</a> and <a href="https://upgrowth.in/linkedin-ads-pricing-by-industry-india-2026/" target="_blank" rel="noopener">LinkedIn Ads cost in India</a></li>
+    <li><a href="https://wofa.icai.org/corporate-sponsorship" target="_blank" rel="noopener">ICAI WOFA sponsorship</a>, <a href="https://global.icai.org/images/Sponsorship%20Matrix%2010-06-2026%20(S).pdf" target="_blank" rel="noopener">ICAI Global Summit sponsorship matrix</a> and <a href="https://msme.icai.org/icai-scaleup-india-sponsorship/" target="_blank" rel="noopener">ICAI Scale Up India Summit</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  /* Contents rail: highlight the section in view */
+  var links = {};
+  document.querySelectorAll('.rail a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove('on'); });
+          if (links[e.target.id]) links[e.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+  }
+  document.querySelectorAll('.mnav a').forEach(function (a) { a.addEventListener('click', function () { document.querySelector('.mnav').open = false; }); });
+
+  /* Feature phase filter */
+  var fb = document.querySelectorAll('.filters button');
+  fb.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.dataset.f;
+      fb.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('#features tr[data-p]').forEach(function (r) { r.classList.toggle('hide', f !== 'all' && r.dataset.p !== f); });
+      document.querySelectorAll('#features .fg').forEach(function (g) { g.classList.toggle('empty', !g.querySelector('tr[data-p]:not(.hide)')); });
+    });
+  });
+
+  /* Theme switch for reviewing both themes */
+  var tb = document.querySelectorAll('.theme button');
+  tb.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.dataset.t;
+      if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+      tb.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  /* Scale the laptop-size mockups to the column width, never below 60% */
+  function fit() {
+    document.querySelectorAll('.mw').forEach(function (w) {
+      var f = w.querySelector('.mfit');
+      var z = Math.max(0.6, Math.min(1, w.clientWidth / 1040));
+      f.style.zoom = z;
+      f.style.margin = z < 1 ? '0' : '0 auto';
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+})();
+</script>
+</body>
+</html>
