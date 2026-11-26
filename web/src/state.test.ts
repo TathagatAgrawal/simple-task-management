@@ -15,7 +15,7 @@ async function load() {
 }
 
 const card = (id: number, title: string, status: "todo" | "doing" | "done") => ({
-  id, title, status, due: "2026-11-20", due_label: "Fri 20 Nov", due_tone: "", repeat: "none", repeat_label: "", comments: 0, assignees: [],
+  id, title, status, due: "2026-11-20", due_label: "Fri 20 Nov", due_tone: "", repeat: "none", repeat_label: "", comments: 0, assignees: [], mentions: [], refs: [],
 });
 
 describe("asking before something that can't be undone", () => {

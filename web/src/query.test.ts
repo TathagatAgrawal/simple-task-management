@@ -13,7 +13,7 @@ const ctx: Ctx = {
 };
 
 const card = (over: Record<string, unknown> = {}) =>
-  ({ title: "GSTR-3B - Patel Traders", status: "todo", due: "2026-11-26", repeat: "monthly", comments: 0, assignees: [{ id: 2, name: "Meera Shah" }], ...over }) as never;
+  ({ id: 7, title: "GSTR-3B - Patel Traders", status: "todo", due: "2026-11-26", repeat: "monthly", comments: 0, assignees: [{ id: 2, name: "Meera Shah" }], mentions: [], refs: [], ...over }) as never;
 const run = (q: string, c = card()) => matchesParsed(c, parseQuery(q, ctx), ctx);
 
 describe("tokenize", () => {
@@ -129,6 +129,18 @@ describe("repeat, has, words and negation", () => {
     expect(parseQuery("re:audit", ctx).words[0]!.text).toBe("re:audit");
     expect(parseQuery("creator:me", ctx).problems[0]!.message).toContain("isn't available yet");
   });
+  it("finds tasks that tag someone", () => {
+    expect(run("mentions:@ravi", card({ mentions: [3] }))).toBe(true);
+    expect(run("mentions:@ravi", card({ mentions: [2] }))).toBe(false);
+    expect(run("mentions:me", card({ mentions: [1] }))).toBe(true);
+    expect(parseQuery("mentions:@nobody", ctx).problems[0]!.message).toContain("@nobody");
+  });
+  it("finds a task and everything that refers to it", () => {
+    expect(run("ref:#7")).toBe(true); // the task itself
+    expect(run("ref:12", card({ refs: [12] }))).toBe(true);
+    expect(run("ref:#12")).toBe(false);
+    expect(parseQuery("ref:soon", ctx).problems[0]!.message).toContain("task number");
+  });
   it("combines different filters with and", () => {
     expect(run("status:todo assignee:@meera due:today patel")).toBe(true);
     expect(run("status:todo assignee:@ravi")).toBe(false);
@@ -153,7 +165,7 @@ describe("editing the text", () => {
 
 describe("suggest", () => {
   it("offers the filter names for an empty box or a partial name", () => {
-    expect(suggest("", 0, ctx)!.items.map((i) => i.label)).toEqual(["status:", "assignee:", "due:", "repeat:", "has:"]);
+    expect(suggest("", 0, ctx)!.items.map((i) => i.label)).toEqual(["status:", "assignee:", "due:", "repeat:", "has:", "mentions:", "ref:"]);
     expect(suggest("pat st", 6, ctx)!.items.map((i) => i.insert)).toEqual(["status:"]);
     expect(suggest("zz", 2, ctx)).toBeNull();
   });

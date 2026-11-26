@@ -29,6 +29,14 @@ NOTIFICATION_KINDS = {
     ),
     "moved": ("A task I'm on moves", "It goes to another column or is marked Done."),
     "comment": ("Someone comments", "A new comment on a task I'm on."),
+    "mentioned": (
+        "Someone mentions me",
+        "Someone writes @me in a note or a comment, even on a task I'm not on.",
+    ),
+    "referenced": (
+        "Another task refers to one of mine",
+        "A note or comment elsewhere mentions a task I'm on, like #12.",
+    ),
     "removed": ("I'm removed from a task", "Someone takes me off a task."),
     "deleted": ("A task I'm on is deleted", "A task I was on is removed."),
 }
@@ -41,7 +49,7 @@ NOTIFICATION_MODES = {
 }
 # Notifications that change a deadline or a person's work: the page keeps their message on screen
 # until it is dismissed, instead of letting it fade.
-STICKY_KINDS = ("assigned", "removed", "deleted")
+STICKY_KINDS = ("assigned", "removed", "deleted", "mentioned")
 PUSH_MAX_AGE_MINUTES = 10  # a notification older than this is never pushed (stale news)
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{2,32}$")
 
@@ -296,7 +304,15 @@ def _comment_counts(conn: sqlite3.Connection, task_ids: list[int]) -> dict[int, 
     return {r[0]: r[1] for r in rows}
 
 
-def _card(row: sqlite3.Row, people: list, comments: int, today: date, tz: ZoneInfo) -> dict:
+def _card(
+    row: sqlite3.Row,
+    people: list,
+    comments: int,
+    today: date,
+    tz: ZoneInfo,
+    mentions: list[int],
+    refs: list[int],
+) -> dict:
     """Shape a task row into what the card template needs."""
     due = date.fromisoformat(row["due_date"])
     if row["status"] == "done" and row["done_at"]:
@@ -315,6 +331,8 @@ def _card(row: sqlite3.Row, people: list, comments: int, today: date, tz: ZoneIn
         "repeat_label": REPEAT_LABELS[row["repeat"]],
         "assignees": people,
         "comments": comments,
+        "mentions": mentions,
+        "refs": refs,
     }
 
 
@@ -338,9 +356,19 @@ def board(
     ).fetchall()
     ids = [r["id"] for r in rows]
     people, comments = assignees_for(conn, ids), _comment_counts(conn, ids)
+    mentions, refs = _link_maps(conn, ids)
     columns: dict[str, list[dict]] = {s: [] for s in STATUSES}
     for r in rows:
-        columns[r["status"]].append(_card(r, people[r["id"]], comments.get(r["id"], 0), today, tz))
+        card = _card(
+            r,
+            people[r["id"]],
+            comments.get(r["id"], 0),
+            today,
+            tz,
+            mentions[r["id"]],
+            refs[r["id"]],
+        )
+        columns[r["status"]].append(card)
     return columns
 
 
@@ -557,6 +585,135 @@ def is_sticky(kind: str, body: str) -> bool:
     return kind in STICKY_KINDS or "due date" in body
 
 
+# ---------------------------------------------------------------- mentions and references
+
+MENTION_RE = re.compile(r"(?<![\w@])@([A-Za-z0-9._-]{2,32})")
+REF_RE = re.compile(r"(?<![\w&])#(\d+)\b")
+
+
+def _mentioned_ids(conn: sqlite3.Connection, text: str) -> list[int]:
+    """Ids of the active people tagged as ``@username`` in ``text``, in the order first written.
+
+    A tag ending a sentence ("thanks @meera.") still finds her: trailing punctuation is dropped
+    until a username matches.
+    """
+    found: list[int] = []
+    for match in MENTION_RE.finditer(text):
+        name = match.group(1)
+        while name:
+            row = conn.execute(
+                "SELECT id FROM users WHERE is_active = 1 AND username = ?", (name,)
+            ).fetchone()
+            if row is not None:
+                if row[0] not in found:
+                    found.append(row[0])
+                break
+            if name[-1] not in ".-_":
+                break
+            name = name[:-1]
+    return found
+
+
+def _referenced_ids(conn: sqlite3.Connection, text: str, own_id: int) -> list[int]:
+    """Ids of the other tasks that exist and are written as ``#number`` in ``text``."""
+    wanted = [int(n) for n in dict.fromkeys(REF_RE.findall(text))]
+    wanted = [n for n in wanted if n != own_id]
+    if not wanted:
+        return []
+    marks = ",".join("?" * len(wanted))
+    existing = {r[0] for r in conn.execute(f"SELECT id FROM tasks WHERE id IN ({marks})", wanted)}
+    return [n for n in wanted if n in existing]
+
+
+def _task_text(conn: sqlite3.Connection, task_id: int) -> str:
+    """A task's notes and all its comments as one piece of text (events are not read)."""
+    row = conn.execute("SELECT notes FROM tasks WHERE id = ?", (task_id,)).fetchone()
+    comments = conn.execute(
+        "SELECT body FROM updates WHERE task_id = ? AND kind = 'comment'", (task_id,)
+    )
+    return "\n".join([row["notes"] if row else "", *[c["body"] for c in comments]])
+
+
+def _store_links(conn: sqlite3.Connection, task_id: int) -> list[int]:
+    """Re-read a task's text into ``task_mentions`` and ``task_refs``; return the newly referred-to tasks."""
+    text = _task_text(conn, task_id)
+    mentions, refs = _mentioned_ids(conn, text), _referenced_ids(conn, text, task_id)
+    before = {
+        r[0]
+        for r in conn.execute("SELECT target_id FROM task_refs WHERE source_id = ?", (task_id,))
+    }
+    conn.execute("DELETE FROM task_mentions WHERE task_id = ?", (task_id,))
+    conn.executemany(
+        "INSERT INTO task_mentions (task_id, user_id) VALUES (?, ?)",
+        [(task_id, u) for u in mentions],
+    )
+    conn.execute("DELETE FROM task_refs WHERE source_id = ?", (task_id,))
+    conn.executemany(
+        "INSERT INTO task_refs (source_id, target_id) VALUES (?, ?)", [(task_id, t) for t in refs]
+    )
+    return [t for t in refs if t not in before]
+
+
+def _announce_refs(
+    conn: sqlite3.Connection,
+    actor: sqlite3.Row,
+    source_id: int,
+    source_title: str,
+    targets: list[int],
+    now: str,
+) -> None:
+    """Tell each newly referred-to task: a line in its thread, and a notification for the people on it."""
+    for target_id in targets:
+        target = conn.execute("SELECT title FROM tasks WHERE id = ?", (target_id,)).fetchone()
+        body = f"referred to this in #{source_id} “{source_title}”"
+        _event(conn, target_id, actor["id"], body, now)
+        _notify(
+            conn,
+            actor,
+            target_id,
+            target["title"],
+            f"referred to this task in #{source_id} “{source_title}”",
+            now,
+            kind="referenced",
+        )
+
+
+def _excerpt(body: str) -> str:
+    """A comment shortened to one notification line."""
+    return body if len(body) <= 120 else body[:119].rstrip() + "…"
+
+
+def mentioned_in(conn: sqlite3.Connection, task_id: int) -> list[sqlite3.Row]:
+    """The tasks whose notes or comments refer to this one, oldest first."""
+    return conn.execute(
+        """SELECT t.id, t.title, t.status FROM task_refs r JOIN tasks t ON t.id = r.source_id
+           WHERE r.target_id = ? ORDER BY t.id""",
+        (task_id,),
+    ).fetchall()
+
+
+def _link_maps(
+    conn: sqlite3.Connection, task_ids: list[int]
+) -> tuple[dict[int, list[int]], dict[int, list[int]]]:
+    """For the board: task id -> tagged people, and task id -> tasks it refers to."""
+    mentions: dict[int, list[int]] = defaultdict(list)
+    refs: dict[int, list[int]] = defaultdict(list)
+    if not task_ids:
+        return mentions, refs
+    marks = ",".join("?" * len(task_ids))
+    for r in conn.execute(
+        f"SELECT task_id, user_id FROM task_mentions WHERE task_id IN ({marks}) ORDER BY user_id",
+        task_ids,
+    ):
+        mentions[r["task_id"]].append(r["user_id"])
+    for r in conn.execute(
+        f"SELECT source_id, target_id FROM task_refs WHERE source_id IN ({marks}) ORDER BY target_id",
+        task_ids,
+    ):
+        refs[r["source_id"]].append(r["target_id"])
+    return mentions, refs
+
+
 # ---------------------------------------------------------------- push (devices and sending)
 
 
@@ -752,6 +909,15 @@ def create_task(
             parts.append(f"repeats {repeat}")
         _event(conn, task_id, actor["id"], " · ".join(parts), now)
         _notify(conn, actor, task_id, title, "assigned you a new task", now, kind="assigned")
+        new_refs = _store_links(conn, task_id)
+        # Someone already given the task is told it was assigned; only the others hear about the tag.
+        tagged = [u for u in _mentioned_ids(conn, notes) if u not in ids]
+        if tagged:
+            _notify(
+                conn, actor, task_id, title, "mentioned you in the notes", now,
+                kind="mentioned", recipients=tagged,
+            )  # fmt: skip
+        _announce_refs(conn, actor, task_id, title, new_refs, now)
     return task_id
 
 
@@ -815,15 +981,26 @@ def update_task(
         conn.execute(f"UPDATE tasks SET {sets} WHERE id = ?", [*changes.values(), task_id])
         for body in events:
             _event(conn, task_id, actor["id"], body, now)
+        title_now = changes.get("title", task["title"])
+        tagged: list[int] = []
+        new_refs: list[int] = []
+        if "notes" in changes:
+            new_refs = _store_links(conn, task_id)
+            before = set(_mentioned_ids(conn, task["notes"]))
+            tagged = [u for u in _mentioned_ids(conn, changes["notes"]) if u not in before]
+        recipients = _assignees_and_creator(conn, task_id)
+        if events == ["edited the notes"]:
+            recipients = [u for u in recipients if u not in tagged]  # the tag says it all
         _notify(
-            conn,
-            actor,
-            task_id,
-            changes.get("title", task["title"]),
-            " · ".join(events),
-            now,
-            kind="changed",
-        )
+            conn, actor, task_id, title_now, " · ".join(events), now,
+            kind="changed", recipients=recipients,
+        )  # fmt: skip
+        if tagged:
+            _notify(
+                conn, actor, task_id, title_now, "mentioned you in the notes", now,
+                kind="mentioned", recipients=tagged,
+            )  # fmt: skip
+        _announce_refs(conn, actor, task_id, title_now, new_refs, now)
 
 
 def set_assignees(
@@ -957,6 +1134,9 @@ def _spawn_next(conn: sqlite3.Connection, task: sqlite3.Row, now: str, today: da
         f"Continued from #{task['id']} (due {dates.short_date(due, today)}) · repeats {task['repeat']}",
         now,
     )
+    _store_links(
+        conn, new_id
+    )  # the notes came along, so their tags and references do too (silently)
     return new_id
 
 
@@ -971,8 +1151,21 @@ def add_comment(conn: sqlite3.Connection, actor: sqlite3.Row, task_id: int, body
             (task_id, actor["id"], body, now),
         )
         conn.execute("UPDATE tasks SET updated_at = ? WHERE id = ?", (now, task_id))
-        excerpt = body if len(body) <= 120 else body[:119].rstrip() + "…"
-        _notify(conn, actor, task_id, task["title"], f"commented: {excerpt}", now, kind="comment")
+        new_refs = _store_links(conn, task_id)
+        tagged = _mentioned_ids(conn, body)
+        excerpt = _excerpt(body)
+        # Someone tagged hears it once, as a mention, even if they are on the task too.
+        others = [u for u in _assignees_and_creator(conn, task_id) if u not in tagged]
+        _notify(
+            conn, actor, task_id, task["title"], f"commented: {excerpt}", now,
+            kind="comment", recipients=others,
+        )  # fmt: skip
+        if tagged:
+            _notify(
+                conn, actor, task_id, task["title"], f"mentioned you: {excerpt}", now,
+                kind="mentioned", recipients=tagged,
+            )  # fmt: skip
+        _announce_refs(conn, actor, task_id, task["title"], new_refs, now)
 
 
 def delete_task(conn: sqlite3.Connection, actor: sqlite3.Row, task_id: int) -> None:

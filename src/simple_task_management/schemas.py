@@ -96,6 +96,8 @@ class Card(BaseModel):
     repeat_label: str
     assignees: list[Assignee]
     comments: int
+    mentions: list[int]
+    refs: list[int]
 
 
 class Board(BaseModel):
@@ -147,6 +149,14 @@ class Update(BaseModel):
     when: str
 
 
+class MentionedIn(BaseModel):
+    """A task whose notes or comments refer to this one."""
+
+    id: int
+    title: str
+    status: Status
+
+
 class SeriesEntry(BaseModel):
     """Another occurrence of a recurring task."""
 
@@ -174,6 +184,7 @@ class Task(BaseModel):
     assignees: list[Assignee]
     updates: list[Update]
     series: list[SeriesEntry]
+    mentioned_in: list[MentionedIn]
 
 
 class TaskPatched(Task):

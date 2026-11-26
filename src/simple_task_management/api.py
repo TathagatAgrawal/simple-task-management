@@ -130,6 +130,8 @@ def card_json(card: dict) -> dict:
         "repeat_label": card["repeat_label"],
         "assignees": assignees_json(card["assignees"]),
         "comments": card["comments"],
+        "mentions": card["mentions"],
+        "refs": card["refs"],
     }
 
 
@@ -342,6 +344,10 @@ def build_api(
                     "status": s["status"],
                 }
                 for s in store.series(conn, task)
+            ],
+            "mentioned_in": [
+                {"id": r["id"], "title": r["title"], "status": r["status"]}
+                for r in store.mentioned_in(conn, task["id"])
             ],
         }
 

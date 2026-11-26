@@ -21,11 +21,11 @@ export type Token = {
   value: string;
 };
 
-export const FILTER_KEYS = ["status", "assignee", "due", "repeat", "has"] as const;
+export const FILTER_KEYS = ["status", "assignee", "due", "repeat", "has", "mentions", "ref"] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
 /** Keys other apps have that this one doesn't have yet: typing them says so instead of searching for the text. */
-const LATER_KEYS = new Set(["creator", "mentions", "ref", "label", "priority", "project"]);
+const LATER_KEYS = new Set(["creator", "label", "priority", "project"]);
 
 const STATUSES = ["todo", "doing", "done"];
 const REPEATS = ["weekly", "monthly", "quarterly", "yearly"];
@@ -77,6 +77,10 @@ export type Clause = {
   dues?: DueTest[];
   repeats?: string[];
   has?: "comments";
+  /** People tagged with @ in the task's notes or comments. */
+  tagged?: number[];
+  /** Tasks the filter names with #: the task itself, or any task that refers to it. */
+  refIds?: number[];
 };
 
 export type Problem = { token: Token; message: string };
@@ -176,6 +180,21 @@ export function parseQuery(text: string, ctx: Ctx): Parsed {
         if (v === "any" || v === "none" || REPEATS.includes(v)) clause.repeats.push(v);
         else problem = `Unknown repeat “${p}”. Try any, none, weekly, monthly, quarterly or yearly.`;
       }
+    } else if (key === "mentions") {
+      clause.tagged = [];
+      for (const p of parts) {
+        const v = p.replace(/^@/, "").toLowerCase();
+        const person = v === "me" ? { id: ctx.meId } : ctx.people.find((x) => x.username.toLowerCase() === v);
+        if (person) clause.tagged.push(person.id);
+        else problem = `Nobody is called @${v}. Try me or a username.`;
+      }
+    } else if (key === "ref") {
+      clause.refIds = [];
+      for (const p of parts) {
+        const n = /^#?(\d+)$/.exec(p);
+        if (n) clause.refIds.push(Number(n[1]));
+        else problem = `Say a task number, like ref:#12.`;
+      }
     } else if (key === "has") {
       if (parts.every((p) => p.toLowerCase() === "comments")) clause.has = "comments";
       else problem = parts.some((p) => p.toLowerCase() === "notes") ? "Searching notes isn't available yet." : `Unknown “has:” value. Try has:comments.`;
@@ -189,7 +208,7 @@ export function parseQuery(text: string, ctx: Ctx): Parsed {
 /** True when the query chooses whose tasks to show, which overrides the Mine / Everyone / people buttons. */
 export const hasAssigneeClause = (parsed: Parsed): boolean => parsed.clauses.some((c) => c.key === "assignee" && !c.negate);
 
-type Matchable = Pick<Card, "title" | "status" | "due" | "repeat" | "comments" | "assignees">;
+type Matchable = Pick<Card, "id" | "title" | "status" | "due" | "repeat" | "comments" | "assignees" | "mentions" | "refs">;
 
 function matchesClause(card: Matchable, clause: Clause, ctx: Ctx): boolean {
   switch (clause.key) {
@@ -201,6 +220,10 @@ function matchesClause(card: Matchable, clause: Clause, ctx: Ctx): boolean {
       return clause.repeats!.some((r) => (r === "any" ? card.repeat !== "none" : card.repeat === r));
     case "has":
       return card.comments > 0;
+    case "mentions":
+      return clause.tagged!.some((id) => card.mentions.includes(id));
+    case "ref":
+      return clause.refIds!.some((n) => card.id === n || card.refs.includes(n));
     case "due":
       return clause.dues!.some((d) => {
         if (d.kind === "bucket") {
@@ -259,6 +282,8 @@ const KEY_HINTS: Record<FilterKey, string> = {
   due: "overdue, today, this-week…",
   repeat: "monthly, any, none",
   has: "comments",
+  mentions: "@name, me",
+  ref: "#12",
 };
 
 /** What to offer for the word being typed at the caret, and which part of the text it replaces; null when nothing fits. */
@@ -294,6 +319,12 @@ export function suggest(text: string, caret: number, ctx: Ctx): { from: number; 
   if (key === "due") options = DUE_WORDS.map((v) => ({ label: v, hint: "", value: v }));
   if (key === "repeat") options = ["any", "none", ...REPEATS].map((v) => ({ label: v, hint: "", value: v }));
   if (key === "has") options = [{ label: "comments", hint: "has a conversation", value: "comments" }];
+  if (key === "mentions") {
+    options = [
+      { label: "me", hint: "where you are tagged", value: "me" },
+      ...ctx.people.map((p) => ({ label: `@${p.username}`, hint: p.name, value: `@${p.username}` })),
+    ];
+  }
   const items = options
     .filter((o) => o.value.replace(/^@/, "").toLowerCase().startsWith(prefix) && o.value.replace(/^@/, "").toLowerCase() !== prefix)
     .map((o) => ({ label: o.label, hint: o.hint, insert: `${minus}${key}:${done}${o.value}` }));

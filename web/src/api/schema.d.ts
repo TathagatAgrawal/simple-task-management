@@ -620,6 +620,10 @@ export interface components {
             due_tone: string;
             /** Id */
             id: number;
+            /** Mentions */
+            mentions: number[];
+            /** Refs */
+            refs: number[];
             /** Repeat */
             repeat: string;
             /** Repeat Label */
@@ -691,6 +695,21 @@ export interface components {
         MeIn: {
             /** Theme */
             theme: string;
+        };
+        /**
+         * MentionedIn
+         * @description A task whose notes or comments refer to this one.
+         */
+        MentionedIn: {
+            /** Id */
+            id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "todo" | "doing" | "done";
+            /** Title */
+            title: string;
         };
         /**
          * Meta
@@ -986,6 +1005,8 @@ export interface components {
             due_tone: string;
             /** Id */
             id: number;
+            /** Mentioned In */
+            mentioned_in: components["schemas"]["MentionedIn"][];
             /** Notes */
             notes: string;
             /** Repeat */
@@ -1071,6 +1092,8 @@ export interface components {
             due_tone: string;
             /** Id */
             id: number;
+            /** Mentioned In */
+            mentioned_in: components["schemas"]["MentionedIn"][];
             /** Next Task Id */
             next_task_id: number | null;
             /** Notes */

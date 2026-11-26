@@ -128,6 +128,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     title: "In an open task",
     items: [
       { keys: ["S"], what: "Change its status", when: "Also D for due date, A to assign, R for repeat" },
+      { keys: ["E"], what: "Edit the notes" },
       { keys: ["J"], what: "Open the next task in the column", when: "K opens the previous one" },
       { keys: ["Enter"], what: "Save the title", when: "While editing the title" },
       { keys: ["Mod", "Enter"], what: "Post your update", when: "In the update box" },

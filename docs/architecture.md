@@ -67,6 +67,7 @@ web/                        the client's source (needs Node to build; the app do
   src/gestures.ts           phone swipe, press-and-hold, sheet dismissal, keyboard height
   src/components/Sidebar.tsx the computer layout's sidebar: Overview, Board, Inbox, Help, account menu; folds to an icon rail
   src/query.ts              the search box's filter language: tokenizer, parser, matcher, suggestions
+  src/markdown.ts           the safe markdown reader for notes and comments (text in, a tree of plain data out)
   src/quickadd.ts           reads the quick-add line (@people, dates, repeat) into a title, people, due date and repeat
   src/commands.ts           fuzzy matching and ranking for the command menu
   src/keys.ts               shortcut labels for this computer (⌘ on a Mac, Ctrl elsewhere) and the one list of shortcuts
@@ -100,6 +101,10 @@ The page shows one view at a time: **Overview** (the three deadline cards), **Bo
 ### The search box's filter language
 
 The search box (`Search.tsx`) takes words plus `key:value` filters in the style of GitHub's issue search: `status:`, `assignee:`, `due:`, `repeat:`, `has:comments`, a `-` prefix to exclude, quotes for phrases, commas or a repeated key for "either", and different keys all having to match. `query.ts` is pure (it is given today's date, never reading a clock): `tokenize` and `parseQuery` turn the text into clauses, words and problems; `matchesParsed` tests a card; `suggest` offers what can follow at the caret; `toggleFilter`, `removeToken` and `removeKey` edit the text for the buttons. Unknown keys are ordinary words, a key that isn't built yet (`creator:`, `mentions:`, `ref:`) says so, and a bad value is a problem shown beside the chips while the rest still filters. `state.ts` holds the parsed query (`parsedQuery`), a scope that a typed `assignee:` overrides (`effectiveScope`), the board narrowed by it (`filteredBoard`) and the Overview summary built from the same filter. The board's deadline buttons are just shortcuts that type or remove `due:overdue`, `due:today` or `due:soon`. The query works on the cards already loaded, so there is no endpoint and no SQL; searching notes and `creator:` need those fields added to the board's cards first.
+
+### Notes and comments: markdown, @people and #tasks
+
+`markdown.ts` reads text into a tree of plain data and `Markdown.tsx` draws that tree as ordinary elements, so there is no HTML string and nothing typed can run as code; there is no markdown or sanitising library. It supports `##`/`###` headings, bold, italic, strikethrough, code and fenced blocks, bullet, numbered and checklist items (one level of nesting), quotes, rules, simple tables, links to `http`, `https` and `mailto` only, and bare web addresses. Images and raw HTML stay as the text typed. What is stored is exactly the text typed. A checklist box in rendered notes writes back through `toggleChecklistLine` and saves like any edit. `@username` draws as a pill with the person's name, and `#12` as a link with the task's title when the board has it. In the task page the notes are shown formatted and open for editing on a click or Enter, with a toolbar (`wrapSelection`, `prefixLines`, `insertBlock`), a Preview, and `TagTextarea.tsx`, which offers people after `@` and tasks (by number or words) after `#`; the update box uses the same text box. The server reads the same `@` and `#` rules when text is saved (see `docs/data-model.md`): `store._store_links` keeps `task_mentions` and `task_refs`, and the board's cards carry `mentions` and `refs` so the `mentions:` and `ref:` filters work in the browser.
 
 ### Quick add
 

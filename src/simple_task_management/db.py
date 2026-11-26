@@ -94,6 +94,26 @@ MIGRATIONS: list[str] = [
     UPDATE notifications SET pushed_at = created_at;
     ALTER TABLE users ADD COLUMN push_details INTEGER NOT NULL DEFAULT 1;
     """,
+    # 6 -> 7: people tagged with @name and tasks referred to as #number in a task's notes and
+    # comments. Both are re-read from the text whenever it changes, so these tables only index
+    # what the text says: who is tagged (for the "mentions:" search) and which tasks refer to which
+    # (for "Mentioned in" and "ref:"). They go with the task they describe. Text written before
+    # this version is not indexed until it next changes.
+    """
+    CREATE TABLE task_mentions (
+        task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+        user_id INTEGER NOT NULL REFERENCES users (id),
+        PRIMARY KEY (task_id, user_id)
+    ) WITHOUT ROWID;
+
+    CREATE TABLE task_refs (
+        source_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+        target_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+        PRIMARY KEY (source_id, target_id)
+    ) WITHOUT ROWID;
+
+    CREATE INDEX task_refs_target ON task_refs (target_id);
+    """,
 ]
 
 

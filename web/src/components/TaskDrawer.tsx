@@ -10,10 +10,13 @@ import {
 import { keysText } from "../keys";
 import { isTyping } from "../util";
 import { Avatar, Linked } from "./bits";
+import { insertBlock, prefixLines, TABLE_TEMPLATE, toggleChecklistLine, wrapSelection, type Edit } from "../markdown";
 import { neighbourTaskId } from "./Board";
 import { CardMenu } from "./CardMenu";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { Kbd } from "./Kbd";
+import { Md } from "./Markdown";
+import { TagTextarea } from "./TagTextarea";
 
 /** The problem with saving one field, shown right under it. */
 function FieldError({ field }: { field: string }) {
@@ -72,23 +75,126 @@ function Title({ t }: { t: Task }) {
   );
 }
 
+/** The notes as formatted text; click them (or press Enter) to edit as markdown, with a toolbar, a preview, and @ and # pickers. */
 function Notes({ t }: { t: Task }) {
   const { ref, value, setValue } = useFieldValue<HTMLTextAreaElement>(t.notes);
+  const [editing, setEditing] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const commit = () => {
+    if (value !== t.notes) void saveTask(t.id, { notes: value });
+  };
+  // Editing starts with the cursor at the end of the notes, ready to type.
+  useEffect(() => {
+    const el = ref.current;
+    if (editing && !preview && el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  }, [editing, preview]);
+  const edit = (change: (text: string, start: number, end: number) => Edit) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = change(value, el.selectionStart ?? 0, el.selectionEnd ?? 0);
+    setValue(r.text);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(r.start, r.end);
+    });
+  };
+  const tools: { icon: IconName; label: string; run: () => void }[] = [
+    { icon: "heading", label: "Heading", run: () => edit((x, s, e) => prefixLines(x, s, e, "## ")) },
+    { icon: "bold", label: "Bold", run: () => edit((x, s, e) => wrapSelection(x, s, e, "**", "**", "bold")) },
+    { icon: "italic", label: "Italic", run: () => edit((x, s, e) => wrapSelection(x, s, e, "*", "*", "italic")) },
+    { icon: "list", label: "Bulleted list", run: () => edit((x, s, e) => prefixLines(x, s, e, "- ")) },
+    { icon: "checklist", label: "Checklist", run: () => edit((x, s, e) => prefixLines(x, s, e, "- [ ] ")) },
+    { icon: "table", label: "Table", run: () => edit((x, s, e) => insertBlock(x, s, e, TABLE_TEMPLATE)) },
+    { icon: "link", label: "Link", run: () => edit((x, s, e) => wrapSelection(x, s, e, "[", "](https://)", "text")) },
+  ];
+
+  if (!editing) {
+    return (
+      <div class="notes-block">
+        {t.notes.trim() && (
+          <div class="notes-head">
+            <span class="section-title">Notes</span>
+            <button type="button" class="notes-edit-btn" aria-keyshortcuts="e" onClick={() => setEditing(true)}>
+              <Icon name="pencil" size={13} /> Edit <Kbd keys={["E"]} />
+            </button>
+          </div>
+        )}
+        {t.notes.trim() ? (
+          <div
+            class="notes-view"
+            onDblClick={() => setEditing(true)}
+            role="button"
+            tabIndex={0}
+            aria-label="Notes. Press Enter to edit."
+            onClick={(e) => !(e.target as Element).closest("a, input, label") && setEditing(true)}
+            onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && (e.preventDefault(), setEditing(true))}
+          >
+            <Md text={t.notes} onToggle={(line) => void saveTask(t.id, { notes: toggleChecklistLine(t.notes, line) })} />
+          </div>
+        ) : (
+          <button type="button" class="notes-empty" onClick={() => setEditing(true)}>
+            Add notes, links, a checklist, anything the next person needs…
+          </button>
+        )}
+        <FieldError field="notes" />
+      </div>
+    );
+  }
   return (
-    <>
-      <textarea
-        ref={ref}
-        class="notes-input"
-        rows={3}
-        maxLength={5000}
-        placeholder="Add notes, links, anything the next person needs…"
-        aria-label="Notes"
-        value={value}
-        onInput={(e) => setValue(e.currentTarget.value)}
-        onChange={(e) => e.currentTarget.value !== t.notes && saveTask(t.id, { notes: e.currentTarget.value })}
-      />
+    <div
+      class="notes-editor"
+      ref={wrap}
+      onFocusOut={(e) => {
+        if (!wrap.current?.contains(e.relatedTarget as Node | null)) {
+          commit();
+          setEditing(false);
+          setPreview(false);
+        }
+      }}
+    >
+      <div class="md-toolbar" role="toolbar" aria-label="Formatting" onMouseDown={(e) => e.preventDefault()}>
+        {tools.map((tool) => (
+          <button key={tool.label} type="button" title={tool.label} aria-label={tool.label} onClick={tool.run} disabled={preview}>
+            <Icon name={tool.icon} size={15} />
+          </button>
+        ))}
+        <span class="head-spacer" />
+        <button type="button" class="md-text-btn" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+          Preview
+        </button>
+        <button
+          type="button"
+          class="md-text-btn"
+          onClick={() => {
+            commit();
+            setEditing(false);
+            setPreview(false);
+          }}
+        >
+          Done
+        </button>
+      </div>
+      {preview ? (
+        <div class="notes-view preview">{value.trim() ? <Md text={value} /> : <span class="muted">Nothing to show yet.</span>}</div>
+      ) : (
+        <TagTextarea
+          taRef={ref}
+          class="notes-input"
+          rows={4}
+          maxLength={5000}
+          placeholder="Write notes. Markdown works: ## heading, - list, - [ ] checklist. @ tags a person, # a task."
+          aria-label="Notes"
+          ownId={t.id}
+          value={value}
+          onValue={setValue}
+        />
+      )}
       <FieldError field="notes" />
-    </>
+    </div>
   );
 }
 
@@ -128,7 +234,7 @@ function Thread({ updates, justPosted, tab }: { updates: Update[]; justPosted: {
               <div>
                 <span class="who">{u.author?.name}</span> <span class="when">{u.when}</span>
                 <div class="body">
-                  <Linked text={u.body} />
+                  <Md text={u.body} />
                 </div>
               </div>
             </li>
@@ -148,6 +254,7 @@ function Thread({ updates, justPosted, tab }: { updates: Update[]; justPosted: {
 function Composer({ id, justPosted }: { id: number; justPosted: { current: boolean } }) {
   const [body, setBody] = useState("");
   const [problem, setProblem] = useState("");
+  const [preview, setPreview] = useState(false);
   const submit = async (e?: Event) => {
     e?.preventDefault();
     if (!body.trim()) return;
@@ -156,6 +263,7 @@ function Composer({ id, justPosted }: { id: number; justPosted: { current: boole
     if (error === null) {
       setBody("");
       setProblem("");
+      setPreview(false);
     } else {
       justPosted.current = false;
       setProblem(error); // the draft stays, so nothing typed is lost
@@ -163,25 +271,33 @@ function Composer({ id, justPosted }: { id: number; justPosted: { current: boole
   };
   return (
     <form class="composer" onSubmit={submit}>
-      <textarea
-        name="body"
-        rows={2}
-        maxLength={5000}
-        placeholder={isPhone() ? "Write an update…" : `Write an update… (${keysText(["Mod", "Enter"])} to post)`}
-        aria-label="Write an update"
-        required
-        value={body}
-        onInput={(e) => setBody(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") void submit();
-        }}
-      />
+      {preview ? (
+        <div class="notes-view preview">{body.trim() ? <Md text={body} /> : <span class="muted">Nothing to show yet.</span>}</div>
+      ) : (
+        <TagTextarea
+          name="body"
+          rows={2}
+          maxLength={5000}
+          placeholder={isPhone() ? "Write an update…" : `Write an update… (${keysText(["Mod", "Enter"])} to post; @ tags a person, # a task)`}
+          aria-label="Write an update"
+          required
+          ownId={id}
+          value={body}
+          onValue={setBody}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") void submit();
+          }}
+        />
+      )}
       {problem && (
         <p class="field-error" role="alert">
           {problem}
         </p>
       )}
       <div class="row end">
+        <button class="btn ghost" type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+          Preview
+        </button>
         <button class="btn primary" type="submit">
           Post update
         </button>
@@ -254,6 +370,29 @@ function Properties({ t }: { t: Task }) {
       <PropRow kind="repeat" icon="repeat" label="Repeats" keyName="R" field="repeat" t={t}>
         {t.repeat === "none" ? <span class="muted">{t.repeat_label}</span> : t.repeat_label}
       </PropRow>
+      {t.mentioned_in.length > 0 && (
+        <>
+          <span class="prop-label">
+            <Icon name="hash" size={15} /> Mentioned in
+          </span>
+          <div class="prop-cell prop-plain mentioned-in">
+            {t.mentioned_in.map((m) => (
+              <a
+                key={m.id}
+                class="rf"
+                href={`#/task/${m.id}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey) return;
+                  e.preventDefault();
+                  openTask(m.id);
+                }}
+              >
+                <span class={`status-dot ${m.status}`} />#{m.id} {m.title}
+              </a>
+            ))}
+          </div>
+        </>
+      )}
       {made?.author && (
         <>
           <span class="prop-label">
@@ -304,7 +443,10 @@ function Panel({ t, inPage }: { t: Task; inPage: boolean }) {
         if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target as Element) || (e.target as Element).closest?.(".card-menu")) return;
         const key = e.key.toLowerCase();
         const kind = { s: "status", d: "due", a: "assign", r: "repeat" }[key];
-        if (kind) {
+        if (key === "e") {
+          e.preventDefault();
+          document.querySelector<HTMLElement>(".panel .notes-edit-btn, .panel .notes-empty")?.click();
+        } else if (kind) {
           e.preventDefault();
           press(kind);
         } else if (key === "j" || key === "k") {
