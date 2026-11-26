@@ -65,6 +65,7 @@ web/                        the client's source (needs Node to build; the app do
   src/live.ts               the live-update connection (below)
   src/alerts.ts             on-page messages, desktop alerts, and turning on push for this device
   src/gestures.ts           phone swipe, press-and-hold, sheet dismissal, keyboard height
+  src/keys.ts               shortcut labels for this computer (⌘ on a Mac, Ctrl elsewhere) and the one list of shortcuts
   src/components/*.tsx      one file per area: Board, TaskDrawer, Notifications, Dialogs, Chrome, Auth, Modal
 ```
 
@@ -90,7 +91,7 @@ Pages hold one **Server-Sent Events** connection, `GET /api/events` (`events.py`
 
 ### Search, shortcuts and the drawer's feedback
 
-The search box filters the board and the strip by title in the browser (`matches` in `Board.tsx`); while it is in use the board loads older Done tasks too, so history is searchable. `n` opens New task and `/` focuses the search. A focused card moves with `[` and `]`; it keeps keyboard focus in its new column and a screen-reader message says where it went. The strip adds an "N more overdue across the firm" link when "Showing" hides other people's overdue work (`firm_overdue` in `GET /api/summary`).
+The search box filters the board and the strip by title in the browser (`matches` in `Board.tsx`); while it is in use the board loads older Done tasks too, so history is searchable. `n` opens New task, `/` focuses the search and `?` opens the shortcuts sheet (`Shortcuts.tsx`). Every key label on the page comes from `keys.ts`, which decides once at start-up whether this is a Mac, and the sheet is drawn from the same `SHORTCUT_GROUPS` list, so add a new shortcut there and it shows up in the sheet. Key caps are drawn by the `Kbd` component; on a phone they are hidden. A focused card moves with `[` and `]`; it keeps keyboard focus in its new column and a screen-reader message says where it went. The strip adds an "N more overdue across the firm" link when "Showing" hides other people's overdue work (`firm_overdue` in `GET /api/summary`).
 
 Saving shows its state (`saveStatus` in `state.ts`): "Saving…" and "Saved ✓" in the drawer's header, and a failure puts the server's reason under the field that failed (`fieldErrors`) instead of in the banner. The red banner now stays until dismissed or until the next change succeeds. A due date in the past asks for confirmation first.
 

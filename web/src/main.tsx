@@ -29,7 +29,7 @@ navigator.serviceWorker?.addEventListener("message", (event: MessageEvent) => {
   }
 });
 
-// Single-key shortcuts for people who live in the board: n = new task, / = search.
+// Single-key shortcuts for people who live in the board: n = new task, / = search, ? = the list of shortcuts.
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || !me.value || me.value.must_change_password) return;
   if (isTyping(document.activeElement) || document.querySelector("dialog[open]")) return;
@@ -39,6 +39,9 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "/") {
     e.preventDefault();
     document.getElementById("q")?.focus();
+  } else if (e.key === "?") {
+    e.preventDefault();
+    modal.value = "shortcuts";
   }
 });
 

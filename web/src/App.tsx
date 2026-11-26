@@ -6,6 +6,7 @@ import { ConfirmDialog } from "./components/Confirm";
 import { NewTaskForm, PasswordForm, PeopleDialog, UpdatesDialog } from "./components/Dialogs";
 import { Modal } from "./components/Modal";
 import { BellPanel, NotificationSettings, Toasts } from "./components/Notifications";
+import { ShortcutsSheet } from "./components/Shortcuts";
 import { TaskDrawer } from "./components/TaskDrawer";
 import { me, modal } from "./state";
 
@@ -35,6 +36,9 @@ export function App() {
         </Modal>
         <Modal name="password" labelledBy="password-title">
           <PasswordForm />
+        </Modal>
+        <Modal name="shortcuts" labelledBy="shortcuts-title">
+          <ShortcutsSheet />
         </Modal>
         <Modal name="notif-settings" labelledBy="notif-settings-title">
           <NotificationSettings />

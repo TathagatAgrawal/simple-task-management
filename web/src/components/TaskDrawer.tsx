@@ -6,6 +6,7 @@ import {
   askConfirm, closeTask, confirmDelete, deleteTask, fieldErrors, meta, moveTask, openTask, openTaskId, people, postUpdate, saveStatus,
   saveTask, task,
 } from "../state";
+import { keysText } from "../keys";
 import { isBefore, isTyping } from "../util";
 import { Avatar, Linked } from "./bits";
 import { Icon } from "./Icon";
@@ -157,7 +158,7 @@ function Composer({ id, justPosted }: { id: number; justPosted: { current: boole
         name="body"
         rows={3}
         maxLength={5000}
-        placeholder={isPhone() ? "Write an update…" : "Write an update… (Ctrl/⌘ + Enter to post)"}
+        placeholder={isPhone() ? "Write an update…" : `Write an update… (${keysText(["Mod", "Enter"])} to post)`}
         required
         value={body}
         onInput={(e) => setBody(e.currentTarget.value)}

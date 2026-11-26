@@ -12,7 +12,7 @@ import { recall, remember } from "./util";
 
 export type Tab = "board" | "soon" | "alerts" | "me";
 export type Seg = Status;
-export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates";
+export type ModalName = "new-task" | "password" | "people" | "notif-settings" | "updates" | "shortcuts";
 
 const TABS: Tab[] = ["board", "soon", "alerts", "me"];
 const SEGS: Seg[] = ["todo", "doing", "done"];

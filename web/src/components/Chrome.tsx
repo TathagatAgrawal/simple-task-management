@@ -2,6 +2,7 @@
 import { useSignal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
 import type { Theme } from "../api/types";
+import { keysText } from "../keys";
 import {
   banner, board, cardActions, chooseTheme, confirmDelete, deleteTask, dismissBanner, dismissUndo, liveMessage, me, modal,
   moveTask, openTask, people, search, setSearch, setTab, setWho, signOut, summary, tab, undo, undoMove, unread,
@@ -9,6 +10,7 @@ import {
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
+import { Kbd } from "./Kbd";
 import { AlertsOptin, Bell, CountBadge, NotificationList } from "./Notifications";
 
 const THEMES: Theme[] = ["system", "light", "dark"];
@@ -37,7 +39,7 @@ function UserMenu() {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, []);
-  const choose = (name: "notif-settings" | "password" | "people" | "updates") => {
+  const choose = (name: "notif-settings" | "password" | "people" | "updates" | "shortcuts") => {
     if (ref.current) ref.current.open = false;
     modal.value = name;
   };
@@ -70,7 +72,11 @@ function UserMenu() {
             Updates{updateInfo.value?.available ? " · new version" : ""}
           </button>
         )}
-        <button type="button" class="menu-item sep" onClick={signOut}>
+        <button type="button" class="menu-item menu-keys sep" aria-keyshortcuts="?" onClick={() => choose("shortcuts")}>
+          <Icon name="keyboard" size={15} /> Keyboard shortcuts
+          <Kbd keys={["?"]} />
+        </button>
+        <button type="button" class="menu-item" onClick={signOut}>
           Sign out
         </button>
       </div>
@@ -100,17 +106,24 @@ export function TopBar() {
           ))}
         </optgroup>
       </select>
-      <input
-        id="q"
-        class="search"
-        type="search"
-        placeholder="Search tasks"
-        aria-label="Search tasks by title"
-        aria-keyshortcuts="/"
-        value={search.value}
-        onInput={(e) => setSearch(e.currentTarget.value)}
-        onKeyDown={(e) => e.key === "Escape" && search.value && (e.preventDefault(), setSearch(""))}
-      />
+      <div class="search-box">
+        <input
+          id="q"
+          class="search"
+          type="search"
+          placeholder="Search tasks"
+          aria-label="Search tasks by title"
+          aria-keyshortcuts="/"
+          value={search.value}
+          onInput={(e) => setSearch(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === "Escape" && search.value && (e.preventDefault(), setSearch(""))}
+        />
+        {!search.value && (
+          <span class="search-key">
+            <Kbd keys={["/"]} />
+          </span>
+        )}
+      </div>
       <span class="spacer" />
       <button
         type="button"
@@ -133,8 +146,16 @@ export function TopBar() {
         <Icon name="help" size={16} /> Help
       </a>
       <Bell />
-      <button class="btn primary new-btn" type="button" aria-label="New task" aria-keyshortcuts="n" onClick={() => (modal.value = "new-task")}>
+      <button
+        class="btn primary new-btn"
+        type="button"
+        aria-label="New task"
+        aria-keyshortcuts="n"
+        title={`New task (${keysText(["N"])})`}
+        onClick={() => (modal.value = "new-task")}
+      >
         +<span class="lbl"> New task</span>
+        <Kbd keys={["N"]} />
       </button>
       <UserMenu />
     </header>

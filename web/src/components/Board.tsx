@@ -9,6 +9,7 @@ import {
 } from "../state";
 import { Avatar } from "./bits";
 import { Icon } from "./Icon";
+import { Kbd } from "./Kbd";
 import { recall, remember } from "../util";
 
 const SUMMARY_LIMIT = 3;
@@ -210,7 +211,7 @@ function CardView({ card }: { card: CardData }) {
         data-task-id={card.id}
         tabIndex={0}
         aria-keyshortcuts="[ ]"
-        title="Press Enter to open, [ or ] to move it to the previous or next column"
+        title="Press Enter to open, [ or ] to move it to the previous or next column. Press ? for all shortcuts."
         onClick={() => openTask(card.id)}
         onKeyUp={(e) => e.key === "Enter" && openTask(card.id)}
         onKeyDown={(e) => {
@@ -263,6 +264,10 @@ function CardView({ card }: { card: CardData }) {
           </span>
         </div>
         <div class="card-title">{card.title}</div>
+        <span class="card-keys">
+          <Kbd keys={["Enter"]} /> open <Kbd keys={["["]} />
+          <Kbd keys={["]"]} /> move
+        </span>
       </article>
     </div>
   );
