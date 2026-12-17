@@ -562,6 +562,18 @@ export const markAllRead = () => notificationAction(() => api.readAll());
 export const clearReadNotifications = () => notificationAction(() => api.clearRead());
 
 /** Open a notification's task and mark it read. */
+/**
+ * Open the daily reminder: my tasks, no search, on the deadlines view (the "Due soon" tab on a
+ * phone; on a computer the strip of overdue and due-today tasks at the top of the board).
+ */
+export function openReminder(id: number | null): void {
+  if (id !== null) void markRead([id]);
+  closeTask();
+  setSearch("");
+  if (who.value !== "me") setWho("me");
+  setTab("soon");
+}
+
 export function openNotification(taskId: number | null, id: number | null): void {
   if (id !== null) void markRead([id]);
   if (taskId !== null) openTask(taskId);

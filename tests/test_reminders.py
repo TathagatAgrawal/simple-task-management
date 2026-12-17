@@ -245,6 +245,7 @@ def test_a_reminder_is_pushed_with_its_headline_and_a_daily_tag(app, conn, users
     (message,) = _reminder_messages(rec)
     assert message["title"] == "Today: 1 task" and message["body"] == "GST return"
     assert message["tag"] == "reminder-2026-11-14" and message["sticky"] is True
+    assert message["kind"] == "reminder" and message["task_id"] is None  # the tap opens "due soon"
 
 
 def test_a_reminder_is_still_pushed_hours_late(app, conn, users):
