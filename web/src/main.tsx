@@ -6,7 +6,7 @@ import { api, setSignedOutHandler } from "./api/client";
 import { App } from "./App";
 import { initGestures } from "./gestures";
 import { startLive, stopLive } from "./live";
-import { endSession, me, modal, openNotification, openTask, startSession } from "./state";
+import { endSession, me, modal, openNotification, openReminder, openTask, startSession } from "./state";
 import { isTyping } from "./util";
 
 setSignedOutHandler(() => {
@@ -23,9 +23,11 @@ effect(() => {
 
 // A clicked desktop alert asks an already-open page to show its task.
 navigator.serviceWorker?.addEventListener("message", (event: MessageEvent) => {
-  const data = event.data as { type?: string; taskId?: number | null; id?: number | string } | null;
+  const data = event.data as { type?: string; taskId?: number | null; id?: number | string; kind?: string | null } | null;
   if (data?.type === "open-task") {
-    openNotification(data.taskId ?? null, typeof data.id === "number" ? data.id : null);
+    const id = typeof data.id === "number" ? data.id : null;
+    if (data.kind === "reminder") openReminder(id);
+    else openNotification(data.taskId ?? null, id);
   }
 });
 
@@ -50,6 +52,7 @@ async function boot(): Promise<void> {
     startSession(await api.me());
     const match = location.hash.match(/^#task-(\d+)$/);
     if (match) openTask(Number(match[1]));
+    else if (location.hash === "#reminder") openReminder(null);
   } catch {
     me.value = null; // not signed in (or the server is unreachable): show the sign-in form
   }

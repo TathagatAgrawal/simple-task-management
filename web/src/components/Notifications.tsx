@@ -8,7 +8,7 @@ import {
 import type { Mode, Notification } from "../api/types";
 import {
   askConfirm, clearReadNotifications, dismissNotifications, markAllRead, markRead, markUnread, meta, modal,
-  notifications, openNotification, panelOpen, refreshNotifications, refreshSettings,
+  notifications, openNotification, openReminder, panelOpen, refreshNotifications, refreshSettings,
   me, saveAllNotificationSettings, saveNotificationSetting, saveReminderSchedule, setTab, settings, unread,
 } from "../state";
 import { badgeText, groupNotifications, halfHourTimes, toggleDay, WEEKDAYS, type NotificationGroup } from "../util";
@@ -138,7 +138,7 @@ function GroupRow({ g, neighbour }: { g: NotificationGroup<Notification>; neighb
   return (
     <li class={`nrow ${g.read ? "read" : "unread"}`} data-group={g.key}>
       <span class="ndot" aria-hidden="true" />
-      {g.taskId !== null ? (
+      {g.taskId !== null || newest.kind === "reminder" ? (
         <button
           type="button"
           class="nmain"
@@ -147,7 +147,8 @@ function GroupRow({ g, neighbour }: { g: NotificationGroup<Notification>; neighb
             // Opening the task marks everything in the row read, not only the newest.
             const unreadIds = g.items.filter((n) => !n.read).map((n) => n.id);
             if (unreadIds.length) void markRead(unreadIds);
-            openNotification(g.taskId, null);
+            if (g.taskId !== null) openNotification(g.taskId, null);
+            else openReminder(null);
           }}
         >
           {body}

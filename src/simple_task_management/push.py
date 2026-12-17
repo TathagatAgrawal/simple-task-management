@@ -105,6 +105,7 @@ def _payload(row: sqlite3.Row, unread: int) -> str:
         {
             "id": row["id"],
             "tag": tag,
+            "kind": row["kind"],
             "title": title,
             "body": text,
             "task_id": row["task_id"],
@@ -177,6 +178,7 @@ class Pusher:
             {
                 "id": "test",
                 "tag": "n-test",
+                "kind": "test",
                 "title": "Alerts are working",
                 "body": "You'll see this when a task of yours changes.",
                 "task_id": None,

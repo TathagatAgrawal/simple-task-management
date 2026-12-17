@@ -23,7 +23,7 @@ self.addEventListener("push", (event) => {
       body: m.body || "",
       tag: m.tag || undefined,
       icon: "/static/icons/icon-192.png",
-      data: { taskId: m.task_id || null, id: m.id },
+      data: { taskId: m.task_id || null, id: m.id, kind: m.kind || null },
       // Deadlines, assignments and removals stay until dismissed (desktop; phones ignore it).
       requireInteraction: !!m.sticky,
     }),
@@ -37,13 +37,14 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const { taskId, id } = event.notification.data || {};
-  const url = taskId ? "/#task-" + taskId : "/";
+  const { taskId, id, kind } = event.notification.data || {};
+  // A task alert opens that task; the daily reminder opens the "due soon" view of my tasks.
+  const url = taskId ? "/#task-" + taskId : kind === "reminder" ? "/#reminder" : "/";
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
       if (!open) return clients.openWindow(url);
-      open.postMessage({ type: "open-task", taskId, id });
+      open.postMessage({ type: "open-task", taskId, id, kind });
       return open.focus();
     })
   );
