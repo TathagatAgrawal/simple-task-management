@@ -116,6 +116,8 @@ export const api = {
     request<void>("PUT", "/push/subscription", { endpoint, keys }),
   removePush: (endpoint: string) => request<void>("POST", "/push/unsubscribe", { endpoint }),
   testPush: () => request<{ sent: number }>("POST", "/push/test"),
+  setReminderSchedule: (time: string, days: number[]) =>
+    request<void>("PUT", "/me/reminder-schedule", { time, days }),
   settings: () => request<Settings>("GET", "/me/notification-settings"),
   saveSettings: (changes: Record<string, Mode>) =>
     request<Settings>("PATCH", "/me/notification-settings", changes),

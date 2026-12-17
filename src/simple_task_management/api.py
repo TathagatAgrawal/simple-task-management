@@ -12,7 +12,7 @@ header (``GET /api/me`` returns it). Errors are always ``{"error": "message"}``.
 import hmac
 import sqlite3
 from collections.abc import Callable, Iterator
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -46,6 +46,13 @@ class MeIn(Body):
     """Changes to your own settings."""
 
     theme: str
+
+
+class ReminderScheduleIn(Body):
+    """When the daily reminder arrives: ``time`` is ``HH:00`` or ``HH:30``, ``days`` are 0 (Mon) to 6 (Sun)."""
+
+    time: str
+    days: list[int]
 
 
 class PasswordIn(Body):
@@ -137,6 +144,7 @@ def build_api(
     *,
     settings: Settings,
     today: Callable[[], date],
+    now: Callable[[], datetime],
     get_conn: Callable[[], Iterator[sqlite3.Connection]],
     throttle: auth.LoginThrottle,
     hub: events.Hub,
@@ -223,6 +231,8 @@ def build_api(
             "theme": user["theme"],
             "must_change_password": bool(user["must_change_password"]),
             "csrf_token": user["csrf_token"],
+            "reminder_time": user["reminder_time"],
+            "reminder_days": [int(d) for d in user["reminder_days"]],
         }
 
     @api.post("/session", tags=["session"], response_model=schemas.Session)
@@ -257,6 +267,13 @@ def build_api(
         """Change your theme (``system``, ``light`` or ``dark``)."""
         store.set_theme(conn, user["id"], body.theme)
         return {**me_json(user), "theme": body.theme}
+
+    @api.put("/me/reminder-schedule", status_code=204, tags=["me"])
+    def put_reminder_schedule(conn: Conn, user: User, body: ReminderScheduleIn) -> Response:
+        """Choose the time and weekdays of your daily reminder (switch it off in notification settings)."""
+        now_local = now().astimezone(settings.tz)
+        store.set_reminder_schedule(conn, user["id"], body.time, body.days, now_local)
+        return Response(status_code=204)
 
     @api.post("/me/password", status_code=204, tags=["me"])
     def change_password(conn: Conn, user: Signed, body: PasswordIn) -> Response:
@@ -490,6 +507,7 @@ def build_api(
         """One notification, with ready-made ``text`` and ``detail`` lines for showing it."""
         now_day = today()
         actor = n["actor_name"] or "Someone"
+        reminder = n["kind"] == "reminder"
         label, tone = (
             dates.due_label(date.fromisoformat(n["due_date"]), now_day)
             if n["due_date"] and n["status"] != "done"
@@ -499,11 +517,11 @@ def build_api(
             "id": n["id"],
             "task_id": n["task_id"],
             "kind": n["kind"],
-            "actor": actor,
+            "actor": "" if reminder else actor,
             "body": n["body"],
             "title": n["title"],
-            "text": f"{actor} {n['body']}",
-            "detail": n["title"],
+            "text": n["title"] if reminder else f"{actor} {n['body']}",
+            "detail": n["body"] if reminder else n["title"],
             "read": n["read_at"] is not None,
             "announce": bool(n["announce"]),
             # Deadline and assignment changes stay on screen until dismissed; the rest fade.

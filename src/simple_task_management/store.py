@@ -8,7 +8,7 @@ transaction also tells the task's other assignees (see "notifications" below).
 import re
 import sqlite3
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from . import auth, dates
@@ -31,6 +31,10 @@ NOTIFICATION_KINDS = {
     "comment": ("Someone comments", "A new comment on a task I'm on."),
     "removed": ("I'm removed from a task", "Someone takes me off a task."),
     "deleted": ("A task I'm on is deleted", "A task I was on is removed."),
+    "reminder": (
+        "A daily reminder",
+        "A morning list of your tasks due today and overdue.",
+    ),
 }
 # How a kind reaches a person, named for what happens: "alert" = in the bell and an alert (a
 # system notification on devices with push turned on, otherwise a message on the page); "inbox" = in the bell only; "off" = not at all. "alert" is the default.
@@ -41,8 +45,12 @@ NOTIFICATION_MODES = {
 }
 # Notifications that change a deadline or a person's work: the page keeps their message on screen
 # until it is dismissed, instead of letting it fade.
-STICKY_KINDS = ("assigned", "removed", "deleted")
+STICKY_KINDS = ("assigned", "removed", "deleted", "reminder")
+REMINDER_DEFAULT_TIME = "09:00"
+REMINDER_LIST_CAP = 5  # task titles named in a reminder, per group, before "and N more"
+REMINDER_TIME_RE = re.compile(r"^([01]\d|2[0-3]):(00|30)$")
 PUSH_MAX_AGE_MINUTES = 10  # a notification older than this is never pushed (stale news)
+PUSH_REMINDER_MAX_AGE_HOURS = 12  # ...except a daily reminder, which stays news for the day
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{2,32}$")
 
 
@@ -550,6 +558,123 @@ def set_notification_settings(
                     "ON CONFLICT (user_id, kind) DO UPDATE SET mode = excluded.mode",
                     (user_id, kind, mode),
                 )
+
+
+# ---------------------------------------------------------------- daily reminders
+
+
+def set_reminder_schedule(
+    conn: sqlite3.Connection, user_id: int, hhmm: str, days: list[int], now_local: datetime
+) -> None:
+    """Choose when a person's daily reminder arrives: ``hhmm`` (on the hour or half hour) on ``days``.
+
+    ``days`` are weekdays, Monday=0 to Sunday=6; at least one is needed (to stop reminders, the
+    person picks "Nothing" for the "reminder" notification instead). ``now_local`` is the firm's
+    current local time. If the reminder already went out today but the new time is still ahead,
+    it is armed again, so moving it later sends it at the new time.
+    """
+    if not REMINDER_TIME_RE.match(hhmm):
+        raise UserError("Pick a time on the hour or half hour.")
+    if not days or any(type(d) is not int or not 0 <= d <= 6 for d in days):
+        raise UserError("Pick at least one day.")
+    keep = "".join(str(d) for d in sorted(set(days)))
+    with conn:
+        conn.execute(
+            "UPDATE users SET reminder_time = ?, reminder_days = ? WHERE id = ?",
+            (hhmm, keep, user_id),
+        )
+        if hhmm > f"{now_local:%H:%M}":
+            conn.execute(
+                "UPDATE users SET reminder_sent_on = NULL WHERE id = ? AND reminder_sent_on = ?",
+                (user_id, now_local.date().isoformat()),
+            )
+
+
+def reminders_due(conn: sqlite3.Connection, now_local: datetime) -> list[sqlite3.Row]:
+    """Active people whose reminder time has passed today, on a day they want one, not yet sent."""
+    return conn.execute(
+        """SELECT id, name FROM users
+           WHERE is_active = 1 AND reminder_time <= ? AND instr(reminder_days, ?) > 0
+                 AND COALESCE(reminder_sent_on, '') != ?
+           ORDER BY id""",
+        (f"{now_local:%H:%M}", str(now_local.weekday()), now_local.date().isoformat()),
+    ).fetchall()
+
+
+def reminder_tasks(
+    conn: sqlite3.Connection, user_id: int, today: date
+) -> tuple[list[sqlite3.Row], list[sqlite3.Row]]:
+    """A person's open tasks ``(due today, overdue)``, whoever created them, oldest due first."""
+    rows = conn.execute(
+        """SELECT t.id, t.title, t.due_date FROM tasks t
+           JOIN task_assignees a ON a.task_id = t.id
+           WHERE a.user_id = ? AND t.status != 'done' AND t.due_date <= ?
+           ORDER BY t.due_date, t.id""",
+        (user_id, today.isoformat()),
+    ).fetchall()
+    due = today.isoformat()
+    return [r for r in rows if r["due_date"] == due], [r for r in rows if r["due_date"] != due]
+
+
+def _plural(n: int, word: str) -> str:
+    """``"1 task"`` or ``"3 tasks"``."""
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def reminder_text(
+    due_today: list[sqlite3.Row], overdue: list[sqlite3.Row], today: date
+) -> tuple[str, str]:
+    """The headline and body of a reminder: "Today: 2 tasks · 1 overdue" and one line per task."""
+    parts = []
+    if due_today:
+        parts.append(f"Today: {_plural(len(due_today), 'task')}")
+    if overdue:
+        parts.append(
+            f"{len(overdue)} overdue" if due_today else f"{_plural(len(overdue), 'task')} overdue"
+        )
+    lines = [r["title"] for r in due_today[:REMINDER_LIST_CAP]]
+    if len(due_today) > REMINDER_LIST_CAP:
+        lines.append(f"and {len(due_today) - REMINDER_LIST_CAP} more today")
+    if overdue:
+        late = [
+            f"{r['title']} ({_plural((today - date.fromisoformat(r['due_date'])).days, 'day')})"
+            for r in overdue[:REMINDER_LIST_CAP]
+        ]
+        more = len(overdue) - REMINDER_LIST_CAP
+        lines.append("Overdue: " + ", ".join(late) + (f", and {more} more" if more > 0 else ""))
+    return " · ".join(parts), "\n".join(lines)
+
+
+def send_reminder(conn: sqlite3.Connection, user_id: int, now_local: datetime) -> bool:
+    """Handle one person's reminder for today; returns whether a notification was written.
+
+    Nothing is written when they have nothing due or overdue, or chose "Nothing" for reminders,
+    but the day is still marked handled. The notification and the mark share one transaction, so
+    a crash can never send twice or lose one.
+    """
+    today = now_local.date()
+    due_today, overdue = reminder_tasks(conn, user_id, today)
+    mode = notification_settings(conn, user_id)["reminder"]
+    wrote = bool(due_today or overdue) and mode != "off"
+    with conn:
+        if wrote:
+            headline, body = reminder_text(due_today, overdue, today)
+            conn.execute(
+                """INSERT INTO notifications
+                       (user_id, task_id, task_title, actor_id, body, kind, announce, created_at)
+                   VALUES (?, NULL, ?, NULL, ?, 'reminder', ?, ?)""",
+                (
+                    user_id,
+                    headline,
+                    body,
+                    int(mode != "inbox"),
+                    now_local.astimezone(UTC).isoformat(timespec="seconds"),
+                ),
+            )
+        conn.execute(
+            "UPDATE users SET reminder_sent_on = ? WHERE id = ?", (today.isoformat(), user_id)
+        )
+    return wrote
 
 
 def is_sticky(kind: str, body: str) -> bool:

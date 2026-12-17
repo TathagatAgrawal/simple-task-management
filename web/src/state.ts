@@ -571,6 +571,12 @@ export async function saveNotificationSetting(kind: string, mode: Mode): Promise
   settings.value = await api.saveSettings({ [kind]: mode });
 }
 
+/** Choose when the daily reminder arrives (a time on the hour or half hour, and weekdays 0-6). */
+export async function saveReminderSchedule(time: string, days: number[]): Promise<void> {
+  await api.setReminderSchedule(time, days);
+  if (me.value) me.value = { ...me.value, reminder_time: time, reminder_days: [...days] };
+}
+
 /** Give every kind of change the same choice (the "How loud?" control). */
 export async function saveAllNotificationSettings(mode: Mode): Promise<void> {
   const kinds = Object.keys(settings.value ?? {});

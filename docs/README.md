@@ -22,6 +22,7 @@ Three people share a board of tasks. Each task has a title, notes, one or more a
 | – | [design/plan.html](design/plan.html) | The original design plan with diagrams and UI mockups. It's the historical record of *why*; where it differs from the code, the code and these docs win. |
 | – | [design/ux-critique-2026-11-18.md](design/ux-critique-2026-11-18.md) | A UX critique of the board (score, findings, persona red flags) and the decisions on what to fix. Not implemented yet; it's the brief for that pass. |
 | – | [design/notifications.html](design/notifications.html) | The notifications design. All three phases are built: the inbox, desktop alerts, and Web Push (see the next row). Where it differs from the code, the code wins: it notifies on every change, not only assignment. |
+| – | [design/daily-reminders.md](design/daily-reminders.md) | The plan for the daily reminder (issue 11): what it lists, per-person time and days, how it reuses notifications and push. Built; the doc is the design record. |
 | – | [design/web-push.html](design/web-push.html) | The plan for Web Push (alerts on a closed app or a phone's lock screen) and for telling a task's creator about changes. Built; the doc is the design record. |
 
 The root [README.md](../README.md) is the user-facing guide: how to try the app on a Mac, deploy it on Windows, and what staff need to do.
@@ -34,6 +35,7 @@ src/simple_task_management/
   api.py          the JSON API under /api, mounted by app.py     (HTTP layer, no SQL)
   schemas.py      response models: the API's exact shape         (types for the client)
   events.py       live updates: the hub + Server-Sent Events
+  reminders.py    the daily reminder loop: writes each person's reminder notification once a day
   push.py         Web Push: sends alerts to phones and computers, even when the board is closed
   store.py        all SQL for tasks, assignees, updates, people   (data + business rules)
   recurrence.py   next-due-date arithmetic                        (pure functions)
