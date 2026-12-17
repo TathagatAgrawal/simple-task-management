@@ -51,7 +51,7 @@ An event's `body` is the **predicate only**, for example `moved this to Doing`. 
 
 ### `notifications`
 
-An inbox row per person per change they should hear about. By default that is the task's assignees **and the person who created it** (so a task you handed to someone else still tells you what they do with it), never whoever made the change (`store._notify`, `_assignees_and_creator`); a person who is both is told once. `user_id` is the recipient, `actor_id` who made the change, `body` the predicate (for example `moved this to Doing`, `commented: …`), shown after the actor's name. `task_title` keeps the task's name so the row still reads after the task is deleted (`task_id` is then `NULL`, from `ON DELETE SET NULL`). `kind` says what happened (`assigned`, `changed`, `moved`, `comment`, `removed` or `deleted`; the list is `store.NOTIFICATION_KINDS`). `announce` is `0` for an "inbox only" notification: it's listed in the bell but never alerts or pushes. `read_at` is `NULL` while unread. `id` is `AUTOINCREMENT` on purpose: the page announces anything newer than the last id it saw, so an id must never be reused after a delete. Rows are private to their recipient, and a person can delete their own freely: the task's thread, not the inbox, is the permanent record.
+An inbox row per person per change they should hear about. By default that is the task's assignees **and the person who created it** (so a task you handed to someone else still tells you what they do with it), never whoever made the change (`store._notify`, `_assignees_and_creator`); a person who is both is told once. `user_id` is the recipient, `actor_id` who made the change, `body` the predicate (for example `moved this to Doing`, `commented: …`), shown after the actor's name. `task_title` keeps the task's name so the row still reads after the task is deleted (`task_id` is then `NULL`, from `ON DELETE SET NULL`). `kind` says what happened (`assigned`, `changed`, `moved`, `comment`, `removed`, `deleted` or `reminder`; the list is `store.NOTIFICATION_KINDS`). A `reminder` is the daily reminder (see `users` reminder columns below): it has no task and no actor (`task_id` and `actor_id` are `NULL`), `task_title` holds its headline ("Today: 2 tasks · 1 overdue") and `body` the task lines. `announce` is `0` for an "inbox only" notification: it's listed in the bell but never alerts or pushes. `read_at` is `NULL` while unread. `id` is `AUTOINCREMENT` on purpose: the page announces anything newer than the last id it saw, so an id must never be reused after a delete. Rows are private to their recipient, and a person can delete their own freely: the task's thread, not the inbox, is the permanent record.
 
 ### `notification_settings`
 
@@ -62,6 +62,10 @@ What each person chose to hear about: `(user_id, kind, mode)`, where `mode` is `
 One row per phone or computer a person turned alerts on for: `(id, user_id, endpoint UNIQUE, p256dh, auth, created_at)`. The three text columns are what the browser gave when it subscribed; `endpoint` is the push service's private address for that device. A device that signs in as someone else moves to them (the endpoint is unique). Rows are removed when the person turns alerts off or signs out on that device, when the push service answers 404 or 410 (the device is gone), and when the person is removed from the firm.
 
 Two other columns belong to push. `notifications.pushed_at` is set when a notification has been handled for push (sent, or deliberately not: bell only, older than 10 minutes, or the person is inactive), so nothing is ever pushed twice. `users.push_details` (1 by default) says whether that person's banners show the task's title or only "A task changed".
+
+### Daily reminder columns on `users`
+
+`users.reminder_time` (`HH:MM` in the firm's timezone, on the hour or half hour, default `09:00`), `users.reminder_days` (the weekdays to remind on as digits, Monday `0` to Sunday `6`, default `0123456`) and `users.reminder_sent_on` (the date the last reminder was handled, so nobody gets two in a day and a restart never repeats one). Whether the person wants a reminder at all is not a column: it is their `reminder` mode in `notification_settings` (`off` switches it off, `inbox` keeps it in the bell). Choosing a later time on a day the reminder already went out clears `reminder_sent_on`, so it is sent again at the new time.
 
 ### `app_settings`
 
@@ -107,6 +111,8 @@ The logic is in `store.move_task` → `store._spawn_next` → `recurrence.next_d
 
 - Version 0 (an empty file): apply `schema.sql` and set the version to 1.
 - Later changes: **append** an SQL string to `db.MIGRATIONS`. Entry *N* (0-based) upgrades version *N+1* to *N+2*. Never edit `schema.sql` for an existing deployment, and never reorder or edit a migration that has shipped.
+
+**Migration 6 to 7 adds the daily reminder.** It adds `users.reminder_time`, `users.reminder_days` and `users.reminder_sent_on`; nothing is backfilled, so everyone starts at 9:00 every day.
 
 **Migration 5 to 6 adds Web Push.** It creates `push_subscriptions` and adds `notifications.pushed_at` and `users.push_details`, and in the same step stamps every existing notification as handled so the update never sends old news.
 

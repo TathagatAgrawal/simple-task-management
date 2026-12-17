@@ -9,9 +9,9 @@ import type { Mode, Notification } from "../api/types";
 import {
   askConfirm, clearReadNotifications, dismissNotifications, markAllRead, markRead, markUnread, meta, modal,
   notifications, openNotification, panelOpen, refreshNotifications, refreshSettings,
-  saveAllNotificationSettings, saveNotificationSetting, setTab, settings, unread,
+  me, saveAllNotificationSettings, saveNotificationSetting, saveReminderSchedule, setTab, settings, unread,
 } from "../state";
-import { badgeText, groupNotifications, type NotificationGroup } from "../util";
+import { badgeText, groupNotifications, halfHourTimes, toggleDay, WEEKDAYS, type NotificationGroup } from "../util";
 import { Icon } from "./Icon";
 
 const GROUPS_SHOWN = 8;
@@ -112,13 +112,23 @@ function GroupRow({ g, neighbour }: { g: NotificationGroup<Notification>; neighb
         {!g.read && <span class="sr-only">Unread. </span>}
         {g.title}
       </span>
-      {shown.map((n) => (
-        <span class="ntext" key={n.id}>
-          <strong>{n.actor}</strong> {n.body}
-        </span>
-      ))}
+      {shown.map((n) =>
+        n.kind === "reminder" ? (
+          <span class="ntext nreminder" key={n.id}>
+            {n.body.split("\n").map((line, i) => (
+              <span class={line.startsWith("Overdue:") ? "late" : ""} key={i}>
+                {line}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span class="ntext" key={n.id}>
+            <strong>{n.actor}</strong> {n.body}
+          </span>
+        ),
+      )}
       {rest > 0 && <span class="nmore">and {rest} earlier</span>}
-      {g.taskId === null && <span class="nmore">This task was deleted.</span>}
+      {g.taskId === null && newest.kind !== "reminder" && <span class="nmore">This task was deleted.</span>}
       <span class="nmeta">
         {newest.due_label && <span class={`chip ${newest.due_tone}`}>{newest.due_label}</span>}
         <span>{newest.when}</span>
@@ -343,6 +353,81 @@ function deviceStatus(): { label: string; tone: string } {
   return { label: "Off", tone: "" };
 }
 
+const TIMES = halfHourTimes();
+
+/** The daily reminder: how it reaches you, what time, and which days. */
+function ReminderSettings({ saved, save }: { saved: { kind: string; text: string } | null; save: (kind: string, run: () => Promise<void>) => Promise<void> }) {
+  const note = useSignal("");
+  const user = me.value;
+  const mode = settings.value?.reminder;
+  const modes = meta.value?.notification_modes ?? [];
+  if (!user || !mode) return null;
+  const change = (time: string, days: number[]) => save("reminder", () => saveReminderSchedule(time, days));
+  return (
+    <>
+      <h3 class="nset-section" id="nset-reminder">
+        A daily reminder
+        <span class="saved" aria-live="polite">
+          {saved?.kind === "reminder" ? saved.text : ""}
+        </span>
+      </h3>
+      <p class="muted small">A morning list of your tasks due today and overdue, whoever gave them to you.</p>
+      <div class="seg" role="radiogroup" aria-labelledby="nset-reminder">
+        {modes.map((m) => (
+          <label class="segopt" key={m.value}>
+            <input
+              type="radio"
+              name="mode_reminder"
+              value={m.value}
+              checked={mode === m.value}
+              onChange={() => save("reminder", () => saveNotificationSetting("reminder", m.value as Mode))}
+            />
+            <span>{m.label}</span>
+          </label>
+        ))}
+      </div>
+      {mode !== "off" && (
+        <div class="rem-when">
+          <label class="rem-row">
+            <span>Send at</span>
+            <select value={user.reminder_time} onChange={(e) => change(e.currentTarget.value, user.reminder_days)}>
+              {TIMES.map((t) => (
+                <option value={t.value} key={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div class="rem-row" role="group" aria-label="Days of the week">
+            <span>On</span>
+            <div class="rem-days">
+              {WEEKDAYS.map((name, d) => (
+                <button
+                  type="button"
+                  key={name}
+                  class="rem-day"
+                  aria-pressed={user.reminder_days.includes(d)}
+                  onClick={() => {
+                    const next = toggleDay(user.reminder_days, d);
+                    if (next === null) note.value = "Keep at least one day, or choose Nothing above.";
+                    else {
+                      note.value = "";
+                      void change(user.reminder_time, next);
+                    }
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+          {note.value && <p class="muted small" role="status">{note.value}</p>}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function NotificationSettings() {
   const saved = useSignal<{ kind: string; text: string } | null>(null);
   useEffect(() => {
@@ -375,6 +460,8 @@ export function NotificationSettings() {
       </h3>
       <AlertsOptin always />
 
+      <ReminderSettings saved={saved.value} save={save} />
+
       <h3 class="nset-section" id="nset-all">
         How much do you want to hear?
         <span class="saved" aria-live="polite">
@@ -404,7 +491,7 @@ export function NotificationSettings() {
           <details class="nset-more" open={same === null}>
             <summary>Customise by event</summary>
             <form class="nset" onSubmit={(e) => e.preventDefault()}>
-              {kinds.map((k) => (
+              {kinds.filter((k) => k.kind !== "reminder").map((k) => (
                 <div class="nset-row" key={k.kind}>
                   <div class="nset-q" id={`nset-${k.kind}`}>
                     {k.label}

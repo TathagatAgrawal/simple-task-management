@@ -94,6 +94,16 @@ MIGRATIONS: list[str] = [
     UPDATE notifications SET pushed_at = created_at;
     ALTER TABLE users ADD COLUMN push_details INTEGER NOT NULL DEFAULT 1;
     """,
+    # 6 -> 7: daily reminders. Each person picks the time (HH:MM in the firm's timezone, on the hour
+    # or half hour) and the weekdays (Monday=0 ... Sunday=6, one digit each) they get a reminder
+    # of their tasks due today and overdue. reminder_sent_on is the date the last one was handled,
+    # so a person gets at most one a day, even across a restart. Whether they want it at all is the
+    # "reminder" notification kind (the "Nothing" mode switches it off), so there is no flag here.
+    """
+    ALTER TABLE users ADD COLUMN reminder_time TEXT NOT NULL DEFAULT '09:00';
+    ALTER TABLE users ADD COLUMN reminder_days TEXT NOT NULL DEFAULT '0123456';
+    ALTER TABLE users ADD COLUMN reminder_sent_on TEXT;
+    """,
 ]
 
 

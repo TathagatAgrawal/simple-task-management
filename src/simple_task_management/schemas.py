@@ -61,6 +61,8 @@ class Me(Person):
     theme: Literal["system", "light", "dark"]
     must_change_password: bool
     csrf_token: str
+    reminder_time: str
+    reminder_days: list[int]
 
 
 class Session(BaseModel):

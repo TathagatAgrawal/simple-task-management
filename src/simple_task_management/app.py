@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth, backup, dates, db, events, push, updates
+from . import auth, backup, dates, db, events, push, reminders, updates
 from .api import build_api
 from .config import Settings, load_settings
 
@@ -75,6 +75,8 @@ def create_app(
             tasks.append(asyncio.create_task(checker.loop(settings.update_check_hours, hub)))
         if settings.push_enabled:
             tasks.append(asyncio.create_task(pusher.loop(hub)))
+        if settings.reminders_enabled:
+            tasks.append(asyncio.create_task(reminders.loop(settings, hub, clock)))
         yield
         hub.close()
         for task in tasks:
@@ -107,6 +109,7 @@ def create_app(
         build_api(
             settings=settings,
             today=today,
+            now=clock,
             get_conn=get_conn,
             throttle=throttle,
             hub=hub,

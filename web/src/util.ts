@@ -100,3 +100,30 @@ export function badgeText(count: number): string {
 export function isBefore(date: string, today: string): boolean {
   return date < today;
 }
+
+/** A time of day as people say it: ``"09:30"`` becomes ``"9:30 am"``. */
+export function timeLabel(hhmm: string): string {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+}
+
+/** Every hour and half hour of the day, for the reminder's time list. */
+export function halfHourTimes(): { value: string; label: string }[] {
+  const out: { value: string; label: string }[] = [];
+  for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+      const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      out.push({ value, label: timeLabel(value) });
+    }
+  }
+  return out;
+}
+
+/** Monday first, matching the server's numbering (Monday is 0, Sunday is 6). */
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** The days with ``day`` switched on or off, sorted; null when that would leave no day at all. */
+export function toggleDay(days: number[], day: number): number[] | null {
+  const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
+  return next.length ? next.sort((a, b) => a - b) : null;
+}

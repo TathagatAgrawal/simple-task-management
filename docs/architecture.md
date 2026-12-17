@@ -35,6 +35,7 @@ __init__.py (CLI) ─┐
 | `api.py` | The JSON API (`/api/...`): request shapes, bearer-or-cookie auth, JSON errors, and announcing changes to the event hub. A sub-app that `create_app` mounts, so its error handling and OpenAPI schema are its own | Contain SQL or business rules (call `store.*`), render HTML |
 | `schemas.py` | The response models that make the OpenAPI schema (and so the client's generated types) exact | Contain logic |
 | `push.py` | Web Push: the signing key, the background sender that pushes new notifications after they are saved, the test alert | Be called inside a task's transaction (a push problem must never lose a change) |
+| `reminders.py` | The daily reminder: a minute-by-minute asyncio loop that writes each person's reminder notification once their time has passed (see below) | Send pushes itself (it writes a notification; `push.py` sends it) |
 | `events.py` | The live-update hub and the Server-Sent Events stream | Know what the topics mean to the client |
 | `store.py` | All SQL; validation (`clean_title`, `parse_due`, ...); business rules (events, recurrence spawning, admin safety rails) | Know about HTTP, requests or templates |
 | `dates.py` | The firm's "today", summary buckets, display labels | Read the clock (it takes `now`/`today` as arguments) |
@@ -129,6 +130,10 @@ The on-screen keyboard is handled with `window.visualViewport`: `gestures.ts` se
 - **Settings**: a form (user menu, the bell's "Settings" link, or the phone's Me tab) where each person picks, per kind of change, *Alert and bell*, *Bell only* or *Nothing* (API values `alert`, `inbox`, `off`), with "Saved ✓" beside the changed row, saved on every click through `PATCH /api/me/notification-settings`.
 
 Desktop alerts need HTTPS (already provided by `tailscale serve`) and a one-time browser permission, requested from a button click.
+
+## Daily reminders
+
+`reminders.loop` (started in `lifespan`, unless `REMINDERS=0`) wakes every 60 seconds, starting at launch. Each pass asks `store.reminders_due` for active people whose time has passed today (in the firm's timezone), whose weekday is one of their `reminder_days`, and who have no `reminder_sent_on` for today; for each, `store.send_reminder` writes one `reminder` notification listing their open tasks due today and overdue (whoever created them) and stamps `reminder_sent_on`, in one transaction. Nothing is written for a person with nothing due or with reminders set to "Nothing", but the day is still stamped. Because "due" is a state and not a scheduled moment, a PC that was off at 9:00 sends the reminder when it comes back, and a restart never sends one twice. After writing, the loop publishes `notifications` on the hub, which wakes `Pusher.loop`; a reminder is pushed like any notification, except that it stays worth sending for 12 hours instead of 10 minutes. `PUT /api/me/reminder-schedule` sets the time and days. Tests turn the loop off (`reminders_enabled=False`) and call `reminders.run_once` with a fixed time.
 
 ## Web Push (alerts when the board is closed)
 

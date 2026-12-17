@@ -34,6 +34,7 @@ KEY_SETTING = "vapid_private_key"
 SAFETY_SECONDS = 30  # look for unsent notifications this often even if nothing woke us
 GENERIC_TITLE = "Task Board"
 GENERIC_BODY = "A task changed"
+REMINDER_BODY = "You have tasks due today"
 
 # Delivers one message: (subscription as the browser gave it, JSON text). Raises ``PushGone`` when
 # the device no longer exists. Tests replace it with a recorder.
@@ -88,7 +89,14 @@ def _web_sender(key: Vapid, contact: str) -> Sender:
 
 def _payload(row: sqlite3.Row, unread: int) -> str:
     """The message for one notification, as JSON for the service worker."""
-    if row["push_details"]:
+    tag = f"n-{row['id']}"
+    if row["kind"] == "reminder":
+        tag = f"reminder-{row['created_at'][:10]}"  # a repeat the same day replaces the banner
+        if row["push_details"]:
+            title, text = row["title"], row["body"]
+        else:
+            title, text = GENERIC_TITLE, REMINDER_BODY
+    elif row["push_details"]:
         title = row["title"]
         text = f"{row['actor_name'] or 'Someone'} {row['body']}"
     else:
@@ -96,7 +104,7 @@ def _payload(row: sqlite3.Row, unread: int) -> str:
     return json.dumps(
         {
             "id": row["id"],
-            "tag": f"n-{row['id']}",
+            "tag": tag,
             "title": title,
             "body": text,
             "task_id": row["task_id"],
@@ -147,9 +155,15 @@ class Pusher:
         oldest = (now or datetime.fromisoformat(now_iso())) - timedelta(
             minutes=store.PUSH_MAX_AGE_MINUTES
         )
+        oldest_reminder = (now or datetime.fromisoformat(now_iso())) - timedelta(
+            hours=store.PUSH_REMINDER_MAX_AGE_HOURS
+        )
         sent = 0
         for row in pending:
-            fresh = datetime.fromisoformat(row["created_at"]) >= oldest
+            # A reminder stays worth sending for hours, not minutes: a PC that woke up late still
+            # sends the morning's reminder.
+            limit = oldest_reminder if row["kind"] == "reminder" else oldest
+            fresh = datetime.fromisoformat(row["created_at"]) >= limit
             if row["announce"] and row["is_active"] and fresh:
                 unread = store.notification_counts(conn, row["user_id"])[0]
                 sent += self._deliver(conn, row["user_id"], _payload(row, unread))

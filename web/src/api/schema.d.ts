@@ -115,6 +115,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/reminder-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Reminder Schedule
+         * @description Choose the time and weekdays of your daily reminder (switch it off in notification settings).
+         */
+        put: operations["put_reminder_schedule_me_reminder_schedule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meta": {
         parameters: {
             query?: never;
@@ -676,6 +696,10 @@ export interface components {
             must_change_password: boolean;
             /** Name */
             name: string;
+            /** Reminder Days */
+            reminder_days: number[];
+            /** Reminder Time */
+            reminder_time: string;
             /**
              * Theme
              * @enum {string}
@@ -897,6 +921,16 @@ export interface components {
         PushTestResult: {
             /** Sent */
             sent: number;
+        };
+        /**
+         * ReminderScheduleIn
+         * @description When the daily reminder arrives: ``time`` is ``HH:00`` or ``HH:30``, ``days`` are 0 (Mon) to 6 (Sun).
+         */
+        ReminderScheduleIn: {
+            /** Days */
+            days: number[];
+            /** Time */
+            time: string;
         };
         /**
          * SeriesEntry
@@ -1368,6 +1402,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_reminder_schedule_me_reminder_schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderScheduleIn"];
             };
         };
         responses: {

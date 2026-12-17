@@ -191,7 +191,7 @@ def test_the_update_marks_existing_notifications_handled(tmp_path):
         "VALUES (1, 'T', 'moved this to Doing', 'moved', '2026-11-10T04:00:00+00:00')"
     )
     conn.commit()
-    assert db.migrate(conn) == 6
+    assert db.migrate(conn) == 7
     assert conn.execute("SELECT pushed_at FROM notifications").fetchone()[0] is not None
     assert conn.execute("SELECT push_details FROM users").fetchone()[0] == 1
     assert store.notifications_to_push(conn) == []

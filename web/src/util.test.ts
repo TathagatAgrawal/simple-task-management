@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { avatarTone, badgeText, groupNotifications, initials, isBefore, splitTaskRefs } from "./util";
+import {
+  avatarTone, badgeText, groupNotifications, halfHourTimes, initials, isBefore, splitTaskRefs, timeLabel, toggleDay,
+} from "./util";
 
 describe("initials", () => {
   it("takes the first letters of up to two words", () => {
@@ -68,5 +70,27 @@ describe("isBefore", () => {
     expect(isBefore("2026-11-13", "2026-11-14")).toBe(true);
     expect(isBefore("2026-11-14", "2026-11-14")).toBe(false);
     expect(isBefore("2027-01-01", "2026-11-14")).toBe(false);
+  });
+});
+
+describe("reminder times", () => {
+  it("lists every hour and half hour, labelled the way people say them", () => {
+    const times = halfHourTimes();
+    expect(times).toHaveLength(48);
+    expect(times[0]).toEqual({ value: "00:00", label: "12:00 am" });
+    expect(times[19]).toEqual({ value: "09:30", label: "9:30 am" });
+    expect(times[47]).toEqual({ value: "23:30", label: "11:30 pm" });
+    expect(timeLabel("12:30")).toBe("12:30 pm");
+  });
+});
+
+describe("toggleDay", () => {
+  it("switches a day on or off and keeps them sorted", () => {
+    expect(toggleDay([0, 1, 2], 6)).toEqual([0, 1, 2, 6]);
+    expect(toggleDay([0, 1, 2, 6], 1)).toEqual([0, 2, 6]);
+    expect(toggleDay([4, 0], 2)).toEqual([0, 2, 4]);
+  });
+  it("refuses to switch off the last day", () => {
+    expect(toggleDay([3], 3)).toBeNull();
   });
 });
