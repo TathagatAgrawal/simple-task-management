@@ -6,6 +6,12 @@ It's a small FastAPI + SQLite app with a JSON API and a TypeScript + Preact web 
 
 **Developers and AI agents: start at [`docs/README.md`](docs/README.md)** for the structure, design philosophy and conventions. The original design plan, with diagrams and mockups, is [`docs/design/plan.html`](docs/design/plan.html) (open it in a browser).
 
+## Screenshots
+
+![The task board with demo data. Three summary panels along the top list overdue tasks, tasks due today and tasks due in the next three days. Below, the board has To do, Doing and Done columns of cards for filings such as GSTR-1 and TDS returns, each with a due date badge and the initials of the people assigned.](docs/screenshots/board.webp)
+
+*The board, with invented demo clients and people. Cards show how late or soon they are, a repeat badge and who is assigned.*
+
 ## Try it on your Mac
 
 You need [uv](https://docs.astral.sh/uv/) (`brew install uv`). It installs the right Python automatically.
